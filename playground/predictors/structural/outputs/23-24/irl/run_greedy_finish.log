@@ -1,0 +1,8 @@
+GW38: 31 demo weeks, team mu 67.0, actual 39.0, rank (247, 256)
+
+Wrote ../outputs/23-24/irl/irl_greedy_linear_r80_history_22-23.pkl
+
+      points  mean_pred  median_rank_pct  weeks_in_top_20pct   prizes
+irl   1851.5   1976.712            0.507                 9.0  1377.87
+mvt    319.5    279.823            0.236                 2.0    25.00
+base   330.5    282.692            0.310                 2.0  9632.04

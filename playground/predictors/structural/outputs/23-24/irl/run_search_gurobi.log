@@ -1,0 +1,36 @@
+GW6: 3 demo weeks, team mu 71.4, actual 80.5, rank (48, 270)
+GW7: 4 demo weeks, team mu 62.1, actual 69.5, rank (74, 276)
+GW8: 5 demo weeks, team mu 51.0, actual 53.0, rank (157, 269)
+GW9: 6 demo weeks, team mu 49.9, actual 53.5, rank (252, 256)
+GW10: 7 demo weeks, team mu 58.6, actual 59.5, rank (167, 277)
+GW11: 8 demo weeks, team mu 54.3, actual 27.0, rank (254, 313)
+GW12: 9 demo weeks, team mu 52.8, actual 30.0, rank (329, 342)
+GW13: 10 demo weeks, team mu 43.3, actual 35.5, rank (239, 286)
+GW14: 11 demo weeks, team mu 47.8, actual 63.0, rank (79, 299)
+GW15: 12 demo weeks, team mu 50.5, actual 63.0, rank (26, 284)
+GW16: 13 demo weeks, team mu 53.2, actual 26.0, rank (220, 261)
+GW17: 14 demo weeks, team mu 44.2, actual 51.0, rank (207, 310)
+GW18: 15 demo weeks, team mu 48.3, actual 35.5, rank (256, 342)
+GW19: 16 demo weeks, team mu 51.4, actual 22.0, rank (289, 290)
+GW20: 17 demo weeks, team mu 58.7, actual 51.5, rank (265, 317)
+GW21: 18 demo weeks, team mu 51.0, actual 71.0, rank (70, 273)
+GW26: 19 demo weeks, team mu 55.6, actual 44.5, rank (227, 247)
+GW27: 20 demo weeks, team mu 48.7, actual 44.0, rank (226, 226)
+GW28: 21 demo weeks, team mu 70.3, actual 42.0, rank (190, 204)
+Traceback (most recent call last):
+  File "/home/ilyandho/Dev/FS-Go/playground/predictors/structural/src/irl.py", line 750, in <module>
+    if __name__ == "__main__":
+        ^^^^^^
+  File "/home/ilyandho/Dev/FS-Go/playground/predictors/structural/src/irl.py", line 741, in main
+    gws = range(int(lo), int(hi or lo) + 1)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ilyandho/Dev/FS-Go/playground/predictors/structural/src/irl.py", line 650, in run
+    log = train_reward(sts, demo, reward, opt_r, s, (s.iters_next if warm else s.iters_first) * s.reward_steps)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ilyandho/Dev/FS-Go/playground/predictors/structural/src/irl.py", line 552, in search
+    return team_frame(st, best), team_frame(st, starts[0]), best_r
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ilyandho/Dev/FS-Go/playground/predictors/structural/src/irl.py", line 611, in team_frame
+    return st.cands.assign(w=w, captain=w == mvt.CAPTAIN, vice=w == mvt.VICE)[w > 0]
+                                                                              ^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'

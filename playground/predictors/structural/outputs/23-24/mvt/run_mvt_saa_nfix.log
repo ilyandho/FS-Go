@@ -1,0 +1,53 @@
+GW6: field of 271, G mean 74.1 sd 15.5, lambda* = saa, Prob(beat) 64.2% (best on the frontier 64.2%)
+  gap GW6: cut 78.5, G 74.1
+  base team GW6: predicted 78.4, actual 65.5
+GW7: field of 270, G mean 72.6 sd 14.7, lambda* = saa, Prob(beat) 62.4% (best on the frontier 63.5%)
+GW8: field of 276, G mean 63.7 sd 11.7, lambda* = saa, Prob(beat) 36.4% (best on the frontier 36.8%)
+  gap GW8: cut 66.5, G 60.9
+  base team GW8: predicted 58.0, actual 54.0
+GW9: field of 269, G mean 74.8 sd 13.0, lambda* = saa, Prob(beat) 32.1% (best on the frontier 37.2%)
+  gap GW9: cut 102.0, G 71.0
+  base team GW9: predicted 69.7, actual 130.0
+GW10: field of 251, G mean 69.2 sd 11.5, lambda* = saa, Prob(beat) 63.6% (best on the frontier 63.6%)
+  gap GW10: cut 75.0, G 69.5
+  base team GW10: predicted 72.6, actual 65.0
+GW11: field of 277, G mean 72.9 sd 13.2, lambda* = saa, Prob(beat) 50.7% (best on the frontier 53.1%)
+  gap GW11: cut 42.0, G 71.7
+  base team GW11: predicted 73.1, actual 32.0
+GW12: field of 313, G mean 66.7 sd 14.2, lambda* = saa, Prob(beat) 40.8% (best on the frontier 41.3%)
+  gap GW12: cut 76.0, G 64.6
+  base team GW12: predicted 63.2, actual 67.5
+GW13: field of 342, G mean 59.1 sd 19.0, lambda* = saa, Prob(beat) 37.6% (best on the frontier 39.5%)
+  gap GW13: cut 53.0, G 56.3
+  base team GW13: predicted 53.4, actual 46.0
+GW14: field of 286, G mean 70.2 sd 16.6, lambda* = saa, Prob(beat) 39.2% (best on the frontier 40.8%)
+  gap GW14: cut 65.5, G 67.2
+  base team GW14: predicted 64.8, actual 69.5
+GW15: field of 299, G mean 65.8 sd 12.7, lambda* = saa, Prob(beat) 40.2% (best on the frontier 44.3%)
+  gap GW15: cut 57.0, G 63.7
+  base team GW15: predicted 63.9, actual 55.5
+GW16: field of 284, G mean 65.0 sd 16.1, lambda* = saa, Prob(beat) 56.8% (best on the frontier 56.8%)
+  gap GW16: cut 50.0, G 63.2
+  base team GW16: predicted 67.2, actual 30.5
+GW17: field of 261, G mean 68.4 sd 12.8, lambda* = saa, Prob(beat) 41.2% (best on the frontier 41.6%)
+  gap GW17: cut 65.0, G 64.9
+  base team GW17: predicted 65.9, actual 53.5
+GW18: field of 310, G mean 64.7 sd 14.6, lambda* = saa, Prob(beat) 46.2% (best on the frontier 46.2%)
+  gap GW18: cut 55.5, G 60.9
+  base team GW18: predicted 63.4, actual 51.0
+GW19: field of 342, G mean 68.1 sd 12.4, lambda* = saa, Prob(beat) 45.4% (best on the frontier 47.9%)
+  gap GW19: cut 56.0, G 63.9
+  base team GW19: predicted 66.8, actual 43.0
+GW20: field of 290, G mean 72.1 sd 12.9, lambda* = saa, Prob(beat) 43.0% (best on the frontier 46.0%)
+  gap GW20: cut 85.0, G 67.2
+  base team GW20: predicted 69.8, actual 97.5
+GW21: field of 317, G mean 64.9 sd 10.2, lambda* = saa, Prob(beat) 55.5% (best on the frontier 54.4%)
+  gap GW21: cut 73.5, G 60.8
+  base team GW21: predicted 65.8, actual 50.5
+GW26: field of 273, G mean 73.4 sd 12.2, lambda* = saa, Prob(beat) 32.0% (best on the frontier 32.0%)
+  gap GW26: cut 65.0, G 68.2
+  base team GW26: predicted 68.0, actual 68.5
+GW27: field of 247, G mean 71.5 sd 12.3, lambda* = saa, Prob(beat) 36.5% (best on the frontier 40.4%)
+  gap GW27: cut 88.5, G 66.6
+  base team GW27: predicted 68.3, actual 77.5
+GW28: field of 226, G mean 80.3 sd 12.2, lambda* = saa, Prob(beat) 71.9% (best on the frontier 72.2%)

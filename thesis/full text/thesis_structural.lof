@@ -1,0 +1,20 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces A cannonical vine with 5 variables, 4 trees and 10 edges.}}{7}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces RMSE by gameweek against realised points, every player with a fixture: the structural model and the player's season-to-date mean.}}{39}{}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Calibration, gameweeks 5--38. Left: predicted probability of playing against the share of players who played, in seven bins. Right: predicted against realised points, in 20 bins of equal size. Dotted line: perfect calibration.}}{40}{}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces 2023-24: predicted points $\mu _{\delta ,i}$ (line) and realised points (bars) of one player per position, drawn at random from those who played in at least 28 gameweeks.}}{41}{}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Correlation of two players' errors by position pair, estimated on gameweeks 1--19. Left and middle: 2023-24, teammates and direct opponents. Right: 2024-25, the team factor $a_pa_q$ among teammates (the diagonal is for two different players of the same position).}}{42}{}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces The field model, 2023-24. Left: each player's expected pick share under the selection model, out of sample, against his real FantasyGo share (one point per player and gameweek). Right: the tilt exponents on the probability of playing ($\gamma $) and on the number of fixtures ($\kappa $), fitted before each gameweek.}}{44}{}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces The real contest's cut at rank $\lceil (1-r)O\rceil $ against the simulated $G^{(r')}$ (before correction), for the gameweeks recorded by the correction.}}{45}{}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Gameweek 10 of 2023-24. Left: the frontier $w(\lambda )$, expected points against standard deviation, at $r=0.8$ (risk-averse branch) and $r=0.99$ (risk-seeking branch); circles mark $\lambda ^*$. Right: $\hat P(w(\lambda )^\top \delta > G^{(r')})$ along the grid.}}{46}{}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces 2023-24 by gameweek: points (top) and rank in the real contest as a percentage of its entries (bottom, best at the top) of the baseline and of the MVT at $r=0.8$ and $r=1$.}}{47}{}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces 2023-24, the effect of $r$ on the MVT (solid) against the baseline (dashed): gameweeks with $\lambda ^*>0$, the mean standard deviation of the team, season points and median rank.}}{48}{}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces 2023-24, portfolios of $N$ entries: contests with an entry in the top three, the median rank of the best entry, and prizes over fees on the top-10 payout (dotted, open markers: without gameweek 9).}}{50}{}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Gameweek 16 of 2024-25 (MVT, $r=0.5$). Left: the Monte Carlo distribution of $G^{(r')}$ with the expected points of the held XI and of $w(\lambda ^*)$. Right: the frontier, expected points against $\sigma _{Y_w}$, labelled with $\lambda $ and $\hat P(Y_w>0)$; the square is the held XI.}}{52}{}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces 2024-25, manager 205: cumulative points minus the opponent's (left) and cumulative H2H points (right) of the baseline, the MVT at $r=0.5$ and $r=0.8$, and the real manager.}}{54}{}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces 2024-25: the MVT's estimated $\hat P(Y_w>0)$ against the share of matches won, pooled over the six values of $r$, with the number of matches in each bin. Dotted line: perfect calibration.}}{55}{}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces 2024-25, the effect of $r$ on the MVT (solid) against the baseline (dashed): gameweeks in the risk-seeking branch, the mean standard deviation of the XI, season points and H2H points.}}{56}{}%
+\addvspace {10\p@ }

@@ -1,0 +1,294 @@
+% Chapter 4 (structural pipeline), part 2: Stage 1, Haugh and Singal on FantasyGo (2023-24).
+% Code: playground/predictors/structural/src/{selection.py, mvt.py, mvt_portfolio.py}.
+
+\section{Stage 1: Haugh and Singal on FantasyGo}
+\label{sec:s1}
+
+A FantasyGo contest is the setting of~\cite{haugh2021play}: a pool of a few hundred entries, ranked by their points in
+one gameweek, with prizes for the top of the ranking. This stage implements their method there, both as published
+(one entry, Algorithm~\ref{alg:optmization}, \S\ref{sec:s1-results}) and with the multiple entries their results rest
+on (\S\ref{sec:s1-portfolio}), before it is carried to the H2H league in Section~\ref{sec:s2}.
+
+\subsection{Setting and departures from the original}
+\label{sec:s1-setting}
+
+The decision $w\in\mathbb{W}$ is an 11-player FantasyGo team with captain and vice-captain
+(\S\ref{sec:design-data}). It differs from the 15-player squad of \S\ref{sec:feasibility} in three ways: there is no
+bench, the multipliers enter $w$ ($w_i\in\{0,1,1.5,2\}$, so that $w^\top\delta$ is the team's score), and the team is
+chosen afresh each gameweek, so there are no transfers. In the MIQP, $w=x+c+\tfrac12 v$ with binary vectors $x$
+(selected), $c$ (captain) and $v$ (vice), $c+v\le x$, $\sum_i c_i=\sum_i v_i=1$, the formation, budget and club
+constraints on $x$, and the decision restricted to the 30 players with the highest $\mu_{\delta,i}$ in each position.
+The grid is $\Lambda=\{0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5\}$.
+
+The main departures from~\cite{haugh2021play} are three. First, their opponents' model is fitted on the ownership of
+each player across a contest; we observe every entry of every contest, so $\mathbb{W}_o$ is simulated from a selection
+model fitted on the entries of the earlier contests (\S\ref{sec:s1-field}). Second, the simulated $G^{(r')}$ is
+corrected by the gap between the real and the simulated cut in the earlier contests. Third, we evaluate on real
+contests after the fact, with the field's real scores, instead of entering them.
+
+\subsection{The simulated field}
+\label{sec:s1-field}
+
+\paragraph{The selection model.} For player $j$ of a position in gameweek $t$, the numbers of entries $c_t$ that pick
+each player follow a Dirichlet-multinomial distribution,
+\[
+	c_t \sim \mathrm{DirMult}(n_t, \alpha_t), \qquad \alpha_{jt}=\exp(b_0 + x_{jt}^\top\beta),
+\]
+with $n_t$ the picks of the position, $x_{jt}$ the player's standardised features known before the deadline (price,
+FPL ownership and transfers, last round's FantasyGo pick share, win probability and Elo difference, home advantage,
+and rolling means of points, minutes, starts and FPL's underlying statistics), and priors $\beta\sim N(0,0.5^2)$,
+$b_0\sim N(0,1)$. This is the cross-sectional league model of \S\ref{sec:positional_margins} (Equations
+\eqref{eq:alpha_league}--\eqref{Eq:beta_league}) applied to a whole contest field. It is fitted per position and
+gameweek on the earlier contests by NUTS, keeping 500 posterior draws, after selecting the features whose 94\% credible
+interval excludes zero. Out of sample, the expected pick shares rank the players well: the median Spearman correlation
+with the real shares over the evaluated gameweeks is 0.81 for goalkeepers, 0.73 for defenders, 0.70 for midfielders and
+0.79 for forwards, and the five most-picked players of a position are expected to take 53.2\% of its picks against
+53.1\% in reality (Figure~\ref{fig:s1-field-model}, left).
+
+\paragraph{The team generator.} Each simulated entry is built as in the team generator of~\cite{haugh2021play}: draw
+one posterior draw of $\alpha$ and a selection vector $p\sim\mathrm{Dirichlet}(\alpha)$ per position (one per field,
+shared by its entries); draw a formation from the real entries' formations in the earlier contests; draw the players of
+each position without replacement with probabilities $p$; with probability 0.35 ``stack'' the team, replacing its worst
+midfielder by a teammate of its best forward and its goalkeeper by a teammate of its best defender, if those are
+predicted above the 75th percentile; accept the team if it respects the club rule and costs between the lower quartile
+of the real entries' cost in the earlier contests and the budget of 80; and make the two players with the highest
+$\mu_{\delta,i}$ captain and vice. The field has as many entries as the latest earlier contest.
+
+\paragraph{Availability and double gameweeks.} The selection model knows nothing of availability or of the number of
+fixtures. The real entries pick players who play, and in double gameweeks they load up on players with two fixtures:
+without a correction the simulated field held 11\% of its places in such players in gameweek 28 against 32\% in the real
+field, and its top-20\% cut fell 11 to 36 points short of the real one in those weeks. The pick shares are therefore
+tilted to $\alpha_j^{\,k}\,\pi_j^{\,\gamma}\,n_j^{\,\kappa}$, where $k$ sharpens the shares, $\pi_j$ is the
+structural model's probability of playing and $n_j$ the player's fixtures in the gameweek; $(\gamma,\kappa)$ are
+fitted each gameweek by multinomial maximum likelihood on the real picks of the earlier contests. Both exponents are
+clearly positive (Figure~\ref{fig:s1-field-model}, right): $\gamma$ rises to 1.5 by gameweek 9 and settles near 0.9;
+$\kappa$ is about 1 once an earlier contest contains a player with two fixtures, and rises to about 2 from gameweek 29,
+once the season's main double gameweeks enter the fit.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_field_model.pdf}
+	\caption{The field model, 2023-24. Left: each player's expected pick share under the selection model, out of
+		sample, against his real FantasyGo share (one point per player and gameweek). Right: the tilt exponents on the
+		probability of playing ($\gamma$) and on the number of fixtures ($\kappa$), fitted before each gameweek.}
+	\label{fig:s1-field-model}
+\end{figure}
+
+\paragraph{The correction of $G^{(r')}$.} Even so, the real top of the field outscores the simulated one: the players
+the real managers pick outscore $\mu_\delta$, the more so the more popular they are, so the managers know something
+at the deadline (late team news) that the predictions do not. Figure~\ref{fig:s1-field-gap} compares the real cut with
+the simulated $G^{(r')}$. At $r=0.8$ the real cut is 2.3 points above the simulated mean on average, at $r=0.99$ 6.6
+points, and the gaps vary from week to week (standard deviation 14--15 points) more than $G^{(r')}$ itself does
+(standard deviation about 13 points). Before each gameweek, $G^{(r')}$ is therefore shifted by the mean gap of the
+earlier gameweeks, plus our base team's mean overprediction, and widened by independent noise so that its spread
+matches that of the gaps; both corrections are shrunk towards none by $n/(n+5)$ with $n$ earlier gameweeks. Neither
+changes $\sigma_{\delta,G^{(r')}}$, so the frontier \eqref{eq:frontier} is unchanged; they change $\hat P(Y_w>0)$ and
+hence $\lambda^*$.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_field_gap.pdf}
+	\caption{The real contest's cut at rank $\lceil (1-r)O\rceil$ against the simulated $G^{(r')}$ (before correction),
+		for the gameweeks recorded by the correction.}
+	\label{fig:s1-field-gap}
+\end{figure}
+
+\subsection{A worked gameweek}
+\label{sec:s1-worked}
+
+Figure~\ref{fig:s1-frontier} shows the frontier of gameweek 10 at two targets. At $r=0.8$ the team with the most
+expected points (72.6) beats the simulated top-20\% cut in 63.3\% of the draws, so $\mu_{Y_w}\ge0$ and the frontier is
+the risk-averse branch: as $\lambda$ grows the team gives up expected points for a lower standard deviation, from 17.5
+to 15.7 points. $\hat P(Y_w>0)$ is flat up to $\lambda=0.1$ and falls after it; $\lambda^*=0.01$ adds 0.3 percentage
+points. At $r=0.99$ the same team beats the top-1\% cut in only 12.0\% of the draws, $\mu_{Y_w}<0$, and the frontier is
+the risk-seeking branch: $\lambda$ buys standard deviation (17.5 to 20.3 points at $\lambda=0.05$) at the cost of six
+expected points, and $\lambda^*=0.05$ raises $\hat P(Y_w>0)$ from 12.0\% to 14.1\%. This is the mechanism
+of~\cite{haugh2021play}: an entry that is out of the money gains from variance.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_frontier.pdf}
+	\caption{Gameweek 10 of 2023-24. Left: the frontier $w(\lambda)$, expected points against standard deviation, at
+		$r=0.8$ (risk-averse branch) and $r=0.99$ (risk-seeking branch); circles mark $\lambda^*$. Right: $\hat
+		P(w(\lambda)^\top\delta > G^{(r')})$ along the grid.}
+	\label{fig:s1-frontier}
+\end{figure}
+
+\subsection{MVT against the baseline, and the effect of $r$}
+\label{sec:s1-results}
+
+Table~\ref{tab:s1-r} reports the season of one entry per contest. The baseline (the $\lambda=0$ team) scored 1906
+points, won one contest (gameweek 9, with 130 points), finished at a median rank of 46.7\% of the field and earned
+9,734 in prizes, almost all of it from that win. No MVT season won a contest or finished in the top three of one, and
+every MVT season scored fewer points than the baseline. The size of the shortfall grows with $r$ as the optimizer
+moves into the risk-seeking branch: at $r=0.8$, $\lambda^*>0$ in 15 of the 29 gameweeks and the season lost 58 points;
+at $r=0.99$ and $r=1$, $\lambda^*>0$ in 28 and 29 gameweeks, the team's standard deviation rose from 18.0 to 18.6--18.7
+points, and the season lost 118.5 and 177 points.
+
+\begin{table}[ht]
+	\centering
+	\caption{2023-24, one entry per contest, 29 contests. Median rank as a percentage of the entries (lower is
+		better); prizes as recorded in the contests; sd is the mean standard deviation of the team's points
+		$\sqrt{w^\top\Sigma_\delta w}$.}
+	\label{tab:s1-r}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l c r r r r r r r}
+		\toprule
+		Team & $r$ & Points & Wins & Top 3 & Median rank (\%) & Prizes & sd & Weeks $\lambda^*>0$ \\
+		\midrule
+		\tabinput{tables_ch4/s1_r.tex}
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_season.pdf}
+	\caption{2023-24 by gameweek: points (top) and rank in the real contest as a percentage of its entries (bottom,
+		best at the top) of the baseline and of the MVT at $r=0.8$ and $r=1$.}
+	\label{fig:s1-season}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_r_effect.pdf}
+	\caption{2023-24, the effect of $r$ on the MVT (solid) against the baseline (dashed): gameweeks with
+		$\lambda^*>0$, the mean standard deviation of the team, season points and median rank.}
+	\label{fig:s1-r}
+\end{figure}
+
+Figures~\ref{fig:s1-season} and~\ref{fig:s1-r} show where the difference comes from. At $r=0.8$ the MVT's team is the
+baseline's in 14 gameweeks and close to it in most others. At $r=1$ the team differs every week, and its weekly ranks
+are more dispersed: it has better weeks than the baseline (gameweek 33: 89 points and rank 21 against 64 points and
+rank 123) and worse ones, but no week near the top. The variance bought by $\lambda$ widens the distribution of a single
+entry's rank without moving enough of it to the very top. The median rank at $r=0.99$ is the best of all seasons
+(39.1\%), but the median rank does not pay in a top-heavy contest.
+
+Table~\ref{tab:s1-target} measures each season against its own target. At $r=0.8$ the MVT reached the top 20\% in 7
+weeks, the baseline in 8. At $r=0.99$ and $r=1$ the MVT never reached its target, while the baseline reached both once
+(its win). The MVT's estimated probabilities are higher than the baseline's, as they should be, since $\lambda^*$ is
+chosen to maximize them, but they are optimistic: pooled over the three values of $r$, the MVT's mean estimated
+$\hat P(Y_w>0)$ is 0.204 against an observed frequency of 0.080.
+
+\begin{table}[ht]
+	\centering
+	\caption{2023-24, weeks in which the entry reached its target rank $\lceil(1-r)O\rceil$ of the real contest, the
+		mean estimated probability of doing so, and its Brier score.}
+	\label{tab:s1-target}
+	\begin{tabular}{c rr rr rr}
+		\toprule
+		& \multicolumn{2}{c}{Weeks at target} & \multicolumn{2}{c}{Mean $\hat P(Y_w>0)$} & \multicolumn{2}{c}{Brier} \\
+		\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+		$r$ & MVT & Baseline & MVT & Baseline & MVT & Baseline \\
+		\midrule
+		\tabinput{tables_ch4/s1_target.tex}
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Solver.} Of the 232 frontier solves of a season (29 gameweeks, 8 values of $\lambda$), 76 stopped at the
+time limit at $r=0.8$ and 105 at $r=0.99$, almost all at $\lambda\ge0.05$, and the swap improvement raised the
+objective of 43 and 55 of them. This matters for the high targets: at $r=0.99$, $\lambda^*=0.05$ in 22 gameweeks, and
+the solve at $\lambda=0.05$ stopped at the limit in 17 of them, so the team played there is the best one found in 30
+seconds (after the swap improvement), not a proven optimum of \eqref{eq:frontier}. At $r=0.8$ every chosen
+$\lambda^*$ ($\le0.02$) was solved to optimality except once.
+
+\subsection{Multiple entries}
+\label{sec:s1-portfolio}
+
+The single-entry results are what~\cite{haugh2021play} would predict for their own method: their gains in top-heavy
+contests came from portfolios of $N=50$ entries, and with one entry the probability of winning a contest of about 260
+entries is a few per cent per week, so a season of 29 contests cannot show an edge in wins. FantasyGo accepts many
+entries per manager: 1,808 of the 4,249 manager-gameweeks of 2023-24 had more than one entry, up to 40, and 78\% of the
+contests were won by a manager with several entries. We therefore implement their Algorithm~7, the greedy portfolio
+without backtracking (Algorithm~\ref{alg:portfolio}).
+
+\begin{algorithm}[ht]
+	\caption{Top-heavy optimization for $N$ entries (Haugh and Singal's Algorithm~7)}
+	\label{alg:portfolio}
+	\begin{algorithmic}[1]
+		\Require $\mathbb{W}$, $N$, $\gamma$, $\Lambda$, $\mu_\delta$, $\Sigma_\delta$, $\sigma_{\delta,G^{(r')}}$, Monte Carlo
+		samples of $\delta$ and of the field's scores, the payout $R_d$ of each rank $d$
+		\State $W^* \gets \emptyset$
+		\For{$i = 1,\dots,N$}
+		\ForAll{$\lambda\in\Lambda$}
+		\State $w_\lambda \gets \argmax_{w\in\mathbb{W}} \{w^\top\mu_\delta + \lambda(w^\top\Sigma_\delta w - 2w^\top\sigma_{\delta,G^{(r')}})\}$
+		\EndFor
+		\State $\lambda^* \gets \argmax_{\lambda\in\Lambda} R(W^*\cup\{w_\lambda\})$ \Comment{largest gain in expected payout}
+		\State $W^*\gets W^*\cup\{w_{\lambda^*}\}$
+		\State $\mathbb{W}\gets \mathbb{W}\cap\{w: x^\top x_{\lambda^*}\le\gamma\}$ \Comment{at most $\gamma$ players shared}
+		\EndFor
+		\State \Return $W^*$
+	\end{algorithmic}
+\end{algorithm}
+
+Here $R(W)$ is the expected payout of the portfolio $W$, estimated on the same Monte Carlo draws as the frontier: in
+each draw, our entries and the simulated field are ranked together, and each of our entries receives the payout of its
+rank, taken from the latest earlier contest. Following~\cite{haugh2021play}, the risk-seeking sign is used throughout
+(their Assumption~5.1: the entries are out of the money), $\sigma_{\delta,G^{(r')}}$ is taken at $r=0.99$ (their
+Assumption~5.2: about the same for every paid rank), and $\gamma=C-3$, which is $\gamma=8$ for $C=11$ players. We use
+$N\le40$ (FantasyGo's apparent limit), $\Lambda=\{0, 0.01, 0.02, 0.05, 0.1\}$ and a time limit of 15 seconds per
+solve. The benchmark portfolio is the same greedy chain with $\Lambda=\{0\}$: the highest expected points subject to
+the same diversification, as in~\cite{haugh2021play}. Since the chain is greedy, the first $n$ entries of the 40-entry
+portfolio are the $n$-entry portfolio.
+
+\paragraph{Prizes and fees.} The entry fee is R20. The prize pool was R9,500 plus R17.81 per entry in gameweeks 2--21
+and a flat guaranteed R9,500 from gameweek 26, so an average entry received 2.26 times its fee over the evaluated
+contests. Prizes are paid to the top ten: 40\%, 25\%, 12.5\%, 7.5\%, 5\%, 3\%, 2.5\%, 2\%, 1.5\% and 1\% of the pool. Our
+entries are inserted into the real ranking of each contest (the real entries behind them move down) and paid on
+the real pool, with our own entries' contribution added where the pool grew with entries.
+
+\begin{table}[ht]
+	\centering
+	\caption{2023-24, portfolios of $N$ entries per contest (Algorithm~\ref{alg:portfolio}), 29 contests. Wins and
+		top 3: contests in which the best entry reached them; prizes on the top-10 payout; fees at R20 per entry.}
+	\label{tab:s1-portfolio}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r r r}
+		\toprule
+		Portfolio & $N$ & Wins & Top 3 & Median best rank & Prizes (R) & Fees (R) & Prizes / fees & Without GW9 \\
+		\midrule
+		\tabinput{tables_ch4/s1_portfolio.tex}
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s1_portfolio.pdf}
+	\caption{2023-24, portfolios of $N$ entries: contests with an entry in the top three, the median rank of the best
+		entry, and prizes over fees on the top-10 payout (dotted, open markers: without gameweek 9).}
+	\label{fig:s1-portfolio}
+\end{figure}
+
+Table~\ref{tab:s1-portfolio} and Figure~\ref{fig:s1-portfolio} report the portfolios. With one entry the results are
+those of \S\ref{sec:s1-results}. With 10 to 40 entries, both portfolios reach the top three in two to six contests and
+win one or two, far more than one entry does. The strategic portfolio chose $\lambda^*>0$ for 991 of its 1,160 entries,
+most often $\lambda=0.05$; its entries score fewer points than the benchmark's (60 against 64 per entry at $N=40$), but
+its best entry ranks higher: at $N=40$ its median best rank is 18 against 34, and it reached the top three in six
+contests (gameweeks 9, 10, 26, 28, 29 and 35, winning 9 and 29) against the benchmark's five (9, 20, 26, 31 and 35,
+winning 9 and 26). This is the effect reported by~\cite{haugh2021play}: diversified, risk-seeking entries give more
+chances at the very top.
+
+In rand, every portfolio of 10 or more entries made a profit over the season, but that rests on the generous pools and
+on one week. Gameweek 9, which both portfolios won with the baseline's team, is worth R9,551--R14,790 to them; without
+it, only the 20-entry portfolios pay their fees (strategic 1.23, benchmark 1.05), every other portfolio of five or
+more entries returns 0.40--0.87 of its fees, and a single entry returns 0.54 (benchmark) or nothing (strategic). The strategic portfolio does better than the benchmark without gameweek 9 at $N=20$ and $N=40$
+(1.23 against 1.05, 0.87 against 0.69), and worse at $N\le10$. Since an average entry received 2.26 times its fee, no
+portfolio beat the field once gameweek 9 is left out.
+
+The return falls beyond $N=20$. Only ten places are paid in a field of about 260, so further entries mostly compete with
+our own entries for the same places. In the contests of~\cite{haugh2021play}, with about 200,000 entries and payouts
+down to rank 50,000, 50 entries are 50 nearly independent chances; in a FantasyGo contest they are not.
+
+\subsection{Summary of Stage 1}
+\label{sec:s1-summary}
+
+The implementation behaves as the theory says it should: when the best team is out of the money the frontier moves to
+the risk-seeking branch and $\lambda^*$ buys variance, more often the higher the target. With one entry this lowers
+points and never produces a win, the baseline's one win being the only top-three finish of the single-entry seasons.
+With multiple entries, the diversified risk-seeking portfolio reaches the top more often than the expected-points
+portfolio, as in~\cite{haugh2021play}, but the evidence is two wins and five or six top-three finishes in one season,
+and a contest of 260 entries paying ten places does not reward portfolios beyond about 20 entries.

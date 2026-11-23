@@ -1,0 +1,16 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces A table showing the squad combinations for an opponent}}{23}{}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Position weights in Equation~\eqref {eq:fpl-points} (FPL rules, unchanged from 2022-23 to 2024-25).}}{35}{}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Walk-forward accuracy against realised points, gameweeks 5--38. ``Every player'' scores the unconditional prediction $\mu _{\delta ,i}$ on every player with a fixture; ``Played'' scores $E[\delta _i\mid Z_i>0]$ on the players who played. Rows are player-fixtures.}}{38}{}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces The model against two walk-forward baselines, every player with a fixture, gameweeks 5--38.}}{38}{}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Mean predicted and realised points per player-fixture by component, every player with a fixture, gameweeks 5--38. Appearance points are 1 or 2 per appearance; clean sheets count only for appearances of 60 minutes or more. The components shown do not add up to the total, which also includes goals conceded, saves and rare events.}}{39}{}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces 2023-24, one entry per contest, 29 contests. Median rank as a percentage of the entries (lower is better); prizes as recorded in the contests; sd is the mean standard deviation of the team's points $\sqrt {w^\top \Sigma _\delta w}$.}}{46}{}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces 2023-24, weeks in which the entry reached its target rank $\lceil (1-r)O\rceil $ of the real contest, the mean estimated probability of doing so, and its Brier score.}}{48}{}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces 2023-24, portfolios of $N$ entries per contest (Algorithm~\ref {alg:portfolio}), 29 contests. Wins and top 3: contests in which the best entry reached them; prizes on the top-10 payout; fees at R20 per entry.}}{49}{}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces 2024-25, manager 205, gameweeks 6--38 (33 matches). Mean xP: the XI's expected points; sd: the mean standard deviation of the XI's points $\sqrt {v^\top \Sigma _\delta v}$; held: weeks without a transfer; $\mu _{Y_w}<0$: weeks in the risk-seeking branch; Brier score of $\hat P(Y_w>0)$ against the match won.}}{53}{}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces 2024-25, six managers of the league, gameweeks 6--38, opponents from the league-average fit. Points, W--D--L and H2H points of the real manager, the baseline and the MVT ($r=0.5$).}}{57}{}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{Bivariate copula families, corresponding copula densities, $h$-functions, and inverse $h$-functions.}}{59}{}%

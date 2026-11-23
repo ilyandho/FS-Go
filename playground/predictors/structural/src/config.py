@@ -14,10 +14,20 @@ DEFAULT_SEASON = "23-24"
 # history_from_gw: first gameweek usable when the season is training history for a later one (default 1).
 #   2022-23: FPL only published xG, xA and xGC from GW16, and the team form features look back 10 matches, so its
 #   features and expected-stat targets are complete from GW26. 2022-23 has no GW7 (postponed after the Queen's death).
+# fantasygo_excluded_gws: FantasyGo gameweeks whose contest data belong to another round, treated as missing by
+#   selection.py and mvt.py. 2023-24: GW22, 23 and 25 are copies of GW15, 16 and 20 (same entries, managers and points)
+#   and GW24 is an Arsenal-Liverpool single-match contest whose points match FPL GW18.
 SEASONS = {
     "22-23": {"missing_target_gws": [], "history_from_gw": 26},
-    "23-24": {"missing_target_gws": []},
-    "24-25": {"missing_target_gws": []},
+    "23-24": {"missing_target_gws": [], "fantasygo_excluded_gws": [22, 23, 24, 25]},
+    "24-25": {"missing_target_gws": [],
+              # the head-to-head league (h2h.py, irl_h2h.py): Fantasy Football Scout H2H League 1, Division 1
+              "own_team_id": 205,
+              "league_managers": [205, 901, 4213, 7497, 13603, 23881, 38054, 38351, 69718, 152245, 198971, 577273,
+                                  593532, 696127, 749244, 1222335, 1441046, 1546929, 2634457, 4131447],
+              "fixture_seeds": (61, 16),  # the round-robin draw of each half of the season (longitudinal.ipynb)
+              # the league selection model's fits (league betas, manager fits), as 24-25/optimizer wrote them
+              "league_models": "../../../../24-25/optimizer/beta estimators"},
 }
 
 FIRST_GW, LAST_GW = 5, 38  # gameweeks predicted by default
@@ -46,6 +56,15 @@ def paths(season):
         availability=f"{DATA}/{season}/availability.csv",
         # structural.py
         output=output_path(season),
+        # selection.py and mvt.py (2023-24 FantasyGo contests)
+        fantasygo=f"{DATA}/{season}/fantasygo",  # the contest entries: fg_manager_picks.csv, fg_managers.csv
+        fantasygo_excluded_gws=SEASONS[season].get("fantasygo_excluded_gws", []),
+        selection_dir=f"{OUTPUTS}/{season}/selection",  # selection.py: league_models.pkl, league_alpha_draws.pkl, ...
+        mvt_dir=f"{OUTPUTS}/{season}/mvt",
+        # h2h.py and irl_h2h.py (2024-25 head-to-head league), inputs from h2h_data.py
+        league_dir=f"{DATA}/{season}/league",
+        ffs_dir=f"{DATA}/{season}/ffs",
+        h2h_dir=f"{OUTPUTS}/{season}/h2h",
     )
 
 

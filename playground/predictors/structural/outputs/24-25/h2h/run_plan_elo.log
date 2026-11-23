@@ -1,0 +1,36 @@
+[plan_hit8_elo] GW6: 10 transfers (0 hits) chip wc, P(beat) 0.83, pred 65.7, points 54 vs opponent 38.0 [W] | real us 40.0
+[plan_hit8_elo] GW7: 2 transfers (0 hits), P(beat) 0.85, pred 69.8, points 77 vs opponent 42.0 [W] | real us 44.0
+[plan_hit8_elo] GW8: 0 transfers (0 hits), P(beat) 0.52, pred 49.1, points 53 vs opponent 32.0 [W] | real us 41.0
+[plan_hit8_elo] GW9: 2 transfers (0 hits), P(beat) 0.54, pred 56.6, points 55 vs opponent 74.0 [L] | real us 67.0
+[plan_hit8_elo] GW10: 1 transfers (0 hits), P(beat) 0.61, pred 52.0, points 43 vs opponent 27.0 [W] | real us 65.0
+[plan_hit8_elo] GW11: 1 transfers (0 hits), P(beat) 0.54, pred 48.1, points 61 vs opponent 46.0 [W] | real us 61.0
+[plan_hit8_elo] GW12: 1 transfers (0 hits), P(beat) 0.73, pred 50.7, points 44 vs opponent 55.0 [L] | real us 68.0
+[plan_hit8_elo] GW13: 1 transfers (0 hits), P(beat) 0.63, pred 52.7, points 83 vs opponent 81.0 [W] | real us 94.0
+[plan_hit8_elo] GW14: 1 transfers (0 hits), P(beat) 0.53, pred 54.2, points 70 vs opponent 59.0 [W] | real us 58.0
+[plan_hit8_elo] GW15: 1 transfers (0 hits), P(beat) 0.57, pred 49.0, points 66 vs opponent 56.0 [W] | real us 73.0
+[plan_hit8_elo] GW16: 1 transfers (0 hits), P(beat) 0.56, pred 61.9, points 38 vs opponent 50.0 [L] | real us 54.0
+[plan_hit8_elo] GW17: 1 transfers (0 hits), P(beat) 0.49, pred 55.9, points 58 vs opponent 93.0 [L] | real us 83.0
+[plan_hit8_elo] GW18: 1 transfers (0 hits), P(beat) 0.63, pred 67.8, points 59 vs opponent 71.0 [L] | real us 59.0
+[plan_hit8_elo] GW19: 1 transfers (0 hits), P(beat) 0.56, pred 59.0, points 52 vs opponent 88.0 [L] | real us 74.0
+[plan_hit8_elo] GW20: 1 transfers (0 hits), P(beat) 0.58, pred 62.9, points 58 vs opponent 67.0 [L] | real us 54.0
+[plan_hit8_elo] GW21: 1 transfers (0 hits), P(beat) 0.63, pred 65.7, points 48 vs opponent 64.0 [L] | real us 70.0
+[plan_hit8_elo] GW22: 15 transfers (0 hits) chip wc, P(beat) 0.64, pred 72.0, points 80 vs opponent 47.0 [W] | real us 36.0
+[plan_hit8_elo] GW23: 2 transfers (0 hits), P(beat) 0.75, pred 75.4, points 71 vs opponent 63.0 [W] | real us 72.0
+[plan_hit8_elo] GW24: 1 transfers (0 hits) chip tc, P(beat) 0.91, pred 104.2, points 154 vs opponent 115.0 [W] | real us 93.0
+[plan_hit8_elo] GW25: 1 transfers (0 hits), P(beat) 0.55, pred 76.9, points 88 vs opponent 81.0 [W] | real us 104.0
+[plan_hit8_elo] GW26: 1 transfers (0 hits), P(beat) 0.39, pred 46.8, points 81 vs opponent 88.0 [L] | real us 87.0
+[plan_hit8_elo] GW27: 1 transfers (0 hits), P(beat) 0.40, pred 48.4, points 42 vs opponent 52.0 [L] | real us 53.0
+[plan_hit8_elo] GW28: 1 transfers (0 hits), P(beat) 0.31, pred 52.4, points 54 vs opponent 59.0 [L] | real us 55.0
+[plan_hit8_elo] GW29: 0 transfers (0 hits) chip fh, P(beat) 0.77, pred 53.7, points 52 vs opponent 51.0 [W] | real us 59.0
+[plan_hit8_elo] GW30: 2 transfers (0 hits), P(beat) 0.41, pred 45.3, points 55 vs opponent 52.0 [W] | real us 47.0
+[plan_hit8_elo] GW31: 2 transfers (1 hits), P(beat) 0.39, pred 40.8, points 33 vs opponent 63.0 [L] | real us 51.0
+[plan_hit8_elo] GW32: 1 transfers (0 hits) chip bb, P(beat) 0.58, pred 73.9, points 68 vs opponent 90.0 [L] | real us 93.0
+[plan_hit8_elo] GW33: 1 transfers (0 hits), P(beat) 0.50, pred 76.0, points 115 vs opponent 83.0 [W] | real us 90.0
+[plan_hit8_elo] GW34: 1 transfers (0 hits), P(beat) 0.82, pred 41.8, points 48 vs opponent 81.0 [L] | real us 90.0
+[plan_hit8_elo] GW35: 1 transfers (0 hits), P(beat) 0.65, pred 46.5, points 42 vs opponent 43.0 [L] | real us 73.0
+[plan_hit8_elo] GW36: 1 transfers (0 hits), P(beat) 0.67, pred 48.8, points 33 vs opponent 63.0 [L] | real us 69.0
+[plan_hit8_elo] GW37: 1 transfers (0 hits), P(beat) 0.60, pred 49.5, points 46 vs opponent 58.0 [L] | real us 48.0
+[plan_hit8_elo] GW38: 1 transfers (0 hits), P(beat) 0.53, pred 49.6, points 32 vs opponent 50.0 [L] | real us 66.0
+               points  h2h_points  wins  draws  losses  league_rank  mean_prob_beat  transfers     brier
+real           2191.0        60.0  20.0    0.0    13.0          3.0             NaN        NaN       NaN
+plan_hit8_elo  2013.0        45.0  15.0    0.0    18.0         14.0        0.595894       59.0  0.246108

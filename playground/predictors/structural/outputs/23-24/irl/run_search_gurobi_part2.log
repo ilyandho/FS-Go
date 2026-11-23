@@ -1,0 +1,17 @@
+GW29: 22 demo weeks, team mu 40.1, actual 30.5, rank (64, 228)
+GW30: 23 demo weeks, team mu 48.4, actual 36.0, rank (227, 241)
+GW31: 24 demo weeks, team mu 56.9, actual 48.0, rank (144, 217)
+GW32: 25 demo weeks, team mu 52.5, actual 51.0, rank (164, 234)
+GW33: 26 demo weeks, team mu 55.7, actual 61.0, rank (137, 246)
+GW34: 27 demo weeks, team mu 73.8, actual 24.0, rank (204, 203)
+GW35: 28 demo weeks, team mu 52.3, actual 63.5, rank (129, 207)
+GW36: 29 demo weeks, team mu 61.6, actual 55.0, rank (203, 229)
+GW37: 30 demo weeks, team mu 96.2, actual 87.0, rank (211, 243)
+GW38: 31 demo weeks, team mu 64.0, actual 51.0, rank (219, 256)
+
+Wrote ../outputs/23-24/irl/irl_contest_linear_field_search_gurobi_r80_history_22-23.pkl
+
+      points  mean_pred  median_rank_pct  weeks_in_top_20pct   prizes
+irl   1429.0   1624.787            0.812                 2.0     0.00
+mvt   1848.0   2049.576            0.496                 7.0   127.15
+base  1906.0   2057.524            0.467                 8.0  9734.19

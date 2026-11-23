@@ -1,0 +1,252 @@
+% Chapter 4 (structural pipeline), part 3: Stage 2, the H2H league (2024-25), and the discussion.
+% Code: playground/predictors/structural/src/{h2h.py, h2h_opponents.py}.
+
+\section{Stage 2: The H2H League}
+\label{sec:s2}
+
+\subsection{Setting}
+\label{sec:s2-setting}
+
+In the H2H league the decision is the FPL's: a 15-player squad within the budget (the squad's value plus the money in
+the bank) with at most three players per club, a starting XI in a valid formation and a captain
+(\S\ref{sec:feasibility}). The squad is carried from week to week: one free transfer is added each gameweek, unused ones
+are banked up to five, and the transfers of a week are limited to the free transfers (no hits); chips are not used. The
+decision vector of \eqref{eq:frontier} is the XI's multipliers $v$ (1 for a starter, 2 for the captain), so $v^\top
+\delta$ is the score; the MIQP chooses the squad, the XI and the captain together, with the transfer limit
+$\tfrac12\sum_k|w_k-w_k^{\mathrm{current}}|\le T'$ of \S\ref{sec:generate_w_o}. The bench and the vice-captain follow
+the predicted points. Both teams of a match are scored by the same FPL rules as the real managers: automatic
+substitutions, the vice-captain if the captain does not play, and the opponents' real chips. The grid $\Lambda$ is 0 and
+ten values spaced geometrically from 0.01 to 5.
+
+The baseline transfers to the squad with the highest expected points of its XI and captain when that adds more than
+0.01 points over holding. The MVT transfers to $w(\lambda^*)$ only when it raises $\hat P(Y_w>0)$ by more than 0.03
+over holding the current squad; otherwise it holds.
+
+\subsection{The opponent model and $\mathbb{W}_o$}
+\label{sec:s2-opponent}
+
+$\mathbb{W}_o$ is built by the model of Section~3.2 for the opponent of the week. Each position's selection
+probabilities come from the cross-sectional league baseline
+(\eqref{eq:alpha_league}--\eqref{Eq:beta_league}), fitted on all managers of the league, updated by the manager's own
+longitudinal posterior (\eqref{Eq:alpha_m}--\eqref{Eq:posterior_manager}), with the probabilities of keeping a player
+already owned and of buying a new one calibrated on the league's past transfers. The dependence between the
+manager's choices is a C-vine on the latent variables of \eqref{Eq:latent_boundaries}--\eqref{Eq:latent_variables},
+fitted on the weeks in which he did not overhaul his squad (a Wildcard or Free Hit: eight or more changes); the weeks of
+an overhaul are left out of his history. From the vine, 20,000 squads are sampled; those that respect his free
+transfers and squad value are kept, and $\mathbb{W}_o$ is the set of distinct ones, each played with its rule-based XI
+and captain. Over the season, $|\mathbb{W}_o|$ had a median of 2,819 distinct squads (from 125 to 10,336), and no
+gameweek fell back to the opponent's last squad. Each of our opponents has his own manager fit (the
+\emph{personal} fit); \S\ref{sec:s2-other} replaces them by the league average.
+
+\subsection{A worked gameweek}
+\label{sec:s2-worked}
+
+Figure~\ref{fig:s2-worked} shows gameweek 16 of the MVT season at $r=0.5$. The opponent's $\mathbb{W}_o$ holds 3,007
+distinct squads, and the median of their scores, $G^{(r')}$, has mean 59.5 and standard deviation 18.2 over the draws.
+Our current XI is expected to score 48.3 points and beats $G^{(r')}$ in 30.3\% of the draws. The squad with the most
+expected points reachable with one free transfer (53.1, $\lambda=0$) is still out of the money ($\mu_{Y_w}=-6.4$), so
+the risk-seeking branch applies. Its team beats $G^{(r')}$ in 33.8\% of the draws, but the standard deviation of $Y_w$
+is low (16.3 points), because it shares many players with the opponent's likely squads, whose points then cancel. At
+$\lambda=0.01$ the MVT gives up one expected point for a team that shares fewer of them: the standard deviation of its
+own score falls (18.6 to 17.2 points), but that of $Y_w$ rises from 16.3 to 22.4, and $\hat P(Y_w>0)$ rises to 37.4\%,
+the frontier's maximum. Larger $\lambda$ buy more $\sigma_{Y_w}$ at too high a cost in expected points, and from
+$\lambda=0.16$ the transfer limit stops the frontier. The MVT played $\lambda^*=0.01$, and lost 41 to 50.
+
+The example shows what the variance term does in H2H. In a field of hundreds of entries, $\sigma_{\delta,G^{(r')}}$ is
+small and the variance of $Y_w$ is mostly our own team's variance; against one opponent, $G^{(r')}$ is strongly
+correlated with the players the opponent owns, and the term $-2w^\top\sigma_{\delta,G^{(r')}}$ dominates. The
+risk-seeking MVT is then a \emph{differentiation} strategy: it moves away from the opponent's players rather than
+towards volatile ones; the risk-averse MVT is a \emph{covering} strategy that buys them.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s2_worked_week.pdf}
+	\caption{Gameweek 16 of 2024-25 (MVT, $r=0.5$). Left: the Monte Carlo distribution of $G^{(r')}$ with the expected
+		points of the held XI and of $w(\lambda^*)$. Right: the frontier, expected points against
+		$\sigma_{Y_w}$, labelled with $\lambda$ and $\hat P(Y_w>0)$; the square is the held XI.}
+	\label{fig:s2-worked}
+\end{figure}
+
+\subsection{MVT against the baseline over the season}
+\label{sec:s2-season}
+
+Table~\ref{tab:s2-r} reports the seasons. The baseline scored 1801 points and won 11 of its 33 matches (33 H2H
+points), which would have finished 19th of the 20 managers. At $r=0.5$ the MVT scored 1847 points and won 12 (36 H2H
+points). The real manager 205, with chips and hits, scored 2191 and won 20 (60 H2H points, third). The MVT's
+$\lambda^*$ was 0 in 24 gameweeks, 0.01 in five and 0.02 in three, and it held its squad once; it was in the
+risk-seeking branch in 23 of the 33 gameweeks. Over the 33 gameweeks, the difference in points ($+46$) is not
+distinguishable from zero: the MVT scored more in 15 gameweeks and less in 18 (Wilcoxon signed-rank test, $p=0.64$;
+95\% bootstrap interval for the season total $[-64, 158]$), and only five matches had different results (three won by
+the MVT alone, two by the baseline alone).
+
+\begin{table}[ht]
+	\centering
+	\caption{2024-25, manager 205, gameweeks 6--38 (33 matches). Mean xP: the XI's expected points; sd: the mean
+		standard deviation of the XI's points $\sqrt{v^\top\Sigma_\delta v}$; held: weeks without a transfer;
+		$\mu_{Y_w}<0$: weeks in the risk-seeking branch; Brier score of $\hat P(Y_w>0)$ against the match won.}
+	\label{tab:s2-r}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r c r r r r r r r}
+			\toprule
+			Team & Points & W--D--L & H2H & Mean xP & sd & Held & $\mu_{Y_w}<0$ & Mean $\hat P(Y_w>0)$ & Brier \\
+			\midrule
+			\tabinput{tables_ch4/s2_r.tex}
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s2_season.pdf}
+	\caption{2024-25, manager 205: cumulative points minus the opponent's (left) and cumulative H2H points (right) of
+		the baseline, the MVT at $r=0.5$ and $r=0.8$, and the real manager.}
+	\label{fig:s2-season}
+\end{figure}
+
+Figure~\ref{fig:s2-season} shows the season. All the simulated teams start level with the real manager and fall
+behind him from gameweek 12, when the real manager's points begin to outrun the opponents' while the simulated teams'
+do not; the gap is the real manager's skill and chips, which neither optimizer has.
+
+\paragraph{Calibration.} The MVT's $\hat P(Y_w>0)$ is not a reliable probability of winning
+(Figure~\ref{fig:s2-calibration}). Pooled over the six values of $r$ (198 match-seasons), the share of matches won is
+between 0.31 and 0.46 in each of the four bins that hold 32 to 73 matches, from an estimated probability below 0.2 to
+one between 0.5 and 0.65, and 0.20 in the five matches estimated above 0.65: the estimates have little relation to the
+outcome. Two causes are visible. The Monte Carlo treats $\mu_\delta$ as the truth, while the
+opponents' real picks outscore $\mu_\delta$ (the same effect as the gap of \S\ref{sec:s1-field}); and $\mathbb{W}_o$
+leaves out the opponent's chips and his late information.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.5\textwidth]{figures/ch4_s2_calibration.pdf}
+	\caption{2024-25: the MVT's estimated $\hat P(Y_w>0)$ against the share of matches won, pooled over the six values of
+		$r$, with the number of matches in each bin. Dotted line: perfect calibration.}
+	\label{fig:s2-calibration}
+\end{figure}
+
+\subsection{The effect of $r$}
+\label{sec:s2-r}
+
+Table~\ref{tab:s2-r} and Figure~\ref{fig:s2-r} vary the benchmark rank. Raising $r$ above 0.5 moves almost every
+gameweek into the risk-seeking branch (32 of 33 at $r=0.6$ and $0.7$, all 33 from $r=0.8$), since $G^{(r')}$ is then a
+better-than-median squad of the opponent, and raises $\lambda^*$: it is positive in 8 gameweeks at $r=0.5$ and $0.6$, 12
+at $r=0.8$ and 16--18 at $r=0.9$ and 1. The outcome is not monotone in $r$. Points and H2H points rise up to $r=0.7$--$0.8$
+(1924 points and 42 H2H points at $r=0.8$, 14 wins) and fall beyond it: at $r=0.9$ and $r=1$ the team wins 12 matches and
+scores 1834 and 1766 points. At $r=1$ the target is the opponent's best squad, which the team beats in only 10.7\% of the
+draws on average; it holds its squad in 11 gameweeks because no transfer raises that probability by 0.03, and its XI
+has the largest standard deviation (18.4 against 17.1 for the baseline).
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/ch4_s2_r_effect.pdf}
+	\caption{2024-25, the effect of $r$ on the MVT (solid) against the baseline (dashed): gameweeks in the
+		risk-seeking branch, the mean standard deviation of the XI, season points and H2H points.}
+	\label{fig:s2-r}
+\end{figure}
+
+The best value, $r=0.8$, is the only one whose difference from the baseline is distinguishable from zero over the
+gameweeks: 123 more points, more in 20 gameweeks and fewer in 7 (Wilcoxon $p=0.025$; bootstrap interval for the total
+$[28, 223]$). Its match results differ from the baseline's in five matches, four won by the MVT alone (sign test
+$p=0.38$). Since six values of $r$ were tried on the same season, $r=0.8$ is the best of six, and a Bonferroni correction
+($6\times0.025=0.15$) leaves no value of $r$ significantly better than the baseline in points.
+
+The contrast with Stage~1 is in where the variance goes. In the FantasyGo field, the high targets buy variance of the
+team's own score (its standard deviation rose by 0.6--0.7 points), and the risk lowers points without producing wins.
+Against a single opponent the moderate targets ($r=0.7$--$0.8$) mostly buy differentiation from the opponent at little
+cost in expected points (the mean xP is 54.4--54.9 against the baseline's 53.7), while the winner-takes-all target
+$r=1$ chases a squad the team rarely beats and loses points as in Stage~1.
+
+\subsection{Other managers}
+\label{sec:s2-other}
+
+Manager 205 is one season of one team. Table~\ref{tab:s2-six} runs the baseline and the MVT ($r=0.5$) for six managers
+of the league, starting each from his own gameweek-5 squad against his own opponents. Only manager 205's opponents have
+personal fits, so here every opponent's $\mathbb{W}_o$ comes from the league-average manager fit.
+
+\begin{table}[ht]
+	\centering
+	\caption{2024-25, six managers of the league, gameweeks 6--38, opponents from the league-average fit. Points,
+		W--D--L and H2H points of the real manager, the baseline and the MVT ($r=0.5$).}
+	\label{tab:s2-six}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l rcr rcr rcr}
+			\toprule
+			& \multicolumn{3}{c}{Real} & \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{MVT, $r=0.5$} \\
+			\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+			Manager & Points & W--D--L & H2H & Points & W--D--L & H2H & Points & W--D--L & H2H \\
+			\midrule
+			\tabinput{tables_ch4/s2_six.tex}
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+Over the six managers the MVT and the baseline are level: 76 against 77 wins in 198 matches, 38.8 against 39.2 H2H
+points per manager, and 38 fewer points on average. The MVT is clearly better for one manager (69718: 63 against 49 H2H
+points) and clearly worse for another (696127: 25 against 36). With the league-average opponent model, manager 205's
+MVT season is also worse than with the personal fits (1818 points and 31 H2H points against 1847 and 36): the
+benefit, where there is one, depends on how well $\mathbb{W}_o$ describes the particular opponent. Both optimizers trail
+the real managers (49.8 H2H points and 2117 points on average), who use chips, hits and information after the
+predictions. Both optimizers collect more H2H points than the real manager only for the weakest one (696127, 22 H2H
+points); the MVT also does so for manager 69718, and the baseline for manager 749244.
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{MVT against the baseline.} In neither season does the MVT of Algorithm~\ref{alg:optmization} beat the
+expected-points baseline reliably with one team. In FantasyGo, every MVT season scored fewer points than the baseline
+and none won a contest; in the H2H league, the MVT scored more points and won one to three more matches than the
+baseline for manager 205 at every $r$ up to 0.8, but the difference is within the week-to-week noise except at the best
+of six values of $r$, and across six managers the two are level. The results do not contradict Haugh and
+Singal~\cite{haugh2021play}: in their double-up and quintuple-up contests their strategic model did worse than their
+benchmark, and their gains in top-heavy contests came from 50 diversified entries. When we play their multiple-entry Algorithm~7, the strategic portfolio reaches the top
+of the contest more often than the benchmark portfolio, as they report, although one season of a 260-entry contest is
+too little to show that it is more profitable.
+
+\paragraph{Winner-takes-all against lower $r$.} The benchmark rank behaves differently in the two settings. In a
+contest field, $G^{(r')}$ is nearly independent of any one team, $\sigma_{Y_w}^2$ is mostly the team's own variance,
+and a high target turns the MVT into a variance seeker that gives up points for a wider distribution of its own score.
+Against one opponent, $G^{(r')}$ is a function of the opponent's players, the covariance term dominates, and the MVT
+trades in overlap with the opponent: at moderate targets it differentiates at little cost and did best, while at $r=1$
+it chases the opponent's best squad, which it beats in about one draw in ten, and loses points. In both settings
+winner-takes-all was the worst target for a single team.
+
+\paragraph{Non-strategic opponents.} $\mathbb{W}_o$ assumes that the opponents do not react to our team. In a
+FantasyGo field this is harmless: no entrant knows our team. In the H2H league the opponent does not see our team
+before the deadline either, but a strategic opponent could play the same game: if he differentiates from our likely
+squad, his $\mathbb{W}_o$ depends on ours, and our $G^{(r')}$ should be computed against a $\mathbb{W}_o$ that moves
+away from our players, which would raise the value of covering him. The present model also leaves out the opponent's
+chips (a Triple Captain or Bench Boost adds a large, predictable amount to $G$ in the weeks he plays them) and his late
+information, which the poor calibration of $\hat P(Y_w>0)$ reflects.
+
+\paragraph{The objectives.} Objective~(\ref{obj:formulate}) is met by the formulation of Chapter~\ref{chap:formulation}
+solved as a parametric MIQP with Gurobi, for an 11-player contest team and for a 15-player squad with transfers.
+Objective~(\ref{obj:opponents}) is met by the Bayesian selection models: a Dirichlet-multinomial model of the FantasyGo
+field, whose expected pick shares rank the real picks with median Spearman correlations of 0.70--0.81, and the
+hierarchical manager model with a C-vine for the H2H opponent. Objective~(\ref{obj:predict}) is met by the structural
+predictor of Section~\ref{sec:predictions} (gradient-boosted minutes model and Poisson event models), which beats the
+player's own season mean in every gameweek of both seasons and is calibrated. Objective~(\ref{obj:transfers}) is met
+by the weekly squad, XI, captain and transfer decisions of both optimizers. Objective~(\ref{obj:assess}) is answered by
+the comparisons above: on FPL data, the framework's advantage over maximizing expected points is small and not
+statistically reliable for a single team in either season, and appears, as in~\cite{haugh2021play}, only when many
+diversified entries are played in a pooled contest.
+
+\paragraph{Limitations.}
+\begin{itemize}
+	\item \emph{One season per stage.} Each stage is one season of 29 contests or 33 matches; the differences between
+		optimizers are of the order of the week-to-week noise, and one or two results (FantasyGo's gameweek 9)
+		decide the prize totals.
+	\item \emph{The predictions.} $\mu_\delta$ uses information up to about 40 hours before the deadline, and the real
+		managers' picks outscore it; $\Sigma_\delta$ is estimated from one correlation per position pair, so it misses
+		player-specific dependence.
+	\item \emph{The normal approximation.} Theorem~\ref{thm:solution_to_opt_prob} treats $Y_w$ as normal. Points are
+		skewed, and the top of a contest is decided by the tails, so the frontier \eqref{eq:frontier} need not contain
+		the team that maximizes the true probability.
+	\item \emph{The solver.} At the high targets of Stage~1, many frontier solves stopped at the 30-second limit,
+		including most of the chosen $\lambda^*=0.05$ at $r=0.99$.
+	\item \emph{One week at a time.} Both optimizers decide one gameweek at a time, without planning transfers over
+		several weeks, and without chips or hits; the real managers use all three.
+	\item \emph{The opponent model.} $\mathbb{W}_o$ leaves out the opponent's chips and assumes non-strategic
+		behaviour; the personal manager fits exist only for manager 205's opponents.
+\end{itemize}

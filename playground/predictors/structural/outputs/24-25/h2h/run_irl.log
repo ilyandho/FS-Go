@@ -1,0 +1,14 @@
+malloc(): invalid size (unsorted)
+  solve lambda=0.5 T=2 sense=1: timeout  (exit -9)
+[irl] GW30: 2 transfers, P(beat) 0.54, pred 44.9, points 35 vs opponent 52.0 [L] | real us 47.0
+[irl] GW31: 2 transfers, P(beat) 0.55, pred 46.0, points 29 vs opponent 63.0 [L] | real us 51.0
+[irl] GW32: 2 transfers, P(beat) 0.27, pred 60.0, points 71 vs opponent 90.0 [L] | real us 93.0
+[irl] GW33: 2 transfers, P(beat) 0.26, pred 64.3, points 74 vs opponent 83.0 [L] | real us 90.0
+[irl] GW34: 2 transfers, P(beat) 0.84, pred 45.3, points 57 vs opponent 81.0 [L] | real us 90.0
+[irl] GW35: 1 transfers, P(beat) 0.66, pred 47.1, points 36 vs opponent 43.0 [L] | real us 73.0
+[irl] GW36: 2 transfers, P(beat) 0.66, pred 49.2, points 35 vs opponent 63.0 [L] | real us 69.0
+[irl] GW37: 1 transfers, P(beat) 0.57, pred 47.7, points 48 vs opponent 58.0 [L] | real us 48.0
+[irl] GW38: 2 transfers, P(beat) 0.50, pred 48.6, points 47 vs opponent 50.0 [L] | real us 66.0
+      points  h2h_points  wins  draws  losses  league_rank  mean_prob_beat  transfers     brier
+real  2191.0        60.0  20.0    0.0    13.0          3.0             NaN        NaN       NaN
+irl   1846.0        30.0  10.0    0.0    23.0         19.0         0.57347       62.0  0.314982

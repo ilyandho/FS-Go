@@ -1,0 +1,468 @@
+% Chapter 4, Section: Player Performance Predictions (structural model).
+% Replaces the earlier section of the same name, which predicted FPL's xP with off-the-shelf learners.
+% Code: playground/predictors/structural/ (src/structural.py; run with --history, see its README).
+% Every number below comes from outputs/{season}/structural_predictions_history_{prev}.csv, gameweeks 5--38,
+% gameweeks without a target excluded. Figures: figures/pred_struct_*.pdf.
+% Keeps the label sec:predictions so the rest of the chapter's references still resolve.
+
+\section{Player Performance Predictions}
+\label{sec:predictions}
+
+Both optimizers need, for every player $i$ available in gameweek $t$, the mean $\mu_{\delta,i}$ of the
+player's points $\delta_i$ and the covariance matrix $\Sigma_\delta$ of $\delta$
+(Section~\ref{sec:design-method}). This section describes how $\mu_\delta$ is predicted and how well the
+predictions do in both seasons; $\Sigma_\delta$ is built from their errors
+(Section~\ref{sec:pred-use}).
+
+The predictor is \emph{structural}: instead of learning a player's points directly from a feature vector,
+it predicts each event that FPL awards points for (playing time, team goals conceded, goals, assists,
+bonus, saves and minor events) with a model suited to that event, and combines the predictions through the
+FPL scoring rules. The same model, with the same features and settings, is used in both seasons.
+
+\subsection{Why a structural model}
+\label{sec:pred-why}
+
+FPL points are a deterministic function of a small number of match events. For a player of position
+$p$ who plays $m$ minutes,
+\begin{equation}
+	\delta_i = a(m) + g_p\, G_i + 3A_i + B_i + c_p\, \mathbb{1}\{m\ge 60\}\,\mathrm{CS}_i
+	- k_p \left\lfloor \tfrac{\mathrm{GC}_i}{2}\right\rfloor + s_p \left\lfloor \tfrac{S_i}{3}\right\rfloor + O_i,
+	\label{eq:fpl-points}
+\end{equation}
+where $a(m)=0,1,2$ for $m=0$, $1\le m\le 59$ and $m\ge 60$; $G_i$, $A_i$, $B_i$, $S_i$ are the player's
+goals, assists, bonus points and saves; $\mathrm{CS}_i$ and $\mathrm{GC}_i$ are a clean sheet and the
+goals conceded while the player is on the pitch; and $O_i$ collects the rare events (penalties saved $+5$,
+yellow card $-1$, red card $-3$, own goal $-2$, penalty missed $-2$). The position weights are in
+Table~\ref{tab:fpl-weights}. Equation~\eqref{eq:fpl-points} reproduces the recorded points of every
+player-gameweek in 2022-23, 2023-24 and 2024-25 exactly.
+
+\begin{table}[ht]
+	\centering
+	\caption{Position weights in Equation~\eqref{eq:fpl-points} (FPL rules, unchanged from 2022-23 to 2024-25).}
+	\label{tab:fpl-weights}
+	\begin{tabular}{lcccc}
+		\toprule
+		Position & Goal $g_p$ & Clean sheet $c_p$ & Per 2 conceded $k_p$ & Per 3 saves $s_p$ \\
+		\midrule
+		GK  & 6 & 4 & 1 & 1 \\
+		DEF & 6 & 4 & 1 & 0 \\
+		MID & 5 & 1 & 0 & 0 \\
+		FWD & 4 & 0 & 0 & 0 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Three properties of $\delta_i$ make it hard to learn directly. First, about 60\% of the player-gameweeks in
+the pool are zeros from players who do not play, and whether a player plays is driven by information
+(injuries, suspensions, rotation) that an average of past points reflects only slowly. Second, the
+distribution of points for those who play is skewed and lumpy: a defender's points are dominated by
+whether their team keeps a clean sheet, which is a team-level event worth four points. Third, the signal is
+small relative to the noise. Each event, on the other hand, has a natural model: playing time is a
+classification problem, team goals conceded are approximately Poisson, and goals, assists, bonus and
+saves are counts. Decomposing the target lets each model use the features relevant to its event and
+share strength where the event is common to several positions, and every intermediate prediction (the
+probability of playing, the clean-sheet probability) can be checked against what happened.
+
+An earlier version of this study predicted FPL's expected points (xP) directly with machine-learning
+regressors (gradient boosting, random forests, ensembles), selected by walk-forward validation per
+position. Scored against the realised points on the same player-gameweeks, the structural model is
+better in both seasons (Table~\ref{tab:pred-direct}). The gain is largest across the whole pool, where
+the direct models over-predict players who do not play, but it holds among the players who played too.
+FPL's own expected points could not be used in its place: in the source data the xP of gameweek $t$ was
+recorded after the matches of $t$ had been played, and it correlates with the realised points of $t$ far
+more strongly than with those of $t+1$ (among the players who played in both gameweeks, 0.58 against 0.20
+in 2023-24 and 0.58 against 0.22 in 2024-25), so it contains the outcome it is meant to predict.
+
+\begin{table}[ht]
+	\centering
+	\caption{The structural model and the earlier direct (xP-trained) models, scored against realised points on
+		the same player-gameweeks (gameweeks 5--38). Both columns are unconditional predictions, so the
+		``players who played'' rows include each model's probability of not playing.}
+	\label{tab:pred-direct}
+	\begin{tabular}{llrrr}
+		\toprule
+		Season & Rows & Model & RMSE & $R^2$ \\
+		\midrule
+		2023-24 & Every player (26{,}101) & Structural & 1.846 & 0.346 \\
+		        &                         & Direct     & 2.107 & 0.149 \\
+		        & Played (9{,}860)        & Structural & 2.889 & 0.084 \\
+		        &                         & Direct     & 2.967 & 0.034 \\
+		\midrule
+		2024-25 & Every player (24{,}369) & Structural & 1.870 & 0.342 \\
+		        &                         & Direct     & 1.989 & 0.255 \\
+		        & Played (10{,}183)       & Structural & 2.775 & 0.085 \\
+		        &                         & Direct     & 2.923 & $-0.015$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{The model}
+\label{sec:pred-model}
+
+\paragraph{Minutes.} Let $Z_i\in\{0,1,2\}$ be the player's minutes state ($0$, $1$--$59$, $60{+}$). Its
+probabilities are predicted in two stages,
+\[
+	P(Z_i>0) = \pi_i, \qquad P(Z_i=2\mid Z_i>0) = \phi_i,
+\]
+so that $P(Z_i=1)=\pi_i(1-\phi_i)$ and $P(Z_i=2)=\pi_i\phi_i$. Both $\pi_i$ and $\phi_i$ are histogram
+gradient-boosted classifiers (200 iterations, learning rate 0.05, at most 15 leaves of at least 40 rows,
+$L_2$ penalty 1). Their features are the player's recent minutes and starts (rolling means over 1, 3 and 5
+gameweeks and exponentially weighted means), price, ownership and transfers, and the player's FPL status
+before the deadline: the published chance of playing, flags for injured, doubtful, suspended and
+unavailable, and the age of that information. FPL's status is overwritten as the season goes on, so it was
+recovered from the version history of the public data set: for each gameweek we take the last snapshot
+committed before the deadline (90 minutes before the first kick-off). The snapshots are a median of 44
+hours (2023-24) and 39 hours (2024-25) old at the deadline.
+
+The first stage is constrained to be monotone in the status features: a lower chance of playing, or any of
+the four flags, can never raise $\pi_i$. Without the constraint, a regular starter's minutes history can
+partly outweigh an injury or absence flag. In gameweek 21 of 2023-24, for example, FPL listed 39 players as
+away on international duty (the Africa Cup of Nations and the Asian Cup), and one of them played. The
+unconstrained model gave them a mean probability of playing of 0.13, and up to 0.61 for a regular starter;
+the constrained model gives them 0.05, and at most 0.10 (see also the midfielder in
+Figure~\ref{fig:pred-players}, gameweeks 21 and 22). The minutes model is fitted on every position at
+once, with position indicators. Against one model per position, pooling lowers the walk-forward log loss
+of the minutes state by 1--9\% in 2023-24 and 1--5\% in 2024-25, most for goalkeepers, the smallest group.
+
+\paragraph{Goals conceded.} For each fixture, the goals conceded by the player's team are modelled as
+$\mathrm{GA}\sim\mathrm{Poisson}(\lambda)$, with $\log\lambda$ linear in the Elo ratings of both clubs,
+home advantage, and the team's recent defensive and the opponent's recent attacking form (means of
+expected goals and goals over the last 5 and 10 matches). This is the independent Poisson model of
+football scores~\cite{maher1982modelling}, one team at a time. One model is fitted on every team-fixture and
+shared by all positions. The clean-sheet probability is $e^{-\lambda}$, and
+$E\lfloor \mathrm{GA}/2\rfloor = \sum_{x\ge 0}\lfloor x/2\rfloor\, e^{-\lambda}\lambda^x/x!$.
+A player on for 60 minutes or more is assumed to be on for the whole match, so their clean sheet is the
+team's. A substitute is exposed to a share $\kappa$ of the match, the mean minutes of substitute
+appearances divided by 90, and their goals conceded are $\mathrm{Poisson}(\kappa\lambda)$.
+
+\paragraph{Goals, assists, saves and bonus.} Per appearance, each count is a Poisson GLM with a log link and a
+small ridge penalty ($\alpha=10^{-2}$, standardised features), fitted on the appearances of earlier
+gameweeks with the indicator $\mathbb{1}\{Z=2\}$ as a feature, so that each count is predicted for both a
+full and a partial appearance. The features are the player's recent form in the relevant statistic (FPL's
+and Understat's expected goals, shots and threat for goals; expected assists, key passes and creativity
+for assists; saves for goalkeepers; the bonus points system score for bonus), their recent minutes, the
+team's attacking and the opponent's defensive form, the Elo difference and home advantage. The goal model
+also uses the player's set-piece duties before the deadline (first-choice and backup penalty taker,
+first-choice direct free-kick taker) and the assist model their corner and free-kick duties, taken from the
+same snapshots as the status. Goals, assists, saves and bonus are fitted per position. A bonus model
+pooled over the positions, with position indicators, helped goalkeepers when the model was trained on one
+season only, but with the previous season in the training data its walk-forward deviance is 0.5--2\%
+higher than that of one model per position, for every position in both seasons. With few training
+appearances, a per-position GLM's log link can extrapolate far beyond the data on an unusual row (trained
+on one season only, it once predicted over 2{,}000 bonus points for a goalkeeper), so the predicted bonus
+is capped at 3, the most a player can receive in a match. Goalkeepers'
+goals and assists are too rare for a GLM and are predicted by their mean realised rate.
+
+The goal, assist and goals-conceded models are trained on the \emph{expected} counts (xG, xA and the
+team's expected goals against) rather than the realised ones, because the expected counts are less noisy.
+For goals conceded they estimate the same mean. For goals and assists they do not quite, because FPL counts
+these events by its own rules: it also awards an assist when a shot is saved or deflected into the net by a
+teammate, or for winning a penalty or a free kick that leads to a goal, events that xA (the probability that
+a pass leads to a goal) does not measure. Over 2022-23 to 2024-25, realised FPL assists were 2.1--2.2 times
+the xA of forwards, 1.3--1.5 times that of midfielders and 1.1--1.3 times that of defenders, and defenders
+scored 0.8--0.9 times their xG; these ratios are stable from season to season. Each goal and assist GLM's
+predictions are therefore multiplied by a calibration factor
+\[
+	\gamma_{p} = \frac{\sum_{j} y_j}{\sum_{j} \hat y_j},
+\]
+the ratio of the realised counts $y_j$ to the GLM's predictions $\hat y_j$ over the training appearances $j$
+of position $p$, refitted with the model every gameweek. Without it, the model predicted about half of the
+forwards' assist points and three quarters of the midfielders'. With it, the choice of target makes almost
+no difference to accuracy (Table~\ref{tab:pred-ablation}).
+
+\paragraph{Rare events.} Penalties saved, cards, own goals and missed penalties are predicted by the mean of
+$O_i$ per appearance of the position.
+
+\paragraph{Combining the components.} Assuming that the minutes state is independent of the events given
+the features, the expected points are
+\begin{equation}
+	\mu_{\delta,i} = E[\delta_i] = P(Z_i=1)\, E[\delta_i\mid Z_i=1] + P(Z_i=2)\, E[\delta_i\mid Z_i=2],
+	\label{eq:pred-combine}
+\end{equation}
+with, writing $\hat g$, $\hat a$, $\hat b$, $\hat s$ for the predicted counts given the state,
+\begin{align*}
+	E[\delta_i\mid Z_i=2] &= 2 + c_p e^{-\lambda} - k_p E\lfloor \mathrm{GA}/2\rfloor + g_p\hat g + 3\hat a + \hat b
+		+ s_p E\lfloor S/3\rfloor + \bar O_p,\\
+	E[\delta_i\mid Z_i=1] &= 1 - k_p E\lfloor \mathrm{GA}'/2\rfloor + g_p\hat g + 3\hat a + \hat b
+		+ s_p E\lfloor S/3\rfloor + \bar O_p,
+\end{align*}
+where $\mathrm{GA}'\sim\mathrm{Poisson}(\kappa\lambda)$ and $S\sim\mathrm{Poisson}(\hat s)$. The prediction
+$\mu_{\delta,i}$ is unconditional: it includes the probability that the player does not play, which is
+what a manager choosing a team before the deadline faces. The conditional prediction
+$E[\delta_i\mid Z_i>0]=\mu_{\delta,i}/\pi_i$ is used only to score the model on the players who played.
+
+\subsection{Training and evaluation}
+\label{sec:pred-protocol}
+
+\paragraph{Walk-forward.} Every model for gameweek $t$ is refitted on gameweeks before $t$ only, and every
+feature of gameweek $t$ is known before its deadline. To avoid starting each season with no data, the
+training set also contains the previous season: 2022-23 for 2023-24 and 2023-24 for 2024-25. FPL published
+expected goals only from gameweek 16 of 2022-23, and the team form features look back 10 matches, so
+2022-23 is used from its gameweek 26. The previous season lowers the RMSE most in the first gameweeks
+(gameweeks 5--10: from 1.872 to 1.849 in 2023-24 and from 1.895 to 1.873 in 2024-25) and slightly
+everywhere else.
+
+\paragraph{Players and gameweeks.} The model predicts every player with a fixture, about 770 per gameweek in
+2023-24 and 720 in 2024-25, because the optimizers choose from the whole pool. Accuracy is reported for
+gameweeks 5 to 38, both for every player and for the players who played (38\% and 42\% of the rows). As
+in Section~\ref{sec:design-data}, gameweek 26 of 2023-24 and gameweeks 22, 32 and 34 of 2024-25 lack FPL's
+xP in the source data. The structural model does not use xP, so it predicts and is scored in those
+gameweeks as in any other.
+
+\paragraph{Metric.} The model is assessed by the root mean squared error (RMSE) and $R^2$ against the
+realised points, with Spearman's rank correlation $\rho$ as a secondary measure. Squared error is
+minimised by the conditional mean, which is the quantity $\mu_\delta$ the optimizers need. The mean
+absolute error, used for the earlier xP models, is minimised by the conditional median; for a target that
+is zero for most rows and occasionally large, a model that ignores the large values (predicting close to
+zero for everyone) can score well on it, and a constant predictor at the median looks competitive. We
+therefore do not use it to compare models here.
+
+\paragraph{Baselines.} Two simple walk-forward baselines bound what a prediction must beat: the mean points
+of the player's position in earlier gameweeks, and the player's own mean points per fixture so far in the
+season (zero if none).
+
+\subsection{Accuracy}
+\label{sec:pred-accuracy}
+
+Table~\ref{tab:pred-accuracy} reports the accuracy by position. Over every player, the model explains about
+a third of the variance of points in both seasons ($R^2=0.346$ and $0.342$) and ranks players well
+($\rho\approx0.72$--$0.74$). Most of that comes from separating players who will play from those who will
+not. Among those who played, $R^2$ is about 0.11: given that a player plays, their points are mostly noise
+relative to what can be predicted before the match. Goalkeepers are the extreme case: their points given
+that they play depend on saves and a clean sheet, which vary much more from match to match than between
+goalkeepers, and $R^2$ given playing is 0.01--0.03. Forwards and midfielders, whose points depend more on
+the individual (goals and penalty duty), are the most predictable.
+
+\begin{table}[ht]
+	\centering
+	\caption{Walk-forward accuracy against realised points, gameweeks 5--38. ``Every player'' scores the
+		unconditional prediction $\mu_{\delta,i}$ on every player with a fixture; ``Played'' scores
+		$E[\delta_i\mid Z_i>0]$ on the players who played. Rows are player-gameweeks.}
+	\label{tab:pred-accuracy}
+	\small
+	\begin{tabular}{ll rrrr rrrr}
+		\toprule
+		& & \multicolumn{4}{c}{Every player} & \multicolumn{4}{c}{Played} \\
+		\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+		Season & Pos. & Rows & RMSE & $R^2$ & $\rho$ & Rows & RMSE & $R^2$ & $\rho$ \\
+		\midrule
+		2023-24 & GK  &  2{,}988 & 1.356 & 0.443 & 0.661 &    674 & 2.584 & 0.025 & 0.160 \\
+		        & DEF &  8{,}432 & 1.865 & 0.275 & 0.646 & 3{,}319 & 2.809 & 0.087 & 0.329 \\
+		        & MID & 11{,}293 & 1.892 & 0.370 & 0.768 & 4{,}618 & 2.808 & 0.140 & 0.446 \\
+		        & FWD &  3{,}388 & 2.012 & 0.348 & 0.760 & 1{,}249 & 3.146 & 0.088 & 0.440 \\
+		        & All & 26{,}101 & 1.846 & 0.346 & 0.724 & 9{,}860 & 2.839 & 0.115 & 0.413 \\
+		\midrule
+		2024-25 & GK  &  2{,}556 & 1.551 & 0.412 & 0.692 &    679 & 2.709 & 0.014 & 0.143 \\
+		        & DEF &  8{,}191 & 1.802 & 0.290 & 0.659 & 3{,}340 & 2.655 & 0.080 & 0.313 \\
+		        & MID & 10{,}927 & 1.928 & 0.339 & 0.767 & 5{,}039 & 2.692 & 0.119 & 0.422 \\
+		        & FWD &  2{,}695 & 2.097 & 0.394 & 0.784 & 1{,}125 & 3.117 & 0.150 & 0.508 \\
+		        & All & 24{,}369 & 1.870 & 0.342 & 0.736 & 10{,}183 & 2.732 & 0.113 & 0.402 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Against the baselines.} Table~\ref{tab:pred-baselines} compares the model with the two baselines on
+every player. The position mean has $R^2\approx0$ by construction. The player's own season mean is a
+strong baseline, since it already separates regulars from reserves, but the model improves on it by 0.16
+(2023-24) and 0.13 (2024-25) points of RMSE, and by 0.12 and 0.10 in $R^2$. It does so in nearly every gameweek and
+position (Figure~\ref{fig:pred-rmse-gw}). The week-to-week variation in RMSE is large (1.63 to 2.11 in
+2023-24, 1.62 to 2.31 in 2024-25) and shared by the model and the baseline, so it reflects how many hauls
+a gameweek had, not changes in the model's quality. Unlike the earlier xP models, the error does not fall
+over the season (gameweeks 5--10: 1.847 and 1.871; the rest: 1.840 and 1.865), because the previous
+season's data make the early models as well trained as the later ones.
+
+\begin{table}[ht]
+	\centering
+	\caption{The model against two walk-forward baselines, every player with a fixture, gameweeks 5--38.}
+	\label{tab:pred-baselines}
+	\begin{tabular}{l rrr rrr}
+		\toprule
+		& \multicolumn{3}{c}{2023-24} & \multicolumn{3}{c}{2024-25} \\
+		\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+		Prediction & RMSE & $R^2$ & $\rho$ & RMSE & $R^2$ & $\rho$ \\
+		\midrule
+		Structural model         & 1.846 & 0.346 & 0.724 & 1.870 & 0.342 & 0.736 \\
+		Player's season mean     & 2.002 & 0.231 & 0.647 & 2.001 & 0.246 & 0.661 \\
+		Position mean            & 2.280 & 0.003 & 0.107 & 2.300 & 0.004 & 0.103 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/pred_struct_rmse_gw.pdf}
+	\caption{RMSE by gameweek and position against realised points, every player with a fixture: the
+		structural model and the player's season-to-date mean.}
+	\label{fig:pred-rmse-gw}
+\end{figure}
+
+\paragraph{The first gameweeks.} With the previous season in the training data, gameweeks 1 to 4 can be
+predicted too, though less well (RMSE 2.160, $R^2=0.174$ in 2023-24; 1.984 and 0.288 in 2024-25): the
+player's rolling features are not yet available, transfers between clubs break the link to last season,
+and promoted clubs and new signings have no history. The optimizers start at gameweek 6
+(Section~\ref{sec:design-data}), so these gameweeks are not used.
+
+\subsection{Calibration}
+\label{sec:pred-calibration}
+
+Since $\mu_\delta$ enters the optimizers as a mean, its calibration matters as much as its ranking.
+Figure~\ref{fig:pred-calibration} shows it for the minutes model and for the expected points. The predicted
+probability of playing is close to the observed frequency in every bin in both seasons (mean predicted
+0.372 against 0.378 observed in 2023-24, 0.424 against 0.418 in 2024-25), and so is the probability of
+playing 60 minutes or more (0.259 against 0.261, and 0.289 against 0.283). The expected points are well
+calibrated across their range, including the top: the 10\% of players with the highest predictions in each
+gameweek (70 to 75 players, the group the optimizers choose from) are predicted 3.85 points and score 3.93 on
+average in 2023-24, and 3.87 against 3.90 in 2024-25. Before the goal and assist calibration of
+Section~\ref{sec:pred-model} the same group was predicted 3.70 and 3.73 points: the shortfall came almost
+entirely from the missing assists of the attacking players who make up most of the top decile.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/pred_struct_calibration.pdf}
+	\caption{Calibration, gameweeks 5--38. Left: predicted probability of playing against the share of players
+		who played, in six bins. Right: predicted points against realised points, in 20 bins of equal size.
+		Dotted line: perfect calibration.}
+	\label{fig:pred-calibration}
+\end{figure}
+
+Table~\ref{tab:pred-components} breaks the mean prediction down by component. Every component is within a
+few hundredths of a point per player-gameweek of what was scored, for every position. The largest
+remaining gaps are forwards' bonus in 2024-25 (0.166 predicted against 0.186), goalkeepers' clean sheets
+in 2023-24 (0.202 against 0.182) and attacking players' assists in 2024-25, where the calibration factor
+estimated mostly on 2023-24 slightly overshoots (forwards 0.143 against 0.119).
+
+\begin{table}[ht]
+	\centering
+	\caption{Mean predicted and realised points per player-gameweek by component, every player with a fixture,
+		gameweeks 5--38. Appearance points are 1 or 2 per appearance; clean sheets count only for appearances of
+		60 minutes or more.}
+	\label{tab:pred-components}
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{ll rr rr rr rr rr rr}
+		\toprule
+		& & \multicolumn{2}{c}{Appearance} & \multicolumn{2}{c}{Clean sheet} & \multicolumn{2}{c}{Goals}
+		& \multicolumn{2}{c}{Assists} & \multicolumn{2}{c}{Bonus} & \multicolumn{2}{c}{Total} \\
+		\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+		Season & Pos. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. \\
+		\midrule
+		2023-24 & GK  & 0.456 & 0.443 & 0.202 & 0.182 & 0.000 & 0.000 & 0.002 & 0.002 & 0.063 & 0.062 & 0.749 & 0.714 \\
+		        & DEF & 0.694 & 0.702 & 0.277 & 0.268 & 0.091 & 0.096 & 0.070 & 0.074 & 0.074 & 0.070 & 0.957 & 0.952 \\
+		        & MID & 0.648 & 0.662 & 0.057 & 0.067 & 0.255 & 0.261 & 0.156 & 0.152 & 0.083 & 0.082 & 1.136 & 1.157 \\
+		        & FWD & 0.573 & 0.574 & ---   & ---   & 0.368 & 0.362 & 0.133 & 0.128 & 0.139 & 0.117 & 1.167 & 1.135 \\
+		\midrule
+		2024-25 & GK  & 0.543 & 0.525 & 0.254 & 0.246 & 0.000 & 0.000 & 0.005 & 0.012 & 0.068 & 0.051 & 0.909 & 0.874 \\
+		        & DEF & 0.734 & 0.722 & 0.302 & 0.305 & 0.095 & 0.084 & 0.071 & 0.062 & 0.067 & 0.062 & 1.013 & 0.998 \\
+		        & MID & 0.747 & 0.737 & 0.068 & 0.080 & 0.275 & 0.255 & 0.165 & 0.159 & 0.094 & 0.089 & 1.271 & 1.250 \\
+		        & FWD & 0.669 & 0.652 & ---   & ---   & 0.438 & 0.426 & 0.143 & 0.119 & 0.166 & 0.186 & 1.363 & 1.334 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+Midfielders' clean sheets are also slightly under-predicted (0.057 against 0.067, and 0.068 against 0.080).
+This comes from the assumption that a player on for 60 minutes is on for the whole match: a midfielder
+substituted after 70 minutes keeps the clean sheet if the goal comes later, which the model, using the
+full-match probability $e^{-\lambda}$, does not credit.
+
+\subsection{What each input contributes}
+\label{sec:pred-ablation}
+
+Table~\ref{tab:pred-ablation} refits the model without one input at a time. The pre-deadline FPL status
+contributes the most: without it the RMSE over every player rises by 0.012 in 2023-24 and 0.009 in
+2024-25, and Spearman's $\rho$ falls by 0.008 and 0.007. Its effect is entirely on whether a player plays,
+so it leaves the accuracy among the players who played unchanged. The set-piece duties improve the
+prediction for the players who played, mostly for forwards and midfielders. They move the predicted goal
+points of first-choice penalty takers, per appearance, from 1.16 to 1.48 in 2023-24 (realised 1.59) and
+from 1.08 to 1.41 in 2024-25 (realised 1.18), so in 2024-25 the feature over-corrects; for players without
+penalty duty the prediction moves slightly closer to the realised value in both seasons. With the
+calibration of the goal and assist models, training on expected rather than realised counts makes almost
+no difference. All the differences are small in absolute terms, as expected for a target whose
+irreducible noise dominates the error, but each is computed over about 25{,}000 player-gameweeks with the
+same walk-forward protocol.
+
+\begin{table}[ht]
+	\centering
+	\caption{The model without one input at a time, gameweeks 5--38, both seasons trained with the previous season.}
+	\label{tab:pred-ablation}
+	\small
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l rrr rr rrr rr}
+		\toprule
+		& \multicolumn{5}{c}{2023-24} & \multicolumn{5}{c}{2024-25} \\
+		\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+		& \multicolumn{3}{c}{Every player} & \multicolumn{2}{c}{Played} & \multicolumn{3}{c}{Every player} & \multicolumn{2}{c}{Played} \\
+		\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+		Model & RMSE & $R^2$ & $\rho$ & RMSE & $R^2$ & RMSE & $R^2$ & $\rho$ & RMSE & $R^2$ \\
+		\midrule
+		Full model              & 1.846 & 0.346 & 0.724 & 2.839 & 0.115 & 1.870 & 0.342 & 0.736 & 2.732 & 0.113 \\
+		Without FPL status      & 1.858 & 0.338 & 0.716 & 2.840 & 0.115 & 1.879 & 0.336 & 0.729 & 2.732 & 0.113 \\
+		Without set pieces      & 1.850 & 0.344 & 0.724 & 2.847 & 0.111 & 1.873 & 0.340 & 0.736 & 2.737 & 0.110 \\
+		Realised-count targets  & 1.848 & 0.345 & 0.724 & 2.843 & 0.113 & 1.872 & 0.340 & 0.735 & 2.734 & 0.112 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\subsection{Predictions for individual players}
+\label{sec:pred-players}
+
+Figure~\ref{fig:pred-players} follows four 2023-24 players, one per position, drawn at random with a fixed
+seed from those who played in at least 28 of the 34 gameweeks. The predictions move with the fixture and
+with the player's availability, but far less than the realised points, which range from 0 to 14 for the
+defender. The goalkeeper's prediction stays near three points while the realised points swing between one
+and ten with the team's clean sheets and saves; this is the irreducible variation behind the goalkeepers'
+low $R^2$ among those who played. The midfielder's prediction drops to almost zero in gameweeks 21 and 22,
+while the player was away at the Africa Cup of Nations, and recovers on their return.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{figures/pred_struct_players.pdf}
+	\caption{2023-24: predicted points $\mu_{\delta,i}$ (line) and realised points (bars) of one player per
+		position, drawn at random from those who played in at least 28 gameweeks. A missing bar is a gameweek with no points.}
+	\label{fig:pred-players}
+\end{figure}
+
+\subsection{Use in the optimizers}
+\label{sec:pred-use}
+
+The optimizers use the unconditional prediction $\mu_{\delta,i}$ of Equation~\eqref{eq:pred-combine} as the
+mean of $\delta_i$, for every player with a fixture. Because it already includes the probability of not
+playing, no separate filter for injured or inactive players is needed; the earlier rule of keeping only
+players with more than 30 minutes per game over the previous three gameweeks was dropped.
+
+The covariance $\Sigma_\delta$ follows the structure of Haugh and Singal~\cite{haugh2021play}. Let
+$e_{i,s}=\delta_{i,s}-\mu_{\delta,i,s}$ be player $i$'s prediction error in an earlier gameweek $s<t$. Then
+\[
+	\Sigma_{\delta,ij} = \sigma_i\,\sigma_j\,\rho_{ij},
+\]
+where $\sigma_i$ is the standard deviation of player $i$'s past errors (the median of the position for a
+player with fewer than three gameweeks of errors), and $\rho_{ij}$ depends only on how the two players are
+related in gameweek $t$ and on their positions: one correlation for each pair of positions among teammates,
+one for each pair of positions among direct opponents, and zero otherwise. Each $\rho$ is the mean product
+of the two players' standardised errors over all such pairs in earlier gameweeks. The resulting correlation
+matrix is projected onto the positive definite matrices by raising its smallest eigenvalues before scaling.
+Since the errors are measured against realised points, $\Sigma_\delta$ contains the full match-to-match
+variability of points, including the noise that makes $R^2$ among the players who played so low; it is
+this variability that the mean-variance optimizer trades against $\mu_\delta$.
+
+\subsection{Summary and limitations}
+\label{sec:pred-summary}
+
+The structural model predicts the points of every player with a fixture with an RMSE of 1.85 (2023-24) and
+1.87 (2024-25), explaining about a third of the variance and improving on the player's own season mean and
+on the earlier xP-trained models in both seasons. Its probabilities of playing are well calibrated, and its
+expected points are calibrated across the range, the top included, once the goal and assist models are
+rescaled to FPL's counting rules. Its main limitations are:
+\begin{itemize}
+	\item a player on for 60 minutes or more is treated as on for the whole match, which under-predicts
+		midfielders' clean sheets;
+	\item goals and assists are learned from xG and xA and rescaled to FPL's counts by a single factor per
+		position, which assumes that FPL's extra assists are proportional to xA;
+	\item the FPL status is taken from the last snapshot before the deadline, a median of about 40 hours
+		earlier and over a week earlier in a few gameweeks, so late team news is missed;
+	\item set-piece duties are FPL's listed takers, not who took the kick;
+	\item the minutes state is assumed independent of the match events, and the counts independent of each
+		other given the features; their dependence is left to $\Sigma_\delta$.
+\end{itemize}

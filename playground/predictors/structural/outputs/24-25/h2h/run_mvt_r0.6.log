@@ -1,0 +1,12 @@
+[mvt] GW30: 1 transfers, P(beat) 0.44, pred 35.1, points 37 vs opponent 52.0 [L] | real us 47.0
+[mvt] GW31: 1 transfers, P(beat) 0.46, pred 42.9, points 32 vs opponent 63.0 [L] | real us 51.0
+[mvt] GW32: 1 transfers, P(beat) 0.29, pred 58.5, points 86 vs opponent 90.0 [L] | real us 93.0
+[mvt] GW33: 1 transfers, P(beat) 0.31, pred 64.7, points 84 vs opponent 83.0 [W] | real us 90.0
+[mvt] GW34: 1 transfers, P(beat) 0.64, pred 39.6, points 47 vs opponent 81.0 [L] | real us 90.0
+[mvt] GW35: 1 transfers, P(beat) 0.55, pred 41.7, points 51 vs opponent 43.0 [W] | real us 73.0
+[mvt] GW36: 1 transfers, P(beat) 0.48, pred 44.5, points 52 vs opponent 63.0 [L] | real us 69.0
+[mvt] GW37: 1 transfers, P(beat) 0.48, pred 46.1, points 32 vs opponent 58.0 [L] | real us 48.0
+[mvt] GW38: 1 transfers, P(beat) 0.42, pred 45.7, points 21 vs opponent 50.0 [L] | real us 66.0
+      points  h2h_points  wins  draws  losses  league_rank  mean_prob_beat  transfers     brier
+real  2191.0        60.0  20.0    0.0    13.0          3.0             NaN        NaN       NaN
+mvt   1849.0        39.0  13.0    0.0    20.0         17.0        0.478697       33.0  0.233798

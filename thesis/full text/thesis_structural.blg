@@ -1,0 +1,64 @@
+This is BibTeX, Version 0.99e (TeX Live 2026/Arch Linux)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: thesis_structural.aux
+The style file: IEEEtran.bst.bst
+Reallocated singl_function (elt_size=8) to 100 items from 50.
+Reallocated singl_function (elt_size=8) to 100 items from 50.
+Reallocated singl_function (elt_size=8) to 100 items from 50.
+Reallocated wiz_functions (elt_size=8) to 6000 items from 3000.
+Reallocated singl_function (elt_size=8) to 100 items from 50.
+Database file #1: references.bib
+Database file #2: ch4_structural.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+Warning--empty journal in bedfordVinesaNewGraphical2002
+Warning--empty year in bedfordVinesaNewGraphical2002
+Warning--empty journal in kurowickaDistributionfreeContinuousBayesian2004
+Warning--empty journal in akaikeNewLookStatistical1974
+Warning--empty year in akaikeNewLookStatistical1974
+Warning--empty booktitle in Minka2012EstimatingAD
+
+Done.
+You've used 19 entries,
+            4087 wiz_defined-function locations,
+            939 strings with 10632 characters,
+and the built_in function-call counts, 10154 in all, are:
+= -- 836
+> -- 194
+< -- 50
++ -- 98
+- -- 38
+* -- 458
+:= -- 1670
+add.period$ -- 37
+call.type$ -- 19
+change.case$ -- 14
+chr.to.int$ -- 84
+cite$ -- 25
+duplicate$ -- 797
+empty$ -- 881
+format.name$ -- 51
+if$ -- 2328
+int.to.chr$ -- 0
+int.to.str$ -- 19
+missing$ -- 142
+newline$ -- 92
+num.names$ -- 17
+pop$ -- 356
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 828
+stack$ -- 0
+substring$ -- 248
+swap$ -- 562
+text.length$ -- 22
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 19
+warning$ -- 6
+while$ -- 35
+width$ -- 21
+write$ -- 199
+(There were 6 warnings)

@@ -1,0 +1,36 @@
+[irl_std] GW6: 2 transfers, P(beat) 0.69, pred 55.4, points 45 vs opponent 38.0 [W] | real us 40.0
+[irl_std] GW7: 2 transfers, P(beat) 0.66, pred 57.3, points 49 vs opponent 42.0 [W] | real us 44.0
+[irl_std] GW8: 2 transfers, P(beat) 0.41, pred 48.4, points 26 vs opponent 32.0 [L] | real us 41.0
+[irl_std] GW9: 2 transfers, P(beat) 0.62, pred 57.7, points 64 vs opponent 74.0 [L] | real us 67.0
+[irl_std] GW10: 1 transfers, P(beat) 0.52, pred 50.0, points 43 vs opponent 27.0 [W] | real us 65.0
+[irl_std] GW11: 1 transfers, P(beat) 0.62, pred 50.3, points 37 vs opponent 46.0 [L] | real us 61.0
+[irl_std] GW12: 2 transfers, P(beat) 0.73, pred 51.3, points 47 vs opponent 55.0 [L] | real us 68.0
+[irl_std] GW13: 2 transfers, P(beat) 0.63, pred 51.4, points 59 vs opponent 81.0 [L] | real us 94.0
+[irl_std] GW14: 1 transfers, P(beat) 0.44, pred 50.5, points 77 vs opponent 59.0 [W] | real us 58.0
+[irl_std] GW15: 1 transfers, P(beat) 0.47, pred 46.9, points 63 vs opponent 56.0 [W] | real us 73.0
+[irl_std] GW16: 2 transfers, P(beat) 0.38, pred 56.3, points 46 vs opponent 50.0 [L] | real us 54.0
+[irl_std] GW17: 1 transfers, P(beat) 0.50, pred 56.0, points 67 vs opponent 93.0 [L] | real us 83.0
+[irl_std] GW18: 1 transfers, P(beat) 0.50, pred 63.3, points 71 vs opponent 71.0 [D] | real us 59.0
+[irl_std] GW19: 2 transfers, P(beat) 0.56, pred 59.6, points 58 vs opponent 88.0 [L] | real us 74.0
+[irl_std] GW20: 2 transfers, P(beat) 0.64, pred 64.5, points 51 vs opponent 67.0 [L] | real us 54.0
+[irl_std] GW21: 1 transfers, P(beat) 0.53, pred 63.7, points 78 vs opponent 64.0 [W] | real us 70.0
+[irl_std] GW22: 2 transfers, P(beat) 0.50, pred 67.8, points 49 vs opponent 47.0 [W] | real us 36.0
+[irl_std] GW23: 2 transfers, P(beat) 0.76, pred 72.3, points 51 vs opponent 63.0 [L] | real us 72.0
+[irl_std] GW24: 1 transfers, P(beat) 0.37, pred 78.0, points 102 vs opponent 115.0 [L] | real us 93.0
+[irl_std] GW25: 2 transfers, P(beat) 0.70, pred 79.5, points 92 vs opponent 81.0 [W] | real us 104.0
+[irl_std] GW26: 2 transfers, P(beat) 0.53, pred 50.3, points 96 vs opponent 88.0 [W] | real us 87.0
+[irl_std] GW27: 1 transfers, P(beat) 0.43, pred 52.9, points 48 vs opponent 52.0 [L] | real us 53.0
+[irl_std] GW28: 1 transfers, P(beat) 0.57, pred 61.7, points 67 vs opponent 59.0 [W] | real us 55.0
+[irl_std] GW29: 2 transfers, P(beat) 0.56, pred 41.7, points 26 vs opponent 51.0 [L] | real us 59.0
+[irl_std] GW30: 2 transfers, P(beat) 0.56, pred 49.7, points 39 vs opponent 52.0 [L] | real us 47.0
+[irl_std] GW31: 1 transfers, P(beat) 0.46, pred 43.4, points 34 vs opponent 63.0 [L] | real us 51.0
+[irl_std] GW32: 2 transfers, P(beat) 0.34, pred 65.3, points 72 vs opponent 90.0 [L] | real us 93.0
+[irl_std] GW33: 2 transfers, P(beat) 0.35, pred 68.4, points 45 vs opponent 83.0 [L] | real us 90.0
+[irl_std] GW34: 2 transfers, P(beat) 0.58, pred 35.7, points 41 vs opponent 81.0 [L] | real us 90.0
+[irl_std] GW35: 1 transfers, P(beat) 0.63, pred 44.9, points 52 vs opponent 43.0 [W] | real us 73.0
+[irl_std] GW36: 1 transfers, P(beat) 0.51, pred 44.0, points 54 vs opponent 63.0 [L] | real us 69.0
+[irl_std] GW37: 1 transfers, P(beat) 0.47, pred 43.7, points 45 vs opponent 58.0 [L] | real us 48.0
+[irl_std] GW38: 1 transfers, P(beat) 0.44, pred 47.1, points 50 vs opponent 50.0 [D] | real us 66.0
+         points  h2h_points  wins  draws  losses  league_rank  mean_prob_beat  transfers     brier
+real     2191.0        60.0  20.0    0.0    13.0          3.0             NaN        NaN       NaN
+irl_std  1844.0        35.0  11.0    2.0    20.0         19.0        0.534939       51.0  0.252301

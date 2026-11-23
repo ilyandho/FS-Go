@@ -8,7 +8,7 @@ For every player with a fixture in gameweek gw, every model is fitted on gamewee
   goals conceded    GA ~ Poisson(lam)    Poisson GLM            team-fixture rows (all teams, DGWs too)
   goals, assists,   per appearance,      Poisson GLMs           appearance rows of the position; goals and
   saves (GK)        given 1-59 or 60+                           assists also use pre-deadline set-piece duties
-  bonus             per appearance       Poisson GLM            appearance rows, every position pooled
+  bonus             per appearance       Poisson GLM            appearance rows of the position
   pens saved (GK), cards, own goals, missed pens: training mean per appearance
 
   E[pts] = sum over s in {1-59, 60+} of P(s) * E[pts | s], with
@@ -25,12 +25,14 @@ slightly better than "realised" for every position in 2023-24.
 
 Works for any season in config.SEASONS (--season; inputs from build_data.py and build_availability.py).
 
-Writes paths(season).output, one row per player and gameweek: season, pos, round, fpl_id, name, team,
-opponent_team, fixture, value, total_points, minutes, played, has_target, the component probabilities (p_play, p60, lam_ga, p_cs),
+Writes paths(season).output, one row per player and fixture (two in a double gameweek: each fixture is predicted
+on its own, with the features known before the gameweek's deadline): season, pos, round, fixture_no, n_fixtures,
+fpl_id, name, team, opponent_team, fixture, value, total_points, minutes, played, has_target, the component probabilities (p_play, p60, lam_ga, p_cs),
 the expected points per component (e_* columns, which sum to pred), pred, pred_if_plays and history (the
 earlier seasons in the training data, empty if none).
 pred is unconditional (it includes the chance of not playing): use it to pick a team before the deadline.
 pred_if_plays = E[pts | plays], for scoring on the players who played.
+per_gameweek() sums a player's fixtures into one row per gameweek (what a manager scores; used by mvt.py).
 
 Model selection metric: RMSE (squared error is minimised by the mean, which is what the optimiser needs;
 MAE is minimised by the median).
@@ -67,6 +69,7 @@ SCORING = {
     "FWD": {"goal": 4, "cs": 0, "gc_per2": 0, "save_per3": 0},
 }
 ASSIST, PEN_SAVE = 3, 5
+MAX_BONUS = 3  # bonus points per match are 0-3
 
 # ---------------------------------------------------------------------------- features
 TEAM_FEATS = ["elo", "opp_elo", "elo_diff", "home",
@@ -78,7 +81,7 @@ MIN_FEATS = ["minutes_rolling_1", "minutes_rolling_3", "minutes_rolling_5", "min
 # stale_flag = (1 - chance) * snapshot age in days: lets older injury news count for less.
 AVAIL_FEATS = ["chance", "injured", "doubtful", "suspended", "unavailable", "in_snapshot",
                "snapshot_age_days", "stale_flag"]
-# Position flags for the models pooled across positions (minutes, bonus); FWD is the baseline.
+# Position flags for the minutes model, pooled across positions; FWD is the baseline.
 POSITION_FEATS = ["is_GK", "is_DEF", "is_MID"]
 CONTEXT = ["elo_diff", "home", "full"]  # full = 1 if the appearance is 60+ minutes
 GOAL_FEATS = ["expected_goals_rolling_5", "npxG_rolling_5", "xG_rolling_5", "threat_rolling_5",
@@ -204,6 +207,16 @@ class Constant:
         return np.full(len(X), self.mean_)
 
 
+class Scaled:
+    """A fitted model whose predictions are multiplied by a constant."""
+
+    def __init__(self, model, factor):
+        self.model, self.factor = model, float(factor)
+
+    def predict(self, X):
+        return self.factor * self.model.predict(X)
+
+
 class MinutesModel:
     """P(1-59 min) and P(60+ min) in two stages: P(plays), then P(60+ | plays), both gradient boosting.
 
@@ -271,17 +284,14 @@ def fit_team(fx_train, targets="expected"):
 
 
 def fit_pooled(train, availability=True):
-    """Minutes and bonus models, fitted on every position at once with position flags (gameweeks < gw).
+    """The minutes model, fitted on every position at once with position flags (gameweeks < gw).
 
-    Pooling cut the minutes log loss by 3-23% (most for GK, the smallest position) and the GK bonus
-    deviance by 12% against one model per position in 2023-24; goals and assists gained nothing, so they stay
-    per position.
+    With the previous season in training, pooling cuts the minutes log loss by 1-9% against one model per
+    position (most for GK, the smallest position). Bonus, goals and assists gained nothing from pooling (a
+    pooled bonus model was 0.5-2% worse in deviance), so they are fitted per position.
     """
     min_feats = MIN_FEATS + (AVAIL_FEATS if availability else []) + POSITION_FEATS
-    apps = train[train.state > 0]
-    bonus_feats = BONUS_FEATS + POSITION_FEATS
-    return {"minutes": MinutesModel(min_feats).fit(train),
-            "bonus": (bonus_feats, poisson().fit(apps[bonus_feats], apps.bonus))}
+    return {"minutes": MinutesModel(min_feats).fit(train)}
 
 
 def fit_position(train, pos, pooled, targets="expected", set_pieces=True):
@@ -296,9 +306,20 @@ def fit_position(train, pos, pooled, targets="expected", set_pieces=True):
     if SCORING[pos]["save_per3"]:
         rate["saves"] = (SAVE_FEATS, "saves")
     fitted = dict(pooled)
+    fitted["bonus"] = (BONUS_FEATS, poisson().fit(apps[BONUS_FEATS], apps.bonus))
     for name, (feats, col) in rate.items():
-        model = Constant() if name in CONSTANT.get(pos, ()) else poisson()
-        fitted[name] = (feats, model.fit(apps[feats], apps[col]))
+        if name in CONSTANT.get(pos, ()):  # a mean rate: take it from the realised counts directly
+            fitted[name] = (feats, Constant().fit(apps[feats], apps[target(name, "realised")]))
+            continue
+        model = poisson().fit(apps[feats], apps[col])
+        if name in ("goals", "assists") and col != target(name, "realised"):
+            # FPL's goals and assists are not the events xG and xA measure: FPL also gives an assist for a shot
+            # deflected or saved into the net, a penalty or free kick won, so realised assists run at 1.3x (MID)
+            # to 2.1x (FWD) of xA; defenders score 0.85x their xG. Rescale to FPL's counts with the ratio of the
+            # training appearances (realised / predicted), per position.
+            ratio = apps[target(name, "realised")].sum() / model.predict(apps[feats]).sum()
+            model = Scaled(model, ratio)
+        fitted[name] = (feats, model)
     fitted["other"] = apps.other.mean()
     subs = apps[apps.state == 1]
     fitted["sub_share"] = subs.minutes.mean() / 90 if len(subs) else 1 / 3
@@ -315,10 +336,15 @@ def predict(fitted, team_model, test, pos):
         if name not in fitted:
             return np.zeros(len(test))
         feats, model = fitted[name]
-        return model.predict(test[feats].assign(full=full))
+        mu = model.predict(test[feats].assign(full=full))
+        # Bonus is at most 3 per match. The per-position GLM's log link can extrapolate far past that on an
+        # unusual row when a position has few training appearances (a GK in GW9 of 2024-25 without history: 2677).
+        return np.minimum(mu, MAX_BONUS) if name == "bonus" else mu
 
     out = pd.DataFrame({
-        "season": test.season.values, "pos": pos, "round": test["round"].values, "fpl_id": test.fpl_id.values, "name": test.name.values,
+        "season": test.season.values, "pos": pos, "round": test["round"].values,
+        "fixture_no": test.fixture_no.values, "n_fixtures": test.n_fixtures.values,
+        "fpl_id": test.fpl_id.values, "name": test.name.values,
         "team": test.team.values, "opponent_team": test.opponent_team.values, "fixture": test.fixture.values,
         "value": test.value.values, "total_points": test.total_points.values, "minutes": test.minutes.values,
         "played": (test.minutes > 0).values, "has_target": test.has_target.values,
@@ -331,7 +357,7 @@ def predict(fitted, team_model, test, pos):
         out[f"e_{name}"] = pts * (p_sub * rate(name, 0) + p_full * rate(name, 1))
     out["e_saves"] = s["save_per3"] * (p_sub * e_floor(rate("saves", 0), 3) + p_full * e_floor(rate("saves", 1), 3))
     out["e_other"] = out.p_play * fitted["other"]
-    out["pred"] = out.filter(like="e_").sum(axis=1)
+    out["pred"] = out[[c for c in out.columns if c.startswith("e_")]].sum(axis=1)  # not filter(like=): fixture_no
     # every component is weighted by P(1-59) or P(60+), so this is exactly E[pts | plays]
     out["pred_if_plays"] = out.pred / out.p_play.clip(lower=1e-6)
     return out
@@ -376,6 +402,25 @@ def walk_forward(positions=config.POSITIONS, gws=range(FIRST_GW, LAST_GW + 1), t
     return pd.concat(out, ignore_index=True).assign(history="+".join(names))
 
 
+def per_gameweek(preds):
+    """One row per player and gameweek: the expected points (e_*, pred), total_points and minutes summed over the
+    player's fixtures (two in a double gameweek). p_play and p60 are the largest over the fixtures (the chances that
+    he plays in at least one: his fixtures share the pre-deadline status, so they are far from independent), played
+    is True if he played in any, lam_ga and p_cs are the first fixture's, and opponent_team and fixture list both
+    (e.g. "Spurs+Chelsea"). pred_if_plays = pred / p_play."""
+    keys = ["season", "pos", "round", "fpl_id", "name", "team", "history"]
+    keys = [k for k in keys if k in preds.columns]
+    summed = [c for c in preds.columns if c.startswith("e_")] + ["pred", "total_points", "minutes"]
+    agg = {**{c: "sum" for c in summed}, "p_play": "max", "p60": "max", "played": "any", "has_target": "all",
+           "lam_ga": "first", "p_cs": "first", "value": "first", "n_fixtures": "size",
+           "opponent_team": lambda s: "+".join(s.astype(str)), "fixture": lambda s: "+".join(s.astype(str))}
+    agg = {c: f for c, f in agg.items() if c in preds.columns}
+    out = (preds.sort_values(["round", "fpl_id", "fixture_no"]).groupby(keys, sort=False, dropna=False)
+           .agg(agg).reset_index())
+    out["pred_if_plays"] = out["pred"] / out["p_play"].clip(lower=1e-6)
+    return out
+
+
 # ---------------------------------------------------------------------------- scoring
 def score(df, pred_cols=("pred",), by="pos", played_only=True):
     """RMSE (the selection metric), R2, Spearman and MAE of each prediction column against total_points,
@@ -416,6 +461,8 @@ def main():
     print(score(preds, ("pred",), played_only=False).round(3).to_string(index=False))
     print("\nPlayers who played (pred_if_plays):")
     print(score(preds, ("pred_if_plays",)).round(3).to_string(index=False))
+    print("\nPer gameweek, fixtures summed (pred, every player with a fixture):")
+    print(score(per_gameweek(preds), ("pred",), played_only=False).round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

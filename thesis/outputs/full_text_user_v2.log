@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.23)  5 NOV 2026 15:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.11.5)  21 NOV 2026 20:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1288,11 +1288,143 @@ Package natbib Warning: Empty `thebibliography' environment on input line 24.
 
 )
 
-Package natbib Warning: There were undefined citations.
+LaTeX Warning: Reference `sec:pred-use' on page 56 undefined on input line 2775
+.
+
+
+LaTeX Warning: Reference `tab:fpl-weights' on page 56 undefined on input line 2
+796.
+
+
+LaTeX Warning: Reference `eq:fpl-points' on page 56 undefined on input line 279
+6.
+
+
+LaTeX Warning: Reference `eq:fpl-points' on page 56 undefined on input line 280
+1.
+
+
+LaTeX Warning: Reference `eq:fpl-points' on page 56 undefined on input line 280
+1.
 
 [56
 
-] (./full_text_user_v2.aux)
+]
+
+LaTeX Warning: Reference `tab:pred-direct' on page 57 undefined on input line 2
+829.
+
+[57]
+
+LaTeX Warning: Reference `fig:pred-players' on page 58 undefined on input line 
+2881.
+
+
+Package natbib Warning: Citation `maher1982modelling' on page 58 undefined on i
+nput line 2889.
+
+[58]
+
+LaTeX Warning: Reference `tab:pred-ablation' on page 59 undefined on input line
+ 2912.
+
+[59]
+
+LaTeX Warning: Reference `tab:pred-accuracy' on page 60 undefined on input line
+ 2968.
+
+
+LaTeX Warning: Reference `tab:pred-baselines' on page 60 undefined on input lin
+e 3005.
+
+
+LaTeX Warning: Reference `fig:pred-rmse-gw' on page 60 undefined on input line 
+3009.
+
+[60]
+
+LaTeX Warning: File `figures/pred_struct_rmse_gw.pdf' not found on input line 3
+034.
+
+
+! Package pdftex.def Error: File `figures/pred_struct_rmse_gw.pdf' not found: u
+sing draft setting.
+
+See the pdftex.def package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3034 ...twidth]{figures/pred_struct_rmse_gw.pdf}
+                                                  
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+[61]
+
+LaTeX Warning: Reference `fig:pred-calibration' on page 62 undefined on input l
+ine 3050.
+
+
+LaTeX Warning: File `figures/pred_struct_calibration.pdf' not found on input li
+ne 3062.
+
+
+! Package pdftex.def Error: File `figures/pred_struct_calibration.pdf' not foun
+d: using draft setting.
+
+See the pdftex.def package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3062 ...th]{figures/pred_struct_calibration.pdf}
+                                                  
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+LaTeX Warning: Reference `tab:pred-components' on page 62 undefined on input li
+ne 3069.
+
+
+LaTeX Warning: Reference `tab:pred-ablation' on page 62 undefined on input line
+ 3115.
+
+[62]
+
+LaTeX Warning: Reference `fig:pred-players' on page 63 undefined on input line 
+3151.
+
+[63]
+
+LaTeX Warning: File `figures/pred_struct_players.pdf' not found on input line 3
+161.
+
+
+! Package pdftex.def Error: File `figures/pred_struct_players.pdf' not found: u
+sing draft setting.
+
+See the pdftex.def package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.3161 ...twidth]{figures/pred_struct_players.pdf}
+                                                  
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+LaTeX Warning: Reference `eq:pred-combine' on page 64 undefined on input line 3
+170.
+
+
+Package natbib Warning: Citation `haugh2021play' on page 64 undefined on input 
+line 3175.
+
+[64]
+
+Package natbib Warning: There were undefined citations.
+
+[65] [66] [67] [68] (./full_text_user_v2.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1306,11 +1438,11 @@ LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 17935 strings out of 469515
- 337467 string characters out of 5470806
- 741756 words of memory out of 5000000
- 46213 multiletter control sequences out of 15000+600000
- 645180 words of font info for 110 fonts, out of 8000000 for 9000
+ 18052 strings out of 469515
+ 341802 string characters out of 5470807
+ 750630 words of memory out of 5000000
+ 46329 multiletter control sequences out of 15000+600000
+ 645349 words of font info for 111 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  84i,21n,94p,1324b,655s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/
@@ -1332,15 +1464,15 @@ ist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texmf-dist/fonts/type1
 /public/amsfonts/cm/cmsy7.pfb></usr/share/texmf-dist/fonts/type1/public/amsfont
 s/cm/cmsy8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb
 ></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/t
-exmf-dist/fonts/type1/public/amsfonts/latxfont/lasy10.pfb></usr/share/texmf-dis
-t/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/share/texmf-dist/fonts/t
-ype1/public/amsfonts/symbols/msbm10.pfb></usr/share/texmf-dist/fonts/type1/publ
-ic/cm-super/sfbx1200.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sfr
-m1200.pfb>
-Output written on full_text_user_v2.pdf (63 pages, 584867 bytes).
+exmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf-dist/font
+s/type1/public/amsfonts/latxfont/lasy10.pfb></usr/share/texmf-dist/fonts/type1/
+public/amsfonts/symbols/msam10.pfb></usr/share/texmf-dist/fonts/type1/public/am
+sfonts/symbols/msbm10.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sf
+bx1200.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
+Output written on full_text_user_v2.pdf (75 pages, 621539 bytes).
 PDF statistics:
- 659 PDF objects out of 1000 (max. 8388607)
- 301 compressed objects within 4 object streams
+ 703 PDF objects out of 1000 (max. 8388607)
+ 331 compressed objects within 4 object streams
  0 named destinations out of 1000 (max. 500000)
  33 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -1,0 +1,36 @@
+[plan] GW6: 10 transfers (0 hits) chip wc, P(beat) 0.81, pred 65.8, points 54 vs opponent 38.0 [W] | real us 40.0
+[plan] GW7: 2 transfers (0 hits), P(beat) 0.83, pred 69.6, points 73 vs opponent 42.0 [W] | real us 44.0
+[plan] GW8: 1 transfers (0 hits), P(beat) 0.53, pred 50.5, points 62 vs opponent 32.0 [W] | real us 41.0
+[plan] GW9: 4 transfers (3 hits), P(beat) 0.69, pred 49.4, points 45 vs opponent 74.0 [L] | real us 67.0
+[plan] GW10: 2 transfers (1 hits), P(beat) 0.59, pred 50.2, points 42 vs opponent 27.0 [W] | real us 65.0
+[plan] GW11: 3 transfers (2 hits), P(beat) 0.66, pred 46.4, points 52 vs opponent 46.0 [W] | real us 61.0
+[plan] GW12: 4 transfers (3 hits), P(beat) 0.77, pred 41.8, points 46 vs opponent 55.0 [L] | real us 68.0
+[plan] GW13: 3 transfers (2 hits), P(beat) 0.73, pred 49.3, points 83 vs opponent 81.0 [W] | real us 94.0
+[plan] GW14: 2 transfers (1 hits), P(beat) 0.54, pred 50.3, points 57 vs opponent 59.0 [L] | real us 58.0
+[plan] GW15: 2 transfers (1 hits), P(beat) 0.60, pred 47.0, points 60 vs opponent 56.0 [W] | real us 73.0
+[plan] GW16: 2 transfers (1 hits), P(beat) 0.66, pred 61.1, points 35 vs opponent 50.0 [L] | real us 54.0
+[plan] GW17: 1 transfers (0 hits), P(beat) 0.54, pred 57.7, points 51 vs opponent 93.0 [L] | real us 83.0
+[plan] GW18: 2 transfers (1 hits), P(beat) 0.70, pred 66.9, points 51 vs opponent 71.0 [L] | real us 59.0
+[plan] GW19: 1 transfers (0 hits), P(beat) 0.64, pred 61.1, points 58 vs opponent 88.0 [L] | real us 74.0
+[plan] GW20: 1 transfers (0 hits), P(beat) 0.69, pred 66.6, points 51 vs opponent 67.0 [L] | real us 54.0
+[plan] GW21: 2 transfers (1 hits), P(beat) 0.64, pred 62.9, points 58 vs opponent 64.0 [L] | real us 70.0
+[plan] GW22: 13 transfers (0 hits) chip wc, P(beat) 0.69, pred 73.0, points 66 vs opponent 47.0 [W] | real us 36.0
+[plan] GW23: 3 transfers (1 hits), P(beat) 0.77, pred 71.7, points 63 vs opponent 63.0 [D] | real us 72.0
+[plan] GW24: 3 transfers (2 hits) chip tc, P(beat) 0.89, pred 95.3, points 117 vs opponent 115.0 [W] | real us 93.0
+[plan] GW25: 3 transfers (2 hits) chip bb, P(beat) 0.89, pred 95.2, points 102 vs opponent 81.0 [W] | real us 104.0
+[plan] GW26: 1 transfers (0 hits), P(beat) 0.56, pred 52.8, points 55 vs opponent 88.0 [L] | real us 87.0
+[plan] GW27: 3 transfers (2 hits), P(beat) 0.55, pred 48.7, points 40 vs opponent 52.0 [L] | real us 53.0
+[plan] GW28: 1 transfers (0 hits), P(beat) 0.53, pred 61.5, points 65 vs opponent 59.0 [W] | real us 55.0
+[plan] GW29: 1 transfers (0 hits), P(beat) 0.75, pred 48.4, points 36 vs opponent 51.0 [L] | real us 59.0
+[plan] GW30: 3 transfers (2 hits), P(beat) 0.74, pred 40.9, points 31 vs opponent 52.0 [L] | real us 47.0
+[plan] GW31: 5 transfers (4 hits), P(beat) 0.61, pred 34.9, points 42 vs opponent 63.0 [L] | real us 51.0
+[plan] GW32: 1 transfers (0 hits), P(beat) 0.50, pred 70.6, points 72 vs opponent 90.0 [L] | real us 93.0
+[plan] GW33: 1 transfers (0 hits), P(beat) 0.67, pred 82.9, points 104 vs opponent 83.0 [W] | real us 90.0
+[plan] GW34: 0 transfers (0 hits) chip fh, P(beat) 0.97, pred 56.3, points 75 vs opponent 81.0 [L] | real us 90.0
+[plan] GW35: 2 transfers (0 hits), P(beat) 0.65, pred 46.5, points 55 vs opponent 43.0 [W] | real us 73.0
+[plan] GW36: 1 transfers (0 hits), P(beat) 0.66, pred 48.9, points 65 vs opponent 63.0 [W] | real us 69.0
+[plan] GW37: 1 transfers (0 hits), P(beat) 0.57, pred 48.3, points 48 vs opponent 58.0 [L] | real us 48.0
+[plan] GW38: 1 transfers (0 hits), P(beat) 0.70, pred 53.4, points 59 vs opponent 50.0 [W] | real us 66.0
+      points  h2h_points  wins  draws  losses  league_rank  mean_prob_beat  transfers     brier
+real  2191.0        60.0  20.0    0.0    13.0          3.0             NaN        NaN       NaN
+plan  1973.0        46.0  15.0    1.0    17.0         13.0        0.676288       85.0  0.292535

@@ -1,0 +1,12 @@
+GW27 strategic: 40 entries, R(1) 162 R(10) 703 R(N) 1288, lambda* {0.05: 11, 0.0: 11, 0.1: 8, 0.02: 7, 0.01: 3}
+GW27 benchmark: 40 entries, R(1) 66 R(10) 491 R(N) 1051, lambda* {0.0: 40}
+GW28 strategic: 40 entries, R(1) 494 R(10) 2359 R(N) 3980, lambda* {0.05: 12, 0.0: 12, 0.1: 8, 0.02: 5, 0.01: 3}
+GW28 benchmark: 40 entries, R(1) 473 R(10) 2259 R(N) 3881, lambda* {0.0: 40}
+GW29 strategic: 40 entries, R(1) 211 R(10) 1070 R(N) 2027, lambda* {0.05: 22, 0.02: 12, 0.1: 4, 0.01: 2}
+GW29 benchmark: 40 entries, R(1) 44 R(10) 469 R(N) 1325, lambda* {0.0: 40}
+GW30 strategic: 40 entries, R(1) 152 R(10) 908 R(N) 1960, lambda* {0.05: 23, 0.1: 7, 0.0: 5, 0.02: 4, 0.01: 1}
+GW30 benchmark: 40 entries, R(1) 83 R(10) 513 R(N) 1209, lambda* {0.0: 40}
+GW31 strategic: 40 entries, R(1) 223 R(10) 1069 R(N) 2114, lambda* {0.05: 16, 0.01: 9, 0.1: 5, 0.02: 5, 0.0: 5}
+GW31 benchmark: 40 entries, R(1) 211 R(10) 1013 R(N) 1921, lambda* {0.0: 40}
+GW32 strategic: 40 entries, R(1) 200 R(10) 920 R(N) 1751, lambda* {0.1: 14, 0.02: 12, 0.05: 7, 0.0: 4, 0.01: 3}
+GW32 benchmark: 40 entries, R(1) 101 R(10) 550 R(N) 1165, lambda* {0.0: 40}

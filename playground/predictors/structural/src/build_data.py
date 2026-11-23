@@ -10,11 +10,14 @@ any season in config.SEASONS. Sources, downloaded once into config.SOURCES:
   football-data.co.uk              Premier League results and Bet365 odds (win_prob), and the results of the
                                    five seasons before, for the Elo ratings
 
-  * one row per player and gameweek, also players who did not play; in a double gameweek the first fixture is kept
+  * one row per player and fixture, also players who did not play: two rows in a double gameweek, numbered by
+    fixture_no (1, 2 in kickoff order), with n_fixtures (the player's fixtures that gameweek)
   * players only (GK, DEF, MID, FWD): the managers of 2024-25's Assistant Manager chip ("AM") are left out
   * win_prob, draw_prob, lose_prob: Bet365 odds as probabilities, normalised to sum to 1
   * lagged features (<stat>_rolling_k, <stat>_k_ewm for k = 1, 3, 5): from the gameweeks the player played,
-    shifted by one gameweek (0 for a gameweek without minutes, and before the first appearance)
+    shifted by one gameweek (0 for a gameweek without minutes, and before the first appearance). They come from
+    each gameweek's first fixture only, and a second fixture carries its gameweek's values (what is known before
+    the deadline), so the fixture_no == 1 rows are the one-row-per-gameweek table of earlier versions
   * xP (FPL's own figure) is blanked in gameweeks where it is 0 for every player, and has no lagged features
   * Elo: computed from results, K = 20, home advantage 65, scaled by goal difference, starting at 1500 five
     seasons back; a promoted team starts at the mean rating of the teams that went down
@@ -208,7 +211,7 @@ def lagged_features(df, stat):
 
 
 def build(season):
-    """Every player with a fixture, one row per gameweek (first fixture of a double gameweek)."""
+    """Every player with a fixture, one row per fixture (two in a double gameweek)."""
     p = config.paths(season)
     src = Source(p)
     gw = src.vaastav_csv("gws/merged_gw.csv")
@@ -247,15 +250,18 @@ def build(season):
     df["opp_elo"] = np.where(home, df["elo_a"], df["elo_h"])
     df["opp_elo_h"], df["opp_elo_a"] = df["elo_h"], df["elo_a"]
 
-    # One row per player and gameweek; first fixture of a double gameweek
-    df = df.sort_values(["fpl_id", "round", "kickoff_time"])
-    df = df.drop_duplicates(["fpl_id", "round"], keep="first").reset_index(drop=True)
+    # One row per player and fixture, numbered in kickoff order within the gameweek
+    df = df.sort_values(["fpl_id", "round", "kickoff_time"]).reset_index(drop=True)
+    by_gw = df.groupby(["fpl_id", "round"])
+    df["fixture_no"] = by_gw.cumcount() + 1
+    df["n_fixtures"] = by_gw["fixture"].transform("size")
     played = df["minutes"] > 0
+    first = df["fixture_no"] == 1  # the lagged features and the Understat matching use first fixtures only
 
     # Understat match stats, joined on the match date
     df["date"] = pd.to_datetime(df["kickoff_time"]).dt.date.astype(str)
     logs, understat_id = understat_matches(
-        src, df.loc[played, ["fpl_id", "name", "date", "minutes", "team_h_score", "team_a_score"]])
+        src, df.loc[played & first, ["fpl_id", "name", "date", "minutes", "team_h_score", "team_a_score"]])
     df = df.merge(logs, on=["fpl_id", "date"], how="left", validate="one_to_one")
     df[UNDERSTAT_STATS] = df[UNDERSTAT_STATS].fillna(0.0)
     df["understat_id"] = df["fpl_id"].map(understat_id)
@@ -269,19 +275,19 @@ def build(season):
     df["fpl_name"] = df["fpl_id"].map(players.set_index("id")["web_name"])
     df["season"] = p.start_year
 
-    # Lagged features, from the gameweeks players played (0 for a gameweek without minutes)
-    lags = [lagged_features(df[played], stat) for stat in LAGGED_STATS]
+    # Lagged features, from the gameweeks players played (0 for a gameweek without minutes); first fixtures only
+    lags = [lagged_features(df[played & first], stat) for stat in LAGGED_STATS]
     lagged = lags[0]
     for f in lags[1:]:
         lagged = lagged.merge(f, on=["round", "fpl_id"])
-    df = df.merge(lagged, on=["fpl_id", "round"], how="left", validate="one_to_one")
+    df = df.merge(lagged, on=["fpl_id", "round"], how="left", validate="many_to_one")
     lag_cols = [c for c in lagged.columns if c not in ("round", "fpl_id")]
     df[lag_cols] = df[lag_cols].fillna(0.0)  # players who have not played yet
 
     df = df.drop(columns=[c for c in df.columns if c.startswith("mng_")])  # Assistant Manager stats, empty for players
-    first = ["fpl_id", "round", "name", "fpl_name", "position", "team", "opponent_team", "was_home", "fixture",
-             "kickoff_time", "date", "season", "xP", "total_points"]
-    return df[first + [c for c in df.columns if c not in first]]
+    lead = ["fpl_id", "round", "fixture_no", "n_fixtures", "name", "fpl_name", "position", "team", "opponent_team",
+            "was_home", "fixture", "kickoff_time", "date", "season", "xP", "total_points"]
+    return df[lead + [c for c in df.columns if c not in lead]]
 
 
 def main():
@@ -294,8 +300,8 @@ def main():
     df.to_csv(p.players, index=False)
     played = df[df.minutes > 0]
     missing = {c: int(n) for c, n in played.isna().sum().items() if n}
-    print(f"{len(df)} rows ({len(played)} with minutes), {df['fpl_id'].nunique()} players, "
-          f"gameweeks {df['round'].min()}-{df['round'].max()}")
+    print(f"{len(df)} rows ({len(played)} with minutes, {(df.fixture_no == 2).sum()} second fixtures of a double "
+          f"gameweek), {df['fpl_id'].nunique()} players, gameweeks {df['round'].min()}-{df['round'].max()}")
     print("Teams:", sorted(df["team"].unique()))
     print("Columns with empty values (rows with minutes):", missing or "none")
     print(f"Wrote {p.players}")
