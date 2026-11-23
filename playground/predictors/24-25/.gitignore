@@ -20,3 +20,6 @@ optimizer/inputs/rolled_*.csv
 # Fitted models from the beta estimator notebooks (about 50 MB each): rerun the notebooks to rebuild
 optimizer/beta estimators/league betas/league_models_*
 optimizer/beta estimators/opponent betas/estimates/manager_fits_*.joblib
+
+# vaastav merged_gw.csv (per-fixture points), downloaded by predictor/src/prepare_data.py
+predictor/inputs/sources/

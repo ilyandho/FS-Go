@@ -3,18 +3,18 @@
 Columns
   model, selected_at  the model that predicted the gameweek and the selection point it was chosen at
   n                   players predicted
-  mae, rmse, r2       errors against the actual xP
+  mae, rmse, r2       errors against the actual target (config.TARGET)
   bias                mean of (prediction - actual): above 0 means over-prediction
   spearman            rank correlation of prediction and actual: how well players are ordered
-  dummy_mae           MAE of the dummy baseline (mean of the training targets) on the same gameweek
-  skill               1 - mae / dummy_mae: share of the baseline error removed
+  dummy_rmse          RMSE of the dummy baseline (mean of the training targets) on the same gameweek
+  skill               1 - rmse / dummy_rmse: share of the baseline error removed
 
-Gameweeks without a target (config.MISSING_TARGET_GWS) are listed with empty scores. Gameweek 21 is marked
+Gameweeks without a target (config.MISSING_TARGET_GWS) are listed with empty scores. The first selection point (5) is marked
 in_selection: its predictions were used to choose the model, so it is left out of the totals.
 
 Writes ../models/performance.csv.
 
-Usage: python performance.py            # every position, then MAE per gameweek and position
+Usage: python performance.py            # every position, then RMSE per gameweek and position
        python performance.py --pos GK
 """
 
@@ -41,14 +41,14 @@ def scores(g):
         "in_selection": bool(g.in_selection.iloc[0]),
         "n": len(g),
     }
-    if g.xP.notna().all():
-        err = g.pred - g.xP
+    if g.actual.notna().all():
+        err = g.pred - g.actual
         row |= {
             "mae": err.abs().mean(),
             "rmse": np.sqrt((err**2).mean()),
-            "r2": metrics.r2_score(g.xP, g.pred),
+            "r2": metrics.r2_score(g.actual, g.pred),
             "bias": err.mean(),
-            "spearman": g.pred.corr(g.xP, method="spearman"),
+            "spearman": g.pred.corr(g.actual, method="spearman"),
         }
     return row
 
@@ -62,27 +62,27 @@ def per_gameweek(pred, dep):
     table = pd.DataFrame(rows)
     # Dummy baseline from deploy.py, at the same selection point as the selected model
     dummy = dep[dep.model == "dummy"].rename(
-        columns={"gw": "round", "mae": "dummy_mae"}
+        columns={"gw": "round", "rmse": "dummy_rmse"}
     )
     table = table.merge(
-        dummy[["pos", "round", "selected_at", "dummy_mae"]],
+        dummy[["pos", "round", "selected_at", "dummy_rmse"]],
         on=["pos", "round", "selected_at"],
         how="left",
     )
-    # Gameweek 21 is a selection point, so its dummy score comes from the validation results
+    # The first selection point is predicted by its own model, so its dummy score comes from the validation results
     valid = compare.load_results()
-    valid = valid[valid.label == "dummy"].set_index(["pos", "fold"]).mae
+    valid = valid[valid.label == "dummy"].set_index(["pos", "fold"]).rmse
     sel = table.in_selection
-    table.loc[sel, "dummy_mae"] = [
+    table.loc[sel, "dummy_rmse"] = [
         valid.get((p, r)) for p, r in zip(table.pos[sel], table["round"][sel])
     ]
-    table["skill"] = 1 - table["mae"] / table["dummy_mae"]
+    table["skill"] = 1 - table["rmse"] / table["dummy_rmse"]
     return table
 
 
 def totals(table):
-    scored = table[table.mae.notna() & ~table.in_selection]
-    cols = ["mae", "rmse", "r2", "bias", "spearman", "dummy_mae", "skill"]
+    scored = table[table.rmse.notna() & ~table.in_selection]
+    cols = ["rmse", "mae", "r2", "bias", "spearman", "dummy_rmse", "skill"]
     out = scored.groupby("pos", sort=False)[cols].mean()
     out.insert(0, "gameweeks", scored.groupby("pos", sort=False).size())
     return out
@@ -103,7 +103,9 @@ if __name__ == "__main__":
             sys.exit(f"No {path}. Run deploy.py and predictor.py first.")
 
     pd.set_option("display.width", 250)
-    table = per_gameweek(pd.read_csv(PREDICTIONS), pd.read_csv(DEPLOY))
+    pred = pd.read_csv(PREDICTIONS)
+    pred["actual"] = pred[config.TARGET]
+    table = per_gameweek(pred, pd.read_csv(DEPLOY))
     table.to_csv(OUTPUT, index=False)
 
     shown = table[table.pos == args.pos] if args.pos else table
@@ -116,10 +118,10 @@ if __name__ == "__main__":
     print("\n=== Mean per gameweek (scored gameweeks only) ===")
     print(totals(shown).to_string(float_format=fmt))
     if not args.pos:
-        print("\n=== MAE per gameweek and position ===")
-        wide = table.pivot(index="round", columns="pos", values="mae")[config.POSITIONS]
+        print("\n=== RMSE per gameweek and position ===")
+        wide = table.pivot(index="round", columns="pos", values="rmse")[config.POSITIONS]
         print(wide.to_string(float_format=fmt, na_rep="-"))
     print(
-        "\n'-' = no xP target in the source data. in_selection = used to choose the model."
+        "\n'-' = no target in the source data. in_selection = used to choose the model."
     )
     print(f"Wrote {OUTPUT}")

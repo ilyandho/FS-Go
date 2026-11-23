@@ -18,7 +18,7 @@ As in the 2024-25 file:
   * win_prob, draw_prob and lose_prob are the Bet365 odds as probabilities, normalised to sum to 1
   * the lagged features are built like the source (fix_missing_xp.lagged_features): shifted by one
     gameweek, 0 for a gameweek without a row, rolling means over 1, 3 and 5 gameweeks and ewm spans
-  * xP is 0 in the gameweeks without a target (config.MISSING_TARGET_GWS); fix_missing_xp.py blanks them
+  * xP is 0 in the gameweeks without a target (config.MISSING_XP_GWS); fix_missing_xp.py blanks them
 
 Not available for 2023-24: tackles and the other defensive actions (FPL started publishing them in
 2025-26), so there are no tackles_* or cbitr_* features.

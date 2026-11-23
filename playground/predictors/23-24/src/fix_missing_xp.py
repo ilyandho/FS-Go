@@ -1,6 +1,6 @@
 """Write a copy of the raw data with the xP rolling features rebuilt without the missing gameweeks.
 
-The source data has no xP for config.MISSING_TARGET_GWS (22, 32 and 34): every player has xP = 0
+The source data has no xP for config.MISSING_XP_GWS (22, 32 and 34): every player has xP = 0
 there. Its lagged xP features (xP_rolling_k, xP_k_ewm and the same for xP_25, when present) count those zeros as
 real scores, so they are too low for the gameweeks that follow. This script:
 
@@ -109,7 +109,7 @@ if __name__ == "__main__":
     if args.check:
         raise SystemExit
 
-    missing = config.MISSING_TARGET_GWS
+    missing = config.MISSING_XP_GWS
     fixed = df.copy()
     fixed.loc[fixed["round"].isin(missing), STATS] = np.nan
     fixed = rebuild(fixed, missing)

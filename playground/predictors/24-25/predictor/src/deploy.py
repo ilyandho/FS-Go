@@ -9,7 +9,7 @@ score both fixed models and the selection procedure.
 The gameweeks in config.MISSING_TARGET_GWS have no target, so data.load leaves them out and they
 are not scored.
 
-Writes ../models/deploy_results.csv: pos, model, selected_at, gw, mae, r2, n
+Writes ../models/deploy_results.csv: pos, model, selected_at, gw, rmse, mae, r2, n
 
 Usage: python deploy.py            # all positions
        python deploy.py --pos GK
@@ -60,8 +60,9 @@ def run(pos, results):
                         "model": name,
                         "selected_at": s,
                         "gw": gw,
-                        "mae": metrics.mean_absolute_error(d.xP, preds),
-                        "r2": metrics.r2_score(d.xP, preds),
+                        "rmse": metrics.root_mean_squared_error(data.target(d), preds),
+                        "mae": metrics.mean_absolute_error(data.target(d), preds),
+                        "r2": metrics.r2_score(data.target(d), preds),
                         "n": len(d),
                     }
                 )

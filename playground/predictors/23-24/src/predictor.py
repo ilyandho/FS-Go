@@ -1,19 +1,20 @@
-"""Predict every player's total_points for gameweeks 5 to 38 with the model selected for each gameweek.
+"""Predict every player's points for gameweeks 5 to 38 with the model selected for each gameweek.
 
-At each selection point s (config.VALID_FOLDS), the model with the lowest validation MAE at s is
+At each selection point s (config.VALID_FOLDS), the model with the lowest validation RMSE at s is
 selected (compare.selections) and used up to and including the next selection point
-(deploy.windows). The first selection point (5) comes before the first window, so it is predicted by
-its own selected model. That model was trained on gameweeks 1 to 4, but its gameweek 5 predictions
+(deploy.windows). The first selection point comes before the first window, so it is predicted by
+its own selected model. That model was trained on the gameweeks before it, but its predictions there
 were also used to select it, so those rows are flagged with in_selection = True.
 
-Every player with a fixture is predicted (config.ALL_PLAYERS_DATA_XP_FIXED), also those who then did
-not play, with the same features the models were trained on.
+Every player with a fixture is predicted, also those who then did not play.
 
 Writes ../models/predictions.csv, one row per player and gameweek:
-  pos, round, fpl_id, value, name, team, total_points, minutes, played, selected_at, model, pred,
-  in_selection
-total_points is the actual target, left empty for the gameweeks without one (config.MISSING_TARGET_GWS).
-The scores (report, performance.py) only count players who played, as in training and deploy.py.
+  pos, round, fpl_id, value, name, team, n_fixtures, total_points, minutes, played, xP,
+  selected_at, model, pred, in_selection
+total_points and minutes are the gameweek's totals over every fixture (prepare_data.py); total_points
+(config.TARGET) is the actual target, left empty for the gameweeks without one
+(config.MISSING_TARGET_GWS). xP is FPL's, for reference, empty where the source has none.
+name, team and value come from the player data, when it is present.
 
 Run folds.sh, ensemble.sh and deploy.py first.
 
@@ -24,21 +25,19 @@ Usage: python predictor.py            # all positions
 import argparse
 import os
 
-import joblib
-import pandas as pd
-from sklearn import metrics
-
 import compare
 import config
 import data
 import deploy
 import ensemble  # noqa: F401  (EnsembleRegressor must be importable to load ensemble models)
+import joblib
+import pandas as pd
+from sklearn import metrics
 
 OUTPUT = f"{config.MODEL_OUTPUT}predictions.csv"
-RAW_DATA = config.ALL_PLAYERS_DATA_XP_FIXED
+PLAYER_DATA = config.FULL_DATA
 
 
-# print(pd.read_csv(RAW_DATA)["value"])
 def schedule(last_gw):
     """Gameweek -> selection point whose selected model predicts it."""
     first = min(config.VALID_FOLDS)
@@ -48,17 +47,8 @@ def schedule(last_gw):
     return plan
 
 
-def load(pos):
-    """Every player of the position with a fixture, with the columns of the training file."""
-    cols = pd.read_csv(getattr(config, f"{pos}_TRAINING_FILE"), nrows=0).columns
-    df = pd.read_csv(RAW_DATA, low_memory=False)
-    df = df[df["position"] == pos].reset_index(drop=True)
-    df["kfold"] = df["round"]
-    return df[[c for c in cols if c in df.columns]]
-
-
 def run(pos, results):
-    df = load(pos)  # every player, every gameweek
+    df = data.load(pos, drop_missing_target=False)  # predict every gameweek
     picks = compare.selections(results, pos)
     missing = set(config.MISSING_TARGET_GWS)
     out = []
@@ -72,10 +62,14 @@ def run(pos, results):
                     "pos": pos,
                     "round": gw,
                     "fpl_id": d.fpl_id.to_numpy(),
+                    "n_fixtures": d.n_fixtures.to_numpy(),
+                    config.TARGET: data.target(d).to_numpy() if gw not in missing else float("nan"),
+                    "minutes": d.minutes.to_numpy(),
+                    "played": d.minutes.to_numpy() > 0,
+                    "xP": d.xP.to_numpy(),
                     "selected_at": s,
                     "model": model_name,
                     "pred": model.predict(data.features(d)),
-                    "total_points": d.total_points.to_numpy() if gw not in missing else float("nan"),
                     "in_selection": gw == s,
                 }
             )
@@ -90,43 +84,29 @@ def run(pos, results):
 
 
 def add_names(pred):
-    """Add player and team names from the raw data, when it is present."""
-    if not os.path.exists(RAW_DATA):
-        print(f"No {RAW_DATA}: names left out")
+    """Add player and team names and the player's price from the player data, when it is present."""
+    if not os.path.exists(PLAYER_DATA):
+        print(f"No {PLAYER_DATA}: names left out")
         return pred
     raw = pd.read_csv(
-        RAW_DATA,
-        usecols=["fpl_id", "round", "name", "team", "value", "minutes"],
+        PLAYER_DATA,
+        usecols=[config.FULL_DATA_ID, "round", "name", "team", "value"],
         low_memory=False,
-    )
-    raw = raw.drop_duplicates(["fpl_id", "round"])
-    named = pred.merge(raw, on=["fpl_id", "round"], how="left", validate="many_to_one")
-    named["played"] = named["minutes"] > 0
-    cols = [
-        "pos",
-        "round",
-        "fpl_id",
-        "value",
-        "name",
-        "team",
-        "total_points",
-        "minutes",
-        "played",
-        "selected_at",
-        "model",
-        "pred",
-    ]
-    return named[cols + ["in_selection"]]
+    ).rename(columns={config.FULL_DATA_ID: "fpl_id"})
+    named = pred.merge(raw, on=["fpl_id", "round"], how="left", validate="one_to_one")
+    cols = ["pos", "round", "fpl_id", "value", "name", "team", "n_fixtures", config.TARGET,
+            "minutes", "played", "xP", "selected_at", "model", "pred", "in_selection"]
+    return named[list(dict.fromkeys(cols))]
 
 
 def report(pred):
-    """MAE of the predictions on the gameweeks that have a target and were not used to select."""
-    scored = pred[pred.total_points.notna() & ~pred.in_selection & pred.played]
+    """RMSE of the predictions on the gameweeks that have a target and were not used to select."""
+    scored = pred[pred[config.TARGET].notna() & ~pred.in_selection]
     by_gw = scored.groupby(["pos", "round"]).apply(
-        lambda g: metrics.mean_absolute_error(g.total_points, g.pred)
+        lambda g: metrics.root_mean_squared_error(g[config.TARGET], g.pred)
     )
     summary = by_gw.groupby("pos").agg(["mean", "size"])
-    summary.columns = ["mae (mean per gameweek)", "gameweeks"]
+    summary.columns = ["rmse (mean per gameweek)", "gameweeks"]
     print(summary.round(3).to_string())
 
 

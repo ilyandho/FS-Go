@@ -6,15 +6,14 @@ import pandas as pd
 
 import config
 
-DROP_COLS = ["kfold", "fpl_id", "round", "xP", "minutes_rolling_1"]  # never used as features
+# Never used as features: identifiers, the target, what happened in the gameweek (xP, minutes) and
+# the column only used to choose training rows
+DROP_COLS = ["kfold", "fpl_id", "round", "position", config.TARGET, "xP", "minutes", "minutes_rolling_1"]
 
 
 def missing_target_gws(df):
-    """Gameweeks where every xP is 0 or empty, i.e. the target is missing in the source data.
-
-    The raw source has 0 there; rolled_player_data_24-25_xp_fixed.csv (fix_missing_xp.py) has empty.
-    """
-    missing = df.groupby("kfold").xP.apply(lambda y: (y.fillna(0) == 0).all())
+    """Gameweeks where every target is 0 or empty, i.e. the target is missing in the source data."""
+    missing = df.groupby("kfold")[config.TARGET].apply(lambda y: (y.fillna(0) == 0).all())
     return set(missing[missing].index)
 
 
@@ -29,7 +28,7 @@ def load(pos, drop_missing_target=True):
     found = missing_target_gws(df)
     if found != set(config.MISSING_TARGET_GWS):
         warnings.warn(
-            f"{pos}: gameweeks with xP = 0 for every player are {sorted(found)}, "
+            f"{pos}: gameweeks with {config.TARGET} = 0 for every player are {sorted(found)}, "
             f"but config.MISSING_TARGET_GWS is {config.MISSING_TARGET_GWS}",
             stacklevel=2,
         )
@@ -47,6 +46,10 @@ def training_rows(df):
     active |= (df.kfold.between(2, 3)) & (df["minutes_rolling_1"] > 0)
     active |= df.kfold == 1
     return df[active]
+
+
+def target(df):
+    return df[config.TARGET]
 
 
 def features(df):

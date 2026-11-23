@@ -1,7 +1,9 @@
 """Print a comparison table of every base model and ensemble, one table per position.
 
 Follows the selection procedure in config.py: at each selection point (config.VALID_FOLDS) the model
-with the lowest validation MAE is chosen, then used up to the next selection point (deploy.windows).
+with the lowest validation RMSE is chosen, then used up to the next selection point (deploy.windows).
+RMSE, because the optimiser needs expected points: squared error is minimised by the mean, absolute
+error by the median, which for points (mostly 0, a few hauls) is well below the mean.
 
 Reads ../models/{POS}_results.csv (train.py), ../models/ensemble_results.csv (ensemble.py) and
 ../models/deploy_results.csv (deploy.py). When a model was run more than once on a fold, only the
@@ -9,13 +11,13 @@ latest run counts.
 
 Rows
   one per model, as if that model were always chosen
-  "selected"  the procedure: the model with the lowest validation MAE at each selection point
+  "selected"  the procedure: the model with the lowest validation RMSE at each selection point
 
 Columns
-  valid_mae, valid_r2    mean over the selection points (the scores the choice is made on)
-  use_mae, use_r2        mean over the gameweeks after each selection point (the honest scores)
-  mae_<fold>             validation MAE at each selection point, with --folds
-  use_<first>-<last>     MAE on each window of gameweeks, with --folds
+  valid_rmse, valid_r2           mean over the selection points (the scores the choice is made on)
+  use_rmse, use_mae, use_r2      mean over the gameweeks after each selection point (the honest scores)
+  rmse_<fold>                    validation RMSE at each selection point, with --folds
+  use_<first>-<last>             RMSE on each window of gameweeks, with --folds
 
 Usage
   python compare.py                 # all positions
@@ -55,7 +57,7 @@ def load_results():
     if "base_models" not in res:
         res["base_models"] = None
     res = res.rename(columns={"model": "label"})
-    res = res[["pos", "kind", "label", "fold", "mae", "r2", "base_models"]]
+    res = res[["pos", "kind", "label", "fold", "rmse", "mae", "r2", "base_models"]]
     res = res[res.fold.isin(config.VALID_FOLDS)]
     return res.drop_duplicates(["pos", "label", "fold"], keep="last")
 
@@ -69,9 +71,9 @@ def load_deploy():
 
 
 def selections(res, pos):
-    """Selection point -> the model with the lowest validation MAE there (dummy excluded)."""
+    """Selection point -> the model with the lowest validation RMSE there (dummy excluded)."""
     df = res[(res.pos == pos) & (res.label != "dummy")]
-    return {s: g.loc[g.mae.idxmin(), "label"] for s, g in df.groupby("fold")}
+    return {s: g.loc[g.rmse.idxmin(), "label"] for s, g in df.groupby("fold")}
 
 
 def summarize(res, dep, pos, show_folds=False):
@@ -84,23 +86,25 @@ def summarize(res, dep, pos, show_folds=False):
     d_all = pd.concat([d, d_sel])
 
     table = v.groupby("label").agg(
-        kind=("kind", "first"), valid_mae=("mae", "mean"), valid_r2=("r2", "mean")
+        kind=("kind", "first"), valid_rmse=("rmse", "mean"), valid_r2=("r2", "mean")
     )
     table.loc[SELECTED, "kind"] = "procedure"
-    use = d_all.groupby("label").agg(use_mae=("mae", "mean"), use_r2=("r2", "mean"))
+    use = d_all.groupby("label").agg(
+        use_rmse=("rmse", "mean"), use_mae=("mae", "mean"), use_r2=("r2", "mean")
+    )
     table = table.join(use)
 
     if show_folds:
-        per_fold = v.pivot_table(index="label", columns="fold", values="mae")
-        per_fold.columns = [f"mae_{f}" for f in per_fold.columns]
+        per_fold = v.pivot_table(index="label", columns="fold", values="rmse")
+        per_fold.columns = [f"rmse_{f}" for f in per_fold.columns]
         d_all = d_all.assign(
             window=d_all.groupby("selected_at").gw.transform(
                 lambda g: f"use_{g.min()}-{g.max()}"
             )
         )
-        per_window = d_all.pivot_table(index="label", columns="window", values="mae")
+        per_window = d_all.pivot_table(index="label", columns="window", values="rmse")
         table = table.join(per_fold).join(per_window[sorted(per_window.columns)])
-    return table.sort_values(["use_mae", "valid_mae"]), picks
+    return table.sort_values(["use_rmse", "valid_rmse"]), picks
 
 
 def print_table(res, dep, pos, show_folds=False):

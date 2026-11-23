@@ -1,26 +1,31 @@
-# FS-Go 2024-25: per-position xP models
+# FS-Go 2024-25: per-position points models (direct predictor)
 
-Predicts a Fantasy Premier League player's expected points (`xP`) for the next gameweek, with a separate
-model for each position (GK, DEF, MID, FWD). Nine base models and two ensembles compete at four
-model selection points in the 2024-25 season, and each selected model is scored on the gameweeks it
-would have been used for.
+Predicts a Fantasy Premier League player's points (`total_points`, `config.TARGET`) for the next gameweek,
+summed over both fixtures in a double gameweek, for every player in the FPL pool, with a separate model for
+each position (GK, DEF, MID, FWD). Nine base models and two ensembles compete at seven model selection
+points in the 2024-25 season, and each selected model is scored on the gameweeks it would have been used
+for. This is the direct predictor that `working/predictor_comparison.ipynb` compares with the structural
+model; the repo-root `24-25/predictor/` holds the earlier version that predicts FPL's `xP`.
 
 ## Layout
 
 ```
+../optimizer/inputs/
+  rolled_data_24-25_xp_fixed.csv         every player in the pool each gameweek, xP features rebuilt
+                                         (config.FULL_DATA, ../optimizer/prepare_data.py, not committed)
 inputs/                     data
-  rolled_player_data_24-25.csv           raw source (downloaded by src/prepare_data.py, not committed)
-  rolled_player_data_24-25_xp_fixed.csv  same, with the xP features rebuilt (src/fix_missing_xp.py)
+  sources/vaastav_24-25/merged_gw.csv    per-fixture points (downloaded by src/prepare_data.py, not committed)
   fg_data_{pos}.csv                      columns the models use, per position (src/prepare_data.py)
   {pos}_train_folds.csv                  same, plus the kfold column (src/create_folds.py)
 models/                     everything the pipeline writes (see "Outputs")
 notebooks/
-  model_comparison.ipynb    charts and tests comparing the models, and MAE and R² per gameweek
+  model_comparison.ipynb    charts and tests comparing the models (written for the MAE version; its MAE columns are still reported)
 src/
-  config.py                 positions, selection points, gameweeks without a target, paths
+  config.py                 target, positions, selection points, gameweeks without a target or xP, paths
   run.sh                    runs every step below in order
-  prepare_data.py           downloads the raw data, fixes the xP features, writes fg_data_{pos}.csv
-  fix_missing_xp.py         writes a copy of the raw data with the xP rolling features rebuilt
+  prepare_data.py           writes fg_data_{pos}.csv: every player, gameweek points as the target
+  fix_missing_xp.py         rebuilds the xP rolling features without the gameweeks with no xP (used by
+                            ../optimizer/prepare_data.py)
   model_dispatcher.py       features and the nine base models per position
   data.py                   loads a position's fold file, without the gameweeks that have no target
   create_folds.py           adds the fold column
@@ -30,7 +35,7 @@ src/
   ensemble.sh               runs ensemble.py for every position and selection point
   deploy.py                 scores every saved model on the gameweeks after its selection point
   compare.py                prints the comparison table per position
-  predictor.py              predicts every player for gameweeks 21 to 38 with the selected models
+  predictor.py              predicts every player for gameweeks 5 to 38 with the selected models
   performance.py            scores those predictions per gameweek and position
 ```
 
@@ -55,9 +60,9 @@ Or step by step:
 ```
 cd src
 
-# 1. Data: download (about 33 MB, first time only), fix the xP features, write fg_data_{pos}.csv
+# 1. Data: write fg_data_{pos}.csv (runs ../../optimizer/prepare_data.py first if its file is missing,
+#    and downloads vaastav's merged_gw.csv the first time)
 python prepare_data.py
-python prepare_data.py --fresh         # download and rebuild the raw files again
 
 # 2. Base models: create the folds and train every model at every selection point and position
 bash folds.sh
@@ -72,7 +77,7 @@ python deploy.py
 python compare.py
 python compare.py --pos GK --folds     # one position, with each selection point and window
 
-# 6. Predictions for gameweeks 21 to 38 with the selected model of each window
+# 6. Predictions for gameweeks 5 to 38 with the selected model of each window
 python predictor.py
 
 # 7. Performance of those predictions per gameweek and position
@@ -89,52 +94,52 @@ takes each position's columns from those lists.
 
 ## How models are evaluated
 
-A fold is a gameweek. Models are chosen at four **selection points: gameweeks 21, 26, 31 and 36**.
+A fold is a gameweek. Models are chosen at seven **selection points: gameweeks 5, 10, 15, 21, 26, 31 and 36**.
 
-1. At gameweek 21, every model trains on gameweeks 1 to 20 and is validated on gameweek 21.
-2. The model with the lowest validation MAE is selected. The dummy baseline is never selected.
-3. The selected model is used, unchanged, for the next 5 gameweeks: 22 to 26.
-4. The same is repeated at gameweeks 26, 31 and 36. The last model is used for 37 and 38, the end of
+1. At gameweek 5, every model trains on gameweeks 1 to 4 and is validated on gameweek 5. Training uses
+   the players with minutes in the previous 3 gameweeks (`data.training_rows`); validation and
+   prediction use every player.
+2. The model with the lowest validation RMSE is selected. The dummy baseline is never selected.
+3. The selected model is used, unchanged, up to and including the next selection point: 6 to 10.
+4. The same is repeated at every later point. The last model (36) is used for 37 and 38, the end of
    the season.
 
-`predictor.py` also predicts gameweek 21 with the model selected at 21. Those predictions were used to
+`predictor.py` also predicts gameweek 5 with the model selected at 5. Those predictions were used to
 select that model, so they are marked `in_selection` and left out of the scores.
 
-The selection points and the 5-gameweek horizon are set in `src/config.py`. Scores are mean absolute
-error (MAE, lower is better) and R². The score that matters is the MAE on the gameweeks after each
-selection point, 22 to 38, because those gameweeks played no part in choosing the model.
+The selection points and the 5-gameweek horizon are set in `src/config.py`. Models are chosen and
+scored by root mean squared error (RMSE, lower is better); MAE and R² are also reported. RMSE because the
+optimiser needs expected points: squared error is minimised by the mean, absolute error by the median, which
+for points (mostly 0, a few hauls) is well below the mean. Every model except svr (epsilon-insensitive loss)
+is also trained on squared error. The score that matters is the RMSE on the gameweeks after each
+selection point, 6 to 38, because those gameweeks played no part in choosing the model.
 
 Two ensembles compete with the base models at each selection point:
 
 * `ens_mean_base`: the mean of ridge, hgb, lgbm, xgb and svr, the same for every position.
-* `ens_top3`: the mean of the three base models with the lowest MAE on the three gameweeks before the
+* `ens_top3`: the mean of the three base models with the lowest RMSE on the three gameweeks before the
   selection point. It only uses information available at that point.
-
-Gameweeks 22, 32 and 34 have no target in the source data, so they are left out of training and of every
-score (see "Known issues"). The three gameweeks before a selection point are counted without them, so
-before gameweek 36 they are 31, 33 and 35.
 
 `ensemble.py` also supports `median` and `stack` (non-negative weights fitted on the three gameweeks
 before the selection point).
 
 ## Results
 
-MAE on the gameweeks after each selection point, from `python compare.py`. Gameweeks 22, 32 and 34 are
-left out because the source data has no xP for them (see "Known issues"), which leaves 14 gameweeks.
+MAE on the gameweeks after each selection point (6 to 38, 33 gameweeks), every player, from `python compare.py`.
 
-| Position | Selection procedure | Best fixed model | Its MAE | Picks at gameweeks 21, 26, 31, 36 |
+| Position | Selection procedure | Best fixed model | Its MAE | Picks at gameweeks 5, 10, 15, 21, 26, 31, 36 |
 |---|---|---|---|---|
-| GK | 1.022 | ens_top3 | 0.974 | ens_top3, dt, lgbm, rf |
-| DEF | 0.812 | ens_mean_base | 0.801 | cat, rf, ens_mean_base, lgbm |
-| MID | 0.834 | ens_mean_base | 0.835 | cat, ens_mean_base, ens_mean_base, ens_mean_base |
-| FWD | 1.001 | ens_top3 | 0.963 | svr, rf, svr, cat |
+| GK | 0.906 | dt | 1.008 | dt, svr, svr, svr, cat, svr, dt |
+| DEF | 0.964 | svr | 0.964 | svr, svr, svr, svr, svr, svr, svr |
+| MID | 1.045 | svr | 1.045 | svr, svr, svr, ens_top3, svr, svr, svr |
+| FWD | 1.250 | svr | 1.250 | svr, svr, svr, svr, svr, svr, svr |
 
-* **The procedure only matches the best fixed model for MID**, where it picks ens_mean_base three times.
-  It is behind by 0.01 to 0.05 elsewhere. A single validation gameweek is too noisy to pick between close
-  models, so the pick changes at almost every selection point, and it sometimes lands on a weak model such
-  as dt.
-* **ens_mean_base is the most reliable choice.** It is within about 0.01 of the best fixed model for every
-  position, and it is the best for DEF (tied with lgbm and ens_top3) and MID.
+* **svr wins on MAE for every outfield position**, and the procedure picks it 24 times out of 28. MAE is
+  minimised by the median, and with every player in the data the points are mostly 0, so the model that
+  predicts closest to the median wins. svr's predictions are shrunk: the highest predictions are well below
+  what those players score and players who play are under-predicted (bias about -0.3 to -0.4 per player for
+  DEF, MID and FWD; see `working/predictor_comparison.ipynb`), and its R² is below the ensembles'.
+* For GK the procedure beats every fixed model by switching between dt, svr and cat.
 * The best fixed model is only known in hindsight, so its MAE is a little optimistic.
 
 ## Outputs
@@ -144,11 +149,11 @@ latest run per model and fold. `deploy.py` and `predictor.py` rewrite their file
 
 | File | Written by | Contents |
 |---|---|---|
-| `{POS}_results.csv` | train.py | MAE and R² per model and fold |
-| `ensemble_results.csv` | ensemble.py | MAE and R² per ensemble and fold, its weights, and each base model's MAE on the same fold |
-| `deploy_results.csv` | deploy.py | MAE and R² of every model on every gameweek after its selection point |
-| `predictions.csv` | predictor.py | predicted and actual xP per player and gameweek, with the model and selection point used |
-| `performance.csv` | performance.py | MAE, RMSE, R², bias, rank correlation and dummy-baseline MAE per position and gameweek |
+| `{POS}_results.csv` | train.py | RMSE, MAE and R² per model and fold |
+| `ensemble_results.csv` | ensemble.py | RMSE, MAE and R² per ensemble and fold, its weights, and each base model's RMSE on the same fold |
+| `deploy_results.csv` | deploy.py | RMSE, MAE and R² of every model on every gameweek after its selection point |
+| `predictions.csv` | predictor.py | predicted and actual points per player and gameweek (gameweek totals, also minutes, `played`, `n_fixtures` and FPL's `xP`), with the model and selection point used |
+| `performance.csv` | performance.py | RMSE, MAE, R², bias, rank correlation and dummy-baseline RMSE per position and gameweek |
 | `oof_{model}_{POS}_{fold}.csv` | both | validation predictions (`row` is the row number in `{pos}_train_folds.csv`) |
 | `{model}_{POS}_{fold}.pkl` | both | fitted model, loadable with `joblib.load` (run from `src/`, or add it to `sys.path`) |
 
@@ -161,13 +166,12 @@ The `.pkl` and `oof_*.csv` files are not committed. Rebuild them with steps 2 to
   three times.
 * In `model_dispatcher.py`, the MID and FWD feature lists contain `threat_rolling_3` twice, so that feature is
   fed to the models twice. It was left as is so that results stay comparable with earlier runs.
-* The source data has no target for gameweeks 22, 32 and 34: every player's xP is 0 there, while players
-  still scored about 2.7 points on average. They are listed in `config.MISSING_TARGET_GWS`, and `data.load`
-  leaves them out of training and of every score; `predictor.py` still predicts them. The source data's
-  rolling xP features (`xP_rolling_3`) count those zeros, so `fix_missing_xp.py` writes
-  `config.RAW_DATA_XP_FIXED`, a copy where xP and xP_25 are empty in those gameweeks and their rolling and
-  ewm features skip them. It first checks that its rebuild reproduces the source features exactly.
-  `prepare_data.py` runs it and reads that file, so the models use the rebuilt features. `data.load` warns
-  if the gameweeks with no xP in the data differ from the config list.
-* The raw data only has players who played, so `predictor.py` predicts (and `performance.py` scores) those
-  players only.
+* The source data has one row per player and gameweek, and in a double gameweek its `total_points` and
+  `minutes` are the first fixture's and its features describe the first fixture. `prepare_data.py`
+  replaces the points and minutes with the gameweek totals from vaastav's `merged_gw.csv` and adds
+  `n_fixtures` as a model input; the features still describe the first fixture.
+* The source data has no xP in gameweeks 22, 32 and 34 (`config.MISSING_XP_GWS`): every player's xP is 0
+  there, and its rolling xP features count those zeros. `fix_missing_xp.py` (run by
+  `../optimizer/prepare_data.py`) blanks xP there and rebuilds the lagged xP features without them, after
+  checking that its rebuild reproduces the source features exactly. xP is not the target, so every
+  gameweek is trained on and scored.

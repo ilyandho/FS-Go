@@ -7,7 +7,7 @@ Methods
   top     equal-weight average of the --top-k models that score best on the last --inner gameweeks
 
 Writes to ../models/:
-  ensemble_results.csv          one row per run, with every base model's MAE on the same fold
+  ensemble_results.csv          one row per run, with every base model's RMSE on the same fold
   oof_{name}_{POS}_{fold}.csv   ensemble and base model predictions on the fold
   {name}_{POS}_{fold}.pkl       fitted EnsembleRegressor
 
@@ -51,7 +51,7 @@ class EnsembleRegressor:
 
 
 def split_xy(df):
-    return data.features(df), df.xP
+    return data.features(df), data.target(df)
 
 
 MODELS_BY_POSITION = model_dispatcher.MODELS_BY_POSITION
@@ -96,12 +96,12 @@ def stack_weights(pos, names, df_train, inner):
 
 
 def top_k_weights(pos, names, df_train, inner, k):
-    """Equal weights on the k models with the lowest MAE on the last `inner` gameweeks."""
+    """Equal weights on the k models with the lowest RMSE on the last `inner` gameweeks."""
     preds, y_hold = inner_holdout_preds(pos, names, df_train, inner)
-    mae = {
-        n: metrics.mean_absolute_error(y_hold, preds[:, i]) for i, n in enumerate(names)
+    rmse = {
+        n: metrics.root_mean_squared_error(y_hold, preds[:, i]) for i, n in enumerate(names)
     }
-    top = sorted(names, key=mae.get)[:k]
+    top = sorted(names, key=rmse.get)[:k]
     return {n: (1 / len(top) if n in top else 0.0) for n in names}
 
 
@@ -126,6 +126,7 @@ def run(fold, pos, names, method, inner, top_k=3, name=None):
     base_preds = ens.base_predictions(x_valid)
     preds = ens.predict(x_valid)
 
+    rmse = metrics.root_mean_squared_error(y_valid, preds)
     mae = metrics.mean_absolute_error(y_valid, preds)
     r2 = metrics.r2_score(y_valid, preds)
     tag = name or (f"ens_top{top_k}" if method == "top" else f"ens_{method}")
@@ -134,6 +135,7 @@ def run(fold, pos, names, method, inner, top_k=3, name=None):
         "model": tag,
         "pos": pos.upper(),
         "fold": fold,
+        "rmse": rmse,
         "mae": mae,
         "r2": r2,
         "base_models": "+".join(names),
@@ -141,12 +143,12 @@ def run(fold, pos, names, method, inner, top_k=3, name=None):
         if weights is None
         else ";".join(f"{k}={v:.3f}" for k, v in weights.items()),
     }
-    # Per-base-model MAE on the same fold, for a direct comparison
+    # Per-base-model RMSE on the same fold, for a direct comparison
     for base in names:
-        row[f"mae_{base}"] = metrics.mean_absolute_error(y_valid, base_preds[base])
+        row[f"rmse_{base}"] = metrics.root_mean_squared_error(y_valid, base_preds[base])
 
     path = f"{config.MODEL_OUTPUT}ensemble_results.csv"
-    # Rewrite rather than append: runs with different base models add different mae_* columns
+    # Rewrite rather than append: runs with different base models add different rmse_* columns
     results = pd.DataFrame([row])
     if os.path.exists(path):
         results = pd.concat([pd.read_csv(path), results], ignore_index=True)
@@ -160,10 +162,10 @@ def run(fold, pos, names, method, inner, top_k=3, name=None):
 
     joblib.dump(ens, f"{config.MODEL_OUTPUT}{tag}_{pos.upper()}_{fold}.pkl")
 
-    best_base = min(names, key=lambda n: row[f"mae_{n}"])
+    best_base = min(names, key=lambda n: row[f"rmse_{n}"])
     print(
-        f"Pos: {pos.upper()}, Fold: {fold}, {tag} MAE: {mae:.4f}, R2: {r2:.4f} "
-        f"| best base {best_base}: {row[f'mae_{best_base}']:.4f}"
+        f"Pos: {pos.upper()}, Fold: {fold}, {tag} RMSE: {rmse:.4f}, MAE: {mae:.4f}, R2: {r2:.4f} "
+        f"| best base {best_base}: {row[f'rmse_{best_base}']:.4f}"
         + (f" | weights {row['weights']}" if weights else "")
     )
 

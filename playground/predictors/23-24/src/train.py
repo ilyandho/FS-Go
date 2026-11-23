@@ -11,35 +11,37 @@ Usage: python train.py --fold 21 --model ridge --pos GK
 import argparse
 import os
 
-import config
-import data
 import joblib
-import model_dispatcher
 import pandas as pd
 from sklearn import metrics
+
+import config
+import data
+import model_dispatcher
 
 
 def run(fold, model, pos):
     df = data.load(pos)  # without the gameweeks that have no target
 
     # Time-based split: train on every gameweek before the fold, validate on the fold
-    df_train = df[df.kfold < fold].reset_index(drop=True)
+    df_train = data.training_rows(df[df.kfold < fold]).reset_index(drop=True)
     df_valid = df[df.kfold == fold].reset_index(drop=True)
 
     x_train = data.features(df_train)
-    y_train = df_train.total_points
+    y_train = data.target(df_train)
     x_valid = data.features(df_valid)
-    y_valid = df_valid.total_points
+    y_valid = data.target(df_valid)
 
     reg = model_dispatcher.MODELS_BY_POSITION[pos][model]
     reg.fit(x_train, y_train)
 
     preds = reg.predict(x_valid)
+    rmse = metrics.root_mean_squared_error(y_valid, preds)
     mae = metrics.mean_absolute_error(y_valid, preds)
     r2 = metrics.r2_score(y_valid, preds)
 
     row = pd.DataFrame(
-        [{"pos": pos, "model": model, "fold": fold, "mae": mae, "r2": r2}]
+        [{"pos": pos, "model": model, "fold": fold, "rmse": rmse, "mae": mae, "r2": r2}]
     )
     path = f"{config.MODEL_OUTPUT}{pos}_results.csv"
     row.to_csv(path, mode="a", header=not os.path.exists(path), index=False)
@@ -50,7 +52,7 @@ def run(fold, model, pos):
     oof.to_csv(f"{config.MODEL_OUTPUT}oof_{model}_{pos}_{fold}.csv", index=False)
     joblib.dump(reg, f"{config.MODEL_OUTPUT}{model}_{pos}_{fold}.pkl")
 
-    print(f"Pos: {pos}, Model: {model}, Fold: {fold}, MAE: {mae:.4f}, R2: {r2:.4f}")
+    print(f"Pos: {pos}, Model: {model}, Fold: {fold}, RMSE: {rmse:.4f}, MAE: {mae:.4f}, R2: {r2:.4f}")
 
 
 if __name__ == "__main__":

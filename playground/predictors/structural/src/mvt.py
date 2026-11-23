@@ -39,20 +39,21 @@ Usage (from src/):
 import argparse
 import os
 import pickle
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
+import config
 import joblib
 import numpy as np
 import pandas as pd
-
-import config
 import structural
 
 BUDGET = 80.0
 XI_SIZE = 11
 FORMATION = {"GK": (1, 1), "DEF": (3, 5), "MID": (2, 5), "FWD": (1, 3)}
-FORMATIONS = [(d, m, 10 - d - m) for d in range(3, 6) for m in range(2, 6) if 1 <= 10 - d - m <= 3]
+FORMATIONS = [
+    (d, m, 10 - d - m) for d in range(3, 6) for m in range(2, 6) if 1 <= 10 - d - m <= 3
+]
 MAX_PER_TEAM = 3
 CAPTAIN, VICE = 2.0, 1.5
 POS_ORDER = ["GK", "DEF", "MID", "FWD"]
@@ -61,7 +62,9 @@ POS_ORDER = ["GK", "DEF", "MID", "FWD"]
 @dataclass
 class Settings:
     season: str = "23-24"
-    history: tuple = ("22-23",)  # the structural predictions to use: structural.py --history ...
+    history: tuple = (
+        "22-23",
+    )  # the structural predictions to use: structural.py --history ...
     field: str = "simulated"  # "simulated" (team generator) or "previous" (last gameweek's real teams)
     r_pct: float = 0.8  # rank to beat in the field: 0.8 = top 20% of the teams
     n_mc: int = 2000  # Monte Carlo draws
@@ -77,21 +80,33 @@ class Settings:
     budget_min_accept: float = 0.1  # ...lowered, in a week where it would reject more than 1 - this share of the
     # generator's teams, to the cost that this share reaches (a blank week such as GW29: 8 clubs play)
     budget_pilot: int = 2000  # teams drawn to check budget_min_accept
-    play_tilt: bool = True  # multiply the selection model's alphas by p_play^gamma (fit_play_tilt)
+    play_tilt: bool = (
+        True  # multiply the selection model's alphas by p_play^gamma (fit_play_tilt)
+    )
     # ... and by n_fixtures^kappa, gamma and kappa fitted together (fit_tilts). Without it the simulated field held a
     # third to a half of the real field's double-gameweek players (GW28 11% of XI places against 32%, GW34 41% against
     # 81%) and its top-20% cut fell 11-36 points short of the real one there (7 in single weeks)
     fixture_tilt: bool = True
     g_shift: bool = True  # shift G by the mean real cut - simulated G of the earlier gameweeks (g_correction)
     g_widen: bool = True  # widen G by the spread of those gaps (g_correction)
-    g_shrink: float = 5.0  # both corrections are trusted n / (n + g_shrink) with n earlier gameweeks
+    g_shrink: float = (
+        5.0  # both corrections are trusted n / (n + g_shrink) with n earlier gameweeks
+    )
     team_shift: bool = True  # also shift G by the base team's mean overprediction in earlier gameweeks (g_correction)
-    polish: bool = True  # polish every MIQP solution by swap-improvement (solve_for_lambda)
-    xp_anchor_pct: float = 75  # a stack's anchor must be predicted above this percentile
-    first_gw: int = 6  # gameweek 6 has errors from GW1-5 (history predictions start at GW1)
+    polish: bool = (
+        True  # polish every MIQP solution by swap-improvement (solve_for_lambda)
+    )
+    xp_anchor_pct: float = (
+        75  # a stack's anchor must be predicted above this percentile
+    )
+    first_gw: int = (
+        6  # gameweek 6 has errors from GW1-5 (history predictions start at GW1)
+    )
     # FantasyGo gameweeks treated as missing (another round's contest, config.SEASONS): not solved or scored by
     # default, and left out of the generator's formations, budget bound and field size
-    excluded_fg_gws: tuple = tuple(config.SEASONS["23-24"].get("fantasygo_excluded_gws", []))
+    excluded_fg_gws: tuple = tuple(
+        config.SEASONS["23-24"].get("fantasygo_excluded_gws", [])
+    )
     # "mv": the lambda* team of the mean-variance frontier (Haugh & Singal's approximation); "saa": the team that beats
     # G^(r') in the most of n_saa Monte Carlo scenarios (sample average approximation of Prob(beat) itself, solve_saa),
     # drawn apart from the n_mc draws its Prob(beat) is then estimated on
@@ -105,8 +120,10 @@ class Settings:
         hist = f"_history_{'+'.join(self.history)}" if self.history else ""
         objective = "" if self.objective == "mv" else f"_{self.objective}"
         nfix = "_nfix" if self.fixture_tilt else ""
-        return (Path(config.paths(self.season).mvt_dir)
-                / f"mvt_{self.field}_r{round(self.r_pct * 100)}{hist}{objective}{nfix}_gurobi.pkl")
+        return (
+            Path(config.paths(self.season).mvt_dir)
+            / f"mvt_{self.field}_r{round(self.r_pct * 100)}{hist}{objective}{nfix}_gurobi.pkl"
+        )
 
 
 # ---------------------------------------------------------------------------- inputs
@@ -116,9 +133,13 @@ class Inputs:
     def __init__(self, s: Settings):
         p = config.paths(s.season)
         if not os.path.exists(p.fantasygo):
-            raise FileNotFoundError(f"no FantasyGo data for {s.season} ({p.fantasygo}); the MVT stage is 2023-24 only")
+            raise FileNotFoundError(
+                f"no FantasyGo data for {s.season} ({p.fantasygo}); the MVT stage is 2023-24 only"
+            )
         preds = pd.read_csv(config.output_path(s.season, s.history))
-        if "fixture_no" in preds.columns:  # one row per fixture: sum a double gameweek's two
+        if (
+            "fixture_no" in preds.columns
+        ):  # one row per fixture: sum a double gameweek's two
             preds = structural.per_gameweek(preds)
         preds = preds[preds.has_target].copy()
         preds["value"] = preds["value"] / 10
@@ -129,11 +150,23 @@ class Inputs:
         self.picks = picks[~picks["gameweek"].isin(s.excluded_fg_gws)]
         self.managers = managers[~managers["gameweek"].isin(s.excluded_fg_gws)]
         self.contest_gws = np.sort(self.picks["gameweek"].unique())
-        self.alpha = joblib.load(f"{p.selection_dir}/league_alpha_draws.pkl")  # selection.py
+        self.alpha = joblib.load(
+            f"{p.selection_dir}/league_alpha_draws.pkl"
+        )  # selection.py
         self.opponents = load_opponents(p.vaastav_cache)
         # every player's position, also for picked players without a fixture that gameweek
-        self.positions = (pd.concat([self.picks[["player_id", "position"]].set_axis(["fpl_id", "pos"], axis=1),
-                                     preds[["fpl_id", "pos"]]]).drop_duplicates("fpl_id").set_index("fpl_id")["pos"])
+        self.positions = (
+            pd.concat(
+                [
+                    self.picks[["player_id", "position"]].set_axis(
+                        ["fpl_id", "pos"], axis=1
+                    ),
+                    preds[["fpl_id", "pos"]],
+                ]
+            )
+            .drop_duplicates("fpl_id")
+            .set_index("fpl_id")["pos"]
+        )
 
 
 def last_contest_before(gw, inp):
@@ -146,7 +179,11 @@ def gameweeks(inp, s, gws=None):
     """gws, or by default every gameweek from s.first_gw with a usable FantasyGo contest."""
     if gws is not None:
         return list(gws)
-    return [gw for gw in range(s.first_gw, int(inp.preds["round"].max()) + 1) if gw in inp.contest_gws]
+    return [
+        gw
+        for gw in range(s.first_gw, int(inp.preds["round"].max()) + 1)
+        if gw in inp.contest_gws
+    ]
 
 
 def load_opponents(src):
@@ -155,8 +192,13 @@ def load_opponents(src):
     fx = pd.read_csv(f"{src}/fixtures.csv").dropna(subset=["event"])
     fx["event"] = fx["event"].astype(int)
     home, away = fx["team_h"].map(names), fx["team_a"].map(names)
-    return pd.concat([pd.DataFrame({"round": fx["event"], "team": home, "opp": away}),
-                      pd.DataFrame({"round": fx["event"], "team": away, "opp": home})], ignore_index=True)
+    return pd.concat(
+        [
+            pd.DataFrame({"round": fx["event"], "team": home, "opp": away}),
+            pd.DataFrame({"round": fx["event"], "team": away, "opp": home}),
+        ],
+        ignore_index=True,
+    )
 
 
 # ---------------------------------------------------------------------------- step 1: mu and Sigma
@@ -179,12 +221,17 @@ def correlation_table(hist, opponents, min_history):
     e = standardised_errors(hist, min_history)
     same = e.merge(e, on=["round", "team"], suffixes=("_i", "_j"))
     same = same[same["fpl_id_i"] < same["fpl_id_j"]].assign(rel="same")
-    opp = e.merge(opponents, on=["round", "team"]).merge(e, left_on=["round", "opp"], right_on=["round", "team"],
-                                                         suffixes=("_i", "_j"))
+    opp = e.merge(opponents, on=["round", "team"]).merge(
+        e, left_on=["round", "opp"], right_on=["round", "team"], suffixes=("_i", "_j")
+    )
     opp = opp[opp["fpl_id_i"] < opp["fpl_id_j"]].assign(rel="opp")
     pairs = pd.concat([same, opp], ignore_index=True)
     pairs["pos_pair"] = [pos_pair(a, b) for a, b in zip(pairs["pos_i"], pairs["pos_j"])]
-    return (pairs["z_i"] * pairs["z_j"]).groupby([pairs["rel"], pairs["pos_pair"]]).agg(rho="mean", n_pairs="size")
+    return (
+        (pairs["z_i"] * pairs["z_j"])
+        .groupby([pairs["rel"], pairs["pos_pair"]])
+        .agg(rho="mean", n_pairs="size")
+    )
 
 
 def nearest_psd_corr(corr, min_eig_frac=1e-4):
@@ -245,7 +292,9 @@ def formation_frequencies(gw, inp):
     """Share of each formation (DEF, MID, FWD) among the FantasyGo teams before gw (every valid one possible)."""
     earlier = inp.picks[inp.picks["gameweek"] < gw]
     counts = earlier.groupby(["row", "position"]).size().unstack(fill_value=0)
-    shape = counts.reindex(columns=["DEF", "MID", "FWD"], fill_value=0).apply(tuple, axis=1)
+    shape = counts.reindex(columns=["DEF", "MID", "FWD"], fill_value=0).apply(
+        tuple, axis=1
+    )
     freq = shape.value_counts().reindex(FORMATIONS, fill_value=0) + 1
     return freq / freq.sum()
 
@@ -253,9 +302,15 @@ def formation_frequencies(gw, inp):
 def budget_lower_bound(gw, inp, s):
     """The budget_lb_quantile of the real FantasyGo teams' cost in the gameweeks before gw."""
     preds = inp.preds
-    earlier = inp.picks[(inp.picks["gameweek"] < gw) & (inp.picks["gameweek"] >= preds["round"].min())]
-    value = earlier.merge(preds[["round", "fpl_id", "value"]], left_on=["gameweek", "player_id"],
-                          right_on=["round", "fpl_id"], how="left").groupby(["gameweek", "row"])["value"]
+    earlier = inp.picks[
+        (inp.picks["gameweek"] < gw) & (inp.picks["gameweek"] >= preds["round"].min())
+    ]
+    value = earlier.merge(
+        preds[["round", "fpl_id", "value"]],
+        left_on=["gameweek", "player_id"],
+        right_on=["round", "fpl_id"],
+        how="left",
+    ).groupby(["gameweek", "row"])["value"]
     cost = value.sum()[value.count() == XI_SIZE]  # teams with every price known
     return float(cost.quantile(s.budget_lb_quantile))
 
@@ -267,7 +322,9 @@ def relaxed_budget_lb(budget_lb, pools, formations, anchor_cut, s, rng, p=None):
     pilot = rng.spawn(1)[0]
     costs = []
     for _ in range(s.budget_pilot):
-        team = simulate_team(pools, formations, anchor_cut, 0.0, s, pilot, p, return_cost=True)
+        team = simulate_team(
+            pools, formations, anchor_cut, 0.0, s, pilot, p, return_cost=True
+        )
         if team is not None:
             costs.append(team[2])
     if not costs:
@@ -293,17 +350,29 @@ def _tilt_rounds(inp):
         for r in inp.contest_gws:
             if r not in inp.alpha:
                 continue
-            pl = inp.preds[inp.preds["round"] == r].drop_duplicates("fpl_id").set_index("fpl_id")
+            pl = (
+                inp.preds[inp.preds["round"] == r]
+                .drop_duplicates("fpl_id")
+                .set_index("fpl_id")
+            )
             pk = inp.picks[inp.picks["gameweek"] == r]
             rows = []
             for pos, d in inp.alpha[r].items():
                 keep = np.isin(d["fpl_id"], pl.index)
                 ids = d["fpl_id"][keep]
                 a = sharpen(d["alpha"][:, keep].astype(float), d["power"])
-                rows.append((np.log((a / a.sum(axis=1, keepdims=True)).mean(axis=0)),
-                             np.log(np.clip(pl.loc[ids, "p_play"].to_numpy(), 0.01, 1.0)),
-                             pk.loc[pk["position"] == pos, "player_id"].value_counts().reindex(ids).fillna(0).to_numpy(),
-                             np.log(pl.loc[ids, "n_fixtures"].clip(lower=1).to_numpy())))
+                rows.append(
+                    (
+                        np.log((a / a.sum(axis=1, keepdims=True)).mean(axis=0)),
+                        np.log(np.clip(pl.loc[ids, "p_play"].to_numpy(), 0.01, 1.0)),
+                        pk.loc[pk["position"] == pos, "player_id"]
+                        .value_counts()
+                        .reindex(ids)
+                        .fillna(0)
+                        .to_numpy(),
+                        np.log(pl.loc[ids, "n_fixtures"].clip(lower=1).to_numpy()),
+                    )
+                )
             inp._tilt_data[r] = rows
     return inp._tilt_data
 
@@ -323,9 +392,16 @@ def fit_play_tilt(gw, inp):
         if not train:
             cache[gw] = 0.0
         else:
+
             def nll(g):
-                return -sum((c * (b + g * lp - logsumexp(b + g * lp))).sum() for b, lp, c, _ in train)
-            cache[gw] = float(minimize_scalar(nll, bounds=(-1.0, 5.0), method="bounded").x)
+                return -sum(
+                    (c * (b + g * lp - logsumexp(b + g * lp))).sum()
+                    for b, lp, c, _ in train
+                )
+
+            cache[gw] = float(
+                minimize_scalar(nll, bounds=(-1.0, 5.0), method="bounded").x
+            )
     return cache[gw]
 
 
@@ -344,10 +420,20 @@ def fit_tilts(gw, inp):
         elif not any((ln > 0).any() for _, _, _, ln in train):
             cache[gw] = (fit_play_tilt(gw, inp), 0.0)
         else:
+
             def nll(th):
                 g, k = th
-                return -sum((c * (b + g * lp + k * ln - logsumexp(b + g * lp + k * ln))).sum() for b, lp, c, ln in train)
-            res = minimize(nll, x0=[fit_play_tilt(gw, inp), 0.0], bounds=[(-1.0, 5.0), (-2.0, 6.0)], method="L-BFGS-B")
+                return -sum(
+                    (c * (b + g * lp + k * ln - logsumexp(b + g * lp + k * ln))).sum()
+                    for b, lp, c, ln in train
+                )
+
+            res = minimize(
+                nll,
+                x0=[fit_play_tilt(gw, inp), 0.0],
+                bounds=[(-1.0, 5.0), (-2.0, 6.0)],
+                method="L-BFGS-B",
+            )
             cache[gw] = (float(res.x[0]), float(res.x[1]))
     return cache[gw]
 
@@ -359,19 +445,29 @@ def candidate_pools(gw, players, inp, s=None):
     pools = {}
     gamma, kappa = 0.0, 0.0
     if s is not None and s.play_tilt:
-        gamma, kappa = fit_tilts(gw, inp) if s.fixture_tilt else (fit_play_tilt(gw, inp), 0.0)
+        gamma, kappa = (
+            fit_tilts(gw, inp) if s.fixture_tilt else (fit_play_tilt(gw, inp), 0.0)
+        )
     for pos, d in inp.alpha[gw].items():
         keep = np.isin(d["fpl_id"], players.index)
         ids = d["fpl_id"][keep]
         alpha = sharpen(d["alpha"][:, keep].astype(float), d["power"])
         if gamma or kappa:
-            tilt = (np.clip(players.loc[ids, "p_play"].to_numpy(), 0.01, 1.0) ** gamma
-                    * players.loc[ids, "n_fixtures"].clip(lower=1).to_numpy() ** kappa)
+            tilt = (
+                np.clip(players.loc[ids, "p_play"].to_numpy(), 0.01, 1.0) ** gamma
+                * players.loc[ids, "n_fixtures"].clip(lower=1).to_numpy() ** kappa
+            )
             tilted = alpha * tilt
-            alpha = tilted * (alpha.sum(axis=1, keepdims=True) / tilted.sum(axis=1, keepdims=True))
-        pools[pos] = {"ids": ids, "alpha": alpha,
-                      "value": players.loc[ids, "value"].to_numpy(), "team": players.loc[ids, "team"].to_numpy(),
-                      "pred": players.loc[ids, "pred"].to_numpy()}
+            alpha = tilted * (
+                alpha.sum(axis=1, keepdims=True) / tilted.sum(axis=1, keepdims=True)
+            )
+        pools[pos] = {
+            "ids": ids,
+            "alpha": alpha,
+            "value": players.loc[ids, "value"].to_numpy(),
+            "team": players.loc[ids, "team"].to_numpy(),
+            "pred": players.loc[ids, "pred"].to_numpy(),
+        }
     return pools
 
 
@@ -388,7 +484,10 @@ def stack(selected, p, pool_from, pool_to, anchor_cut, rng, replace_worst=True):
     best = selected["from"][np.argmax(pool_from["pred"][selected["from"]])]
     if pool_from["pred"][best] < anchor_cut:
         return selected["to"]
-    mates = np.where((pool_to["team"] == pool_from["team"][best]) & ~np.isin(np.arange(len(p)), selected["to"]))[0]
+    mates = np.where(
+        (pool_to["team"] == pool_from["team"][best])
+        & ~np.isin(np.arange(len(p)), selected["to"])
+    )[0]
     if len(mates) == 0:
         return selected["to"]
     mate = rng.choice(mates, p=p[mates] / p[mates].sum())
@@ -403,21 +502,42 @@ def selection_vectors(pools, rng):
     return {pos: selection_vector(pools[pos]["alpha"][k], rng) for pos in pools}
 
 
-def simulate_team(pools, formations, anchor_cut, budget_lb, s, rng, p=None, return_cost=False):
+def simulate_team(
+    pools, formations, anchor_cut, budget_lb, s, rng, p=None, return_cost=False
+):
     """One team (fpl ids, multipliers[, cost]), or None if it breaks the budget or club rules."""
     p = selection_vectors(pools, rng) if p is None else p
     form = formations.index[rng.choice(len(formations), p=formations.to_numpy())]
     sizes = {"GK": 1, "DEF": form[0], "MID": form[1], "FWD": form[2]}
-    chosen = {pos: rng.choice(len(p[pos]), size=n, replace=False, p=p[pos]) for pos, n in sizes.items()}
+    chosen = {
+        pos: rng.choice(len(p[pos]), size=n, replace=False, p=p[pos])
+        for pos, n in sizes.items()
+    }
     if rng.random() < s.q_stack:
-        chosen["MID"] = stack({"from": chosen["FWD"], "to": chosen["MID"]}, p["MID"], pools["FWD"], pools["MID"],
-                              anchor_cut, rng)
-        chosen["GK"] = stack({"from": chosen["DEF"], "to": chosen["GK"]}, p["GK"], pools["DEF"], pools["GK"],
-                             anchor_cut, rng, replace_worst=False)
+        chosen["MID"] = stack(
+            {"from": chosen["FWD"], "to": chosen["MID"]},
+            p["MID"],
+            pools["FWD"],
+            pools["MID"],
+            anchor_cut,
+            rng,
+        )
+        chosen["GK"] = stack(
+            {"from": chosen["DEF"], "to": chosen["GK"]},
+            p["GK"],
+            pools["DEF"],
+            pools["GK"],
+            anchor_cut,
+            rng,
+            replace_worst=False,
+        )
     ids = np.concatenate([pools[pos]["ids"][chosen[pos]] for pos in sizes])
     cost = sum(pools[pos]["value"][chosen[pos]].sum() for pos in sizes)
     clubs = np.concatenate([pools[pos]["team"][chosen[pos]] for pos in sizes])
-    if not (budget_lb <= cost <= BUDGET) or pd.Series(clubs).value_counts().max() > MAX_PER_TEAM:
+    if (
+        not (budget_lb <= cost <= BUDGET)
+        or pd.Series(clubs).value_counts().max() > MAX_PER_TEAM
+    ):
         return None
     pred = np.concatenate([pools[pos]["pred"][chosen[pos]] for pos in sizes])
     multiplier = np.ones(len(ids))
@@ -426,16 +546,25 @@ def simulate_team(pools, formations, anchor_cut, budget_lb, s, rng, p=None, retu
     return (ids, multiplier, cost) if return_cost else (ids, multiplier)
 
 
-def simulate_field(gw, players, inp, s, rng, n_teams=None, max_tries=200_000, return_budget=False):
+def simulate_field(
+    gw, players, inp, s, rng, n_teams=None, max_tries=200_000, return_budget=False
+):
     """n_teams simulated teams (default: the number of entries of the latest contest before gw) and the acceptance
     rate (and, with return_budget, {earlier-weeks bound, bound used, pilot share meeting the earlier bound})."""
-    n_teams = n_teams or inp.picks.loc[inp.picks["gameweek"] == last_contest_before(gw, inp), "row"].nunique()
+    n_teams = (
+        n_teams
+        or inp.picks.loc[
+            inp.picks["gameweek"] == last_contest_before(gw, inp), "row"
+        ].nunique()
+    )
     pools = candidate_pools(gw, players, inp, s)
     formations = formation_frequencies(gw, inp)
     anchor_cut = np.percentile(players["pred"], s.xp_anchor_pct)
     p = selection_vectors(pools, rng) if s.shared_p else None
     lb_earlier = budget_lower_bound(gw, inp, s)
-    budget_lb, pilot_share = relaxed_budget_lb(lb_earlier, pools, formations, anchor_cut, s, rng, p)
+    budget_lb, pilot_share = relaxed_budget_lb(
+        lb_earlier, pools, formations, anchor_cut, s, rng, p
+    )
     teams, tries = [], 0
     while len(teams) < n_teams and tries < max_tries:
         tries += 1
@@ -443,21 +572,33 @@ def simulate_field(gw, players, inp, s, rng, n_teams=None, max_tries=200_000, re
         if team is not None:
             teams.append(team)
     if return_budget:
-        return teams, len(teams) / tries, {"lb_earlier": lb_earlier, "lb": budget_lb, "pilot_share": pilot_share}
+        return (
+            teams,
+            len(teams) / tries,
+            {"lb_earlier": lb_earlier, "lb": budget_lb, "pilot_share": pilot_share},
+        )
     return teams, len(teams) / tries
 
 
 def entries(gw, inp):
     """The FantasyGo teams of gameweek gw as (fpl ids, multipliers)."""
     picks = inp.picks[inp.picks["gameweek"] == gw]
-    return [(g["player_id"].to_numpy(), np.where(g["is_captain"], CAPTAIN, np.where(g["is_vice"], VICE, 1.0)))
-            for _, g in picks.groupby("row")]
+    return [
+        (
+            g["player_id"].to_numpy(),
+            np.where(g["is_captain"], CAPTAIN, np.where(g["is_vice"], VICE, 1.0)),
+        )
+        for _, g in picks.groupby("row")
+    ]
 
 
 def field_matrix(gw, players, inp, s, rng):
     """W_o: one row of multipliers over `players` per team of the field."""
-    teams = (simulate_field(gw, players, inp, s, rng)[0] if s.field == "simulated"
-             else entries(last_contest_before(gw, inp), inp))
+    teams = (
+        simulate_field(gw, players, inp, s, rng)[0]
+        if s.field == "simulated"
+        else entries(last_contest_before(gw, inp), inp)
+    )
     return teams_matrix(teams, players)
 
 
@@ -480,7 +621,11 @@ def field_gap(t, inp, s):
     players, mu, sigma = build_mu_sigma(t, inp, s)
     W_o = field_matrix(t, players, inp, s, rng)
     _, G, _ = monte_carlo(mu, sigma, W_o, s, rng)
-    pts = inp.managers.loc[inp.managers["gameweek"] == t, "points"].sort_values(ascending=False).to_numpy()
+    pts = (
+        inp.managers.loc[inp.managers["gameweek"] == t, "points"]
+        .sort_values(ascending=False)
+        .to_numpy()
+    )
     k = max(int(np.ceil((1 - s.r_pct) * len(pts))), 1)  # the winner at r_pct = 1
     return float(pts[k - 1]), float(G.mean()), float(G.std())
 
@@ -493,9 +638,13 @@ def base_team_gap(t, inp, s):
     players, mu, sigma = build_mu_sigma(t, inp, s)
     idx = shortlist(players, s.shortlist)
     cands = players.reset_index().iloc[idx].reset_index(drop=True)
-    team, _ = solve_for_lambda(cands, mu[idx], sigma[np.ix_(idx, idx)], np.zeros(len(idx)), 0.0, s)
+    team, _ = solve_for_lambda(
+        cands, mu[idx], sigma[np.ix_(idx, idx)], np.zeros(len(idx)), 0.0, s
+    )
     w = (team["w"] * 2).round() / 2
-    return float((team["pred"] * w).sum()), float((team["fpl_id"].map(actual_points(t, inp)).fillna(0) * w).sum())
+    return float((team["pred"] * w).sum()), float(
+        (team["fpl_id"].map(actual_points(t, inp)).fillna(0) * w).sum()
+    )
 
 
 def g_correction(gw, inp, s, verbose=False):
@@ -515,19 +664,34 @@ def g_correction(gw, inp, s, verbose=False):
     week's FantasyGo picks) do not recover it. Neither correction changes cov(delta, G), so the frontier is the same;
     they change Prob(beat) and lambda*. Each gameweek's gap is cached in mvt_dir/g_gaps_r{pct}.pkl."""
     nfix = "_nfix" if s.fixture_tilt else ""
-    path = Path(config.paths(s.season).mvt_dir) / f"g_gaps_r{round(s.r_pct * 100)}{nfix}_gurobi.pkl"
-    key = {k: v for k, v in asdict(s).items()
-           if not k.startswith("g_") and k not in ("team_shift", "polish") + SAA_SETTINGS}
+    path = (
+        Path(config.paths(s.season).mvt_dir)
+        / f"g_gaps_r{round(s.r_pct * 100)}{nfix}_gurobi.pkl"
+    )
+    key = {
+        k: v
+        for k, v in asdict(s).items()
+        if not k.startswith("g_") and k not in ("team_shift", "polish") + SAA_SETTINGS
+    }
     cache = inp.__dict__.get("_g_gaps")
     if cache is None or cache["settings"] != key:
         cache = pickle.loads(path.read_bytes()) if path.exists() else None
         if cache is not None:
             cache["settings"].pop("solver", None)  # a setting of the SCIP version
-        if cache is None or cache["settings"] != key or any(len(v) != 3 for v in cache["gaps"].values()):
+        if (
+            cache is None
+            or cache["settings"] != key
+            or any(len(v) != 3 for v in cache["gaps"].values())
+        ):
             cache = {"settings": key, "gaps": {}}
         inp._g_gaps = cache
     o = inp.opponents
-    double = set(o.groupby(["round", "team"]).size().loc[lambda x: x > 1].index.get_level_values(0))
+    double = set(
+        o.groupby(["round", "team"])
+        .size()
+        .loc[lambda x: x > 1]
+        .index.get_level_values(0)
+    )
     weeks = [t for t in inp.contest_gws if s.first_gw <= t < gw and t not in double]
     cache.setdefault("base", {})
     for t in weeks:
@@ -536,12 +700,18 @@ def g_correction(gw, inp, s, verbose=False):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(pickle.dumps(cache))
             if verbose:
-                print(f"  gap GW{t}: cut {cache['gaps'][t][0]}, G {cache['gaps'][t][1]:.1f}", flush=True)
+                print(
+                    f"  gap GW{t}: cut {cache['gaps'][t][0]}, G {cache['gaps'][t][1]:.1f}",
+                    flush=True,
+                )
         if s.team_shift and t not in cache["base"]:
             cache["base"][t] = base_team_gap(t, inp, s)
             path.write_bytes(pickle.dumps(cache))
             if verbose:
-                print(f"  base team GW{t}: predicted {cache['base'][t][0]:.1f}, actual {cache['base'][t][1]}", flush=True)
+                print(
+                    f"  base team GW{t}: predicted {cache['base'][t][0]:.1f}, actual {cache['base'][t][1]}",
+                    flush=True,
+                )
     if not weeks:
         return 0.0, 1.0
     g = np.array([cache["gaps"][t] for t in weeks])
@@ -551,19 +721,27 @@ def g_correction(gw, inp, s, verbose=False):
     if s.team_shift:
         b = np.array([cache["base"][t] for t in weeks])
         shift -= trust * (b[:, 1] - b[:, 0]).mean()
-    k_raw = np.sqrt(((gaps - gaps.mean()) ** 2).mean() / (sds ** 2).mean()) if len(weeks) > 1 else 1.0
-    widen = max(1.0, 1 + trust * (k_raw - 1)) if s.g_widen else 1.0  # widened only, never narrowed
+    k_raw = (
+        np.sqrt(((gaps - gaps.mean()) ** 2).mean() / (sds**2).mean())
+        if len(weeks) > 1
+        else 1.0
+    )
+    widen = (
+        max(1.0, 1 + trust * (k_raw - 1)) if s.g_widen else 1.0
+    )  # widened only, never narrowed
     return float(shift), float(widen)
 
 
 def monte_carlo(mu, sigma, W_o, s, rng, correction=(0.0, 1.0)):
     """Draws of delta, G (shifted and widened by correction = (shift, widen), g_correction) and cov(delta, G)."""
     delta = rng.multivariate_normal(mu, sigma, size=s.n_mc, method="eigh")
-    k = min(max(int(np.ceil((1 - s.r_pct) * len(W_o))), 1), len(W_o))  # r' counted from the top
+    k = min(
+        max(int(np.ceil((1 - s.r_pct) * len(W_o))), 1), len(W_o)
+    )  # r' counted from the top
     G = np.sort(delta @ W_o.T, axis=1)[:, -k]
     shift, widen = correction
     if widen > 1:  # independent of delta, so cov(delta, G) is unchanged
-        G = G + rng.normal(0.0, np.sqrt(widen ** 2 - 1) * G.std(), size=len(G))
+        G = G + rng.normal(0.0, np.sqrt(widen**2 - 1) * G.std(), size=len(G))
     G = G + shift
     cov_delta_G = ((delta - mu) * (G - G.mean())[:, None]).mean(axis=0)
     return delta, G, cov_delta_G
@@ -571,7 +749,11 @@ def monte_carlo(mu, sigma, W_o, s, rng, correction=(0.0, 1.0)):
 
 # ---------------------------------------------------------------------------- step 4: w(lambda)
 def shortlist(players, n):
-    best = players.reset_index().groupby("pos", group_keys=False).apply(lambda g: g.nlargest(n, "pred"))
+    best = (
+        players.reset_index()
+        .groupby("pos", group_keys=False)
+        .apply(lambda g: g.nlargest(n, "pred"))
+    )
     return best.index.to_numpy()  # positions in `players`
 
 
@@ -581,10 +763,18 @@ def team_objective(w, mu, sigma, cov_delta_G, lam, sense):
 
 def feasible(picks, cands):
     """The FantasyGo rules for an XI given as positions in cands (formation, budget, at most 3 per club)."""
-    pos, club, value = cands["pos"].to_numpy(), cands["team"].to_numpy(), cands["value"].to_numpy()
+    pos, club, value = (
+        cands["pos"].to_numpy(),
+        cands["team"].to_numpy(),
+        cands["value"].to_numpy(),
+    )
     counts = pd.Series(pos[picks]).value_counts()
-    return (len(set(picks)) == XI_SIZE and all(lo <= counts.get(p, 0) <= hi for p, (lo, hi) in FORMATION.items())
-            and value[picks].sum() <= BUDGET + 1e-9 and pd.Series(club[picks]).value_counts().max() <= MAX_PER_TEAM)
+    return (
+        len(set(picks)) == XI_SIZE
+        and all(lo <= counts.get(p, 0) <= hi for p, (lo, hi) in FORMATION.items())
+        and value[picks].sum() <= BUDGET + 1e-9
+        and pd.Series(club[picks]).value_counts().max() <= MAX_PER_TEAM
+    )
 
 
 def best_armband(picks, mu, sigma, cov_delta_G, lam, sense):
@@ -639,7 +829,11 @@ def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense):
     if _GUROBI_ENV is None:
         _GUROBI_ENV = gp.Env(params={"OutputFlag": 0})
     n = len(cands)
-    pos, club, value = cands["pos"].to_numpy(), cands["team"].to_numpy(), cands["value"].to_numpy(dtype=float)
+    pos, club, value = (
+        cands["pos"].to_numpy(),
+        cands["team"].to_numpy(),
+        cands["value"].to_numpy(dtype=float),
+    )
     m = gp.Model(env=_GUROBI_ENV)
     m.Params.TimeLimit = s.time_limit
     pick, captain, vice = (m.addMVar(n, vtype=gp.GRB.BINARY) for _ in range(3))
@@ -660,13 +854,23 @@ def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense):
     L = eigvecs[:, keep] * np.sqrt(eigvals[keep])
     y = m.addMVar(L.shape[1], lb=-gp.GRB.INFINITY)
     m.addConstr(y == L.T @ w)
-    m.setObjective(mu @ w - sense * lam * (y @ y - 2 * (cov_delta_G @ w)), gp.GRB.MAXIMIZE)
+    m.setObjective(
+        mu @ w - sense * lam * (y @ y - 2 * (cov_delta_G @ w)), gp.GRB.MAXIMIZE
+    )
     m.optimize()
-    status = {gp.GRB.OPTIMAL: "optimal", gp.GRB.TIME_LIMIT: "timelimit"}.get(m.Status, str(m.Status))
+    status = {gp.GRB.OPTIMAL: "optimal", gp.GRB.TIME_LIMIT: "timelimit"}.get(
+        m.Status, str(m.Status)
+    )
     if m.SolCount == 0:
         return None, status
-    pk, cp, vc = np.round(pick.X) > 0.5, np.round(captain.X) > 0.5, np.round(vice.X) > 0.5
-    return cands.assign(w=pk + (CAPTAIN - 1) * cp + (VICE - 1) * vc, captain=cp, vice=vc)[pk], status
+    pk, cp, vc = (
+        np.round(pick.X) > 0.5,
+        np.round(captain.X) > 0.5,
+        np.round(vice.X) > 0.5,
+    )
+    return cands.assign(
+        w=pk + (CAPTAIN - 1) * cp + (VICE - 1) * vc, captain=cp, vice=vc
+    )[pk], status
 
 
 def solve_for_lambda(cands, mu, sigma, cov_delta_G, lam, s, sense=1, start_teams=()):
@@ -693,7 +897,9 @@ def solve_for_lambda(cands, mu, sigma, cov_delta_G, lam, s, sense=1, start_teams
         if team_objective(w0, mu, sigma, cov_delta_G, lam, sense) >= best_obj - 1e-9:
             return team, status
     picked = best_w > 0
-    team = cands.assign(w=best_w, captain=best_w == CAPTAIN, vice=best_w == VICE)[picked]
+    team = cands.assign(w=best_w, captain=best_w == CAPTAIN, vice=best_w == VICE)[
+        picked
+    ]
     return team, f"{status}+polished"
 
 
@@ -718,9 +924,17 @@ def solve_saa(cands, delta, G, s, starts=()):
     if _GUROBI_ENV is None:
         _GUROBI_ENV = gp.Env(params={"OutputFlag": 0})
     n, S = len(cands), len(G)
-    pos, club, value = cands["pos"].to_numpy(), cands["team"].to_numpy(), cands["value"].to_numpy(dtype=float)
+    pos, club, value = (
+        cands["pos"].to_numpy(),
+        cands["team"].to_numpy(),
+        cands["value"].to_numpy(dtype=float),
+    )
     low = np.sort(delta, axis=1)
-    lb = low[:, :XI_SIZE].sum(axis=1) + (CAPTAIN - 1) * np.minimum(low[:, 0], 0) + (VICE - 1) * np.minimum(low[:, 1], 0)
+    lb = (
+        low[:, :XI_SIZE].sum(axis=1)
+        + (CAPTAIN - 1) * np.minimum(low[:, 0], 0)
+        + (VICE - 1) * np.minimum(low[:, 1], 0)
+    )
     M = np.maximum(G - lb, 0) + 1.0
     m = gp.Model(env=_GUROBI_ENV)
     m.Params.TimeLimit = s.saa_time_limit
@@ -747,14 +961,26 @@ def solve_saa(cands, delta, G, s, starts=()):
             best_start, best_won = team, wins
     if best_start is not None:
         wv = team_vector(best_start, n)
-        pick.Start, captain.Start, vice.Start = (wv > 0).astype(float), (wv == CAPTAIN).astype(float), (wv == VICE).astype(float)
+        pick.Start, captain.Start, vice.Start = (
+            (wv > 0).astype(float),
+            (wv == CAPTAIN).astype(float),
+            (wv == VICE).astype(float),
+        )
         z.Start = (delta @ wv - G > 0).astype(float)
     m.optimize()
-    status = {gp.GRB.OPTIMAL: "optimal", gp.GRB.TIME_LIMIT: "timelimit"}.get(m.Status, str(m.Status))
+    status = {gp.GRB.OPTIMAL: "optimal", gp.GRB.TIME_LIMIT: "timelimit"}.get(
+        m.Status, str(m.Status)
+    )
     if m.SolCount == 0:
         return best_start, status, best_won / S
-    pk, cp, vc = np.round(pick.X) > 0.5, np.round(captain.X) > 0.5, np.round(vice.X) > 0.5
-    team = cands.assign(w=pk + (CAPTAIN - 1) * cp + (VICE - 1) * vc, captain=cp, vice=vc)[pk]
+    pk, cp, vc = (
+        np.round(pick.X) > 0.5,
+        np.round(captain.X) > 0.5,
+        np.round(vice.X) > 0.5,
+    )
+    team = cands.assign(
+        w=pk + (CAPTAIN - 1) * cp + (VICE - 1) * vc, captain=cp, vice=vc
+    )[pk]
     return team, status, float((delta @ team_vector(team, n) - G > 0).mean())
 
 
@@ -763,15 +989,30 @@ def run_gameweek(gw, inp, s, verbose=True, teams=None):
     (generator_checks.py's oracle, the real teams of gw itself)."""
     rng = np.random.default_rng(s.seed + gw)
     players, mu, sigma = build_mu_sigma(gw, inp, s)
-    W_o = field_matrix(gw, players, inp, s, rng) if teams is None else teams_matrix(teams, players)
-    delta, G, cov_delta_G = monte_carlo(mu, sigma, W_o, s, rng, g_correction(gw, inp, s, verbose))
+    W_o = (
+        field_matrix(gw, players, inp, s, rng)
+        if teams is None
+        else teams_matrix(teams, players)
+    )
+    delta, G, cov_delta_G = monte_carlo(
+        mu, sigma, W_o, s, rng, g_correction(gw, inp, s, verbose)
+    )
     idx = shortlist(players, s.shortlist)
     cands = players.reset_index().iloc[idx].reset_index(drop=True)
     mu_c, sigma_c, cov_c = mu[idx], sigma[np.ix_(idx, idx)], cov_delta_G[idx]
 
     frontier, teams, sense = [], {}, 1
     for lam in s.lambda_grid:
-        team, status = solve_for_lambda(cands, mu_c, sigma_c, cov_c, lam, s, sense, start_teams=list(teams.values())[-1:])
+        team, status = solve_for_lambda(
+            cands,
+            mu_c,
+            sigma_c,
+            cov_c,
+            lam,
+            s,
+            sense,
+            start_teams=list(teams.values())[-1:],
+        )
         if team is None:
             continue
         w = np.zeros(len(cands))
@@ -779,32 +1020,82 @@ def run_gameweek(gw, inp, s, verbose=True, teams=None):
         if lam == 0:
             sense = 1 if mu_c @ w - G.mean() >= 0 else -1  # minus lambda when mu_Y >= 0
         Y = delta[:, idx] @ w - G
-        frontier.append({"lambda": lam, "status": status, "prob_beat": (Y > 0).mean(), "mean": mu_c @ w,
-                         "sd": np.sqrt(w @ sigma_c @ w)})
+        frontier.append(
+            {
+                "lambda": lam,
+                "status": status,
+                "prob_beat": (Y > 0).mean(),
+                "mean": mu_c @ w,
+                "sd": np.sqrt(w @ sigma_c @ w),
+            }
+        )
         teams[lam] = team
     frontier = pd.DataFrame(frontier)
     best = frontier.loc[frontier["prob_beat"].idxmax(), "lambda"]
-    if s.objective == "saa":  # fitted on its own scenarios, Prob(beat) estimated on the n_mc draws above
+    if (
+        s.objective == "saa"
+    ):  # fitted on its own scenarios, Prob(beat) estimated on the n_mc draws above
         sa = replace(s, n_mc=s.n_saa)
-        d_fit, G_fit, _ = monte_carlo(mu, sigma, W_o, sa, np.random.default_rng(s.seed + gw + 100_000),
-                                      g_correction(gw, inp, s, False))
-        team, status, won = solve_saa(cands, d_fit[:, idx], G_fit, s, starts=list(teams.values()))
+        d_fit, G_fit, _ = monte_carlo(
+            mu,
+            sigma,
+            W_o,
+            sa,
+            np.random.default_rng(s.seed + gw + 100_000),
+            g_correction(gw, inp, s, False),
+        )
+        team, status, won = solve_saa(
+            cands, d_fit[:, idx], G_fit, s, starts=list(teams.values())
+        )
         w = team_vector(team, len(cands))
-        frontier = pd.concat([frontier, pd.DataFrame([{
-            "lambda": "saa", "status": status, "prob_beat": (delta[:, idx] @ w - G > 0).mean(), "mean": mu_c @ w,
-            "sd": np.sqrt(w @ sigma_c @ w), "fit_share": won}])], ignore_index=True)
+        frontier = pd.concat(
+            [
+                frontier,
+                pd.DataFrame(
+                    [
+                        {
+                            "lambda": "saa",
+                            "status": status,
+                            "prob_beat": (delta[:, idx] @ w - G > 0).mean(),
+                            "mean": mu_c @ w,
+                            "sd": np.sqrt(w @ sigma_c @ w),
+                            "fit_share": won,
+                        }
+                    ]
+                ),
+            ],
+            ignore_index=True,
+        )
         teams["saa"], best = team, "saa"
         # every team on a third, independent set of draws: the frontier's lambda* is chosen on the n_mc draws, so its
         # Prob(beat) there is optimistic; prob_holdout compares the two honestly
-        d_ho, G_ho, _ = monte_carlo(mu, sigma, W_o, s, np.random.default_rng(s.seed + gw + 200_000),
-                                    g_correction(gw, inp, s, False))
-        frontier["prob_holdout"] = [(d_ho[:, idx] @ team_vector(teams[lam], len(cands)) - G_ho > 0).mean()
-                                    for lam in frontier["lambda"]]
+        d_ho, G_ho, _ = monte_carlo(
+            mu,
+            sigma,
+            W_o,
+            s,
+            np.random.default_rng(s.seed + gw + 200_000),
+            g_correction(gw, inp, s, False),
+        )
+        frontier["prob_holdout"] = [
+            (d_ho[:, idx] @ team_vector(teams[lam], len(cands)) - G_ho > 0).mean()
+            for lam in frontier["lambda"]
+        ]
     if verbose:
-        print(f"GW{gw}: field of {len(W_o)}, G mean {G.mean():.1f} sd {G.std():.1f}, lambda* = {best}, "
-              f"Prob(beat) {frontier.set_index('lambda').loc[best, 'prob_beat']:.1%} "
-              f"(best on the frontier {frontier.loc[frontier['lambda'] != 'saa', 'prob_beat'].max():.1%})", flush=True)
-    return {"gw": gw, "frontier": frontier, "teams": teams, "lambda_star": best, "G_mean": G.mean(), "G_sd": G.std()}
+        print(
+            f"GW{gw}: field of {len(W_o)}, G mean {G.mean():.1f} sd {G.std():.1f}, lambda* = {best}, "
+            f"Prob(beat) {frontier.set_index('lambda').loc[best, 'prob_beat']:.1%} "
+            f"(best on the frontier {frontier.loc[frontier['lambda'] != 'saa', 'prob_beat'].max():.1%})",
+            flush=True,
+        )
+    return {
+        "gw": gw,
+        "frontier": frontier,
+        "teams": teams,
+        "lambda_star": best,
+        "G_mean": G.mean(),
+        "G_sd": G.std(),
+    }
 
 
 def run(s: Settings, gws=None, recompute=False, verbose=True):
@@ -812,17 +1103,25 @@ def run(s: Settings, gws=None, recompute=False, verbose=True):
     inp = Inputs(s)
     gws = gameweeks(inp, s, gws)
     path = s.cache()
-    cache = pickle.loads(path.read_bytes()) if path.exists() and not recompute else {"settings": asdict(s), "results": {}}
+    cache = (
+        pickle.loads(path.read_bytes())
+        if path.exists() and not recompute
+        else {"settings": asdict(s), "results": {}}
+    )
     cache["settings"].pop("solver", None)  # a setting of the SCIP version
     for k in SAA_SETTINGS:  # added later, with these defaults
         cache["settings"].setdefault(k, asdict(Settings())[k])
     if cache["settings"] != asdict(s):
-        raise ValueError(f"{path} was made with other settings; delete it or pass recompute=True")
+        raise ValueError(
+            f"{path} was made with other settings; delete it or pass recompute=True"
+        )
     for gw in gws:
         if gw not in cache["results"]:
             cache["results"][gw] = run_gameweek(gw, inp, s, verbose)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(pickle.dumps(cache))  # after every gameweek, so a long run can resume
+            path.write_bytes(
+                pickle.dumps(cache)
+            )  # after every gameweek, so a long run can resume
     return {gw: cache["results"][gw] for gw in gws}, inp
 
 
@@ -835,25 +1134,38 @@ def actual_points(gw, inp):
     cache = inp.__dict__.setdefault("_actual", {})
     if gw not in cache:
         if getattr(inp, "_fpl_points", None) is None:
-            m = pd.read_csv(f"{config.paths(inp.season).vaastav_cache}/merged_gw.csv", usecols=["element", "GW", "total_points"])
+            m = pd.read_csv(
+                f"{config.paths(inp.season).vaastav_cache}/merged_gw.csv",
+                usecols=["element", "GW", "total_points"],
+            )
             inp._fpl_points = m.groupby(["GW", "element"])["total_points"].sum()
-        fpl = inp._fpl_points.xs(gw, level="GW") if gw in inp._fpl_points.index.get_level_values("GW") else pd.Series(dtype=float)
+        fpl = (
+            inp._fpl_points.xs(gw, level="GW")
+            if gw in inp._fpl_points.index.get_level_values("GW")
+            else pd.Series(dtype=float)
+        )
         pk = inp.picks[inp.picks["gameweek"] == gw]
         mult = np.where(pk["is_captain"], CAPTAIN, np.where(pk["is_vice"], VICE, 1.0))
         contest = (pk["points"] / mult).groupby(pk["player_id"]).median()
-        cache[gw] = pd.concat([contest, fpl[~fpl.index.isin(contest.index)]]).astype(float)
+        cache[gw] = pd.concat([contest, fpl[~fpl.index.isin(contest.index)]]).astype(
+            float
+        )
     return cache[gw]
 
 
 def team_points(team, gw, inp):
     """The team's actual points (captain x2, vice x1.5), on the contest's scale (actual_points)."""
-    w = (team["w"] * 2).round() / 2  # the solver's multipliers to 0, 1, 1.5, 2 (0.9999999 would lose a tied rank)
+    w = (
+        (team["w"] * 2).round() / 2
+    )  # the solver's multipliers to 0, 1, 1.5, 2 (0.9999999 would lose a tied rank)
     return float((team["fpl_id"].map(actual_points(gw, inp)).fillna(0) * w).sum())
 
 
 def contest_rank(points, gw, inp):
     """Rank in the gameweek's FantasyGo contest (1 + entries with more points), the number of entries and the prize."""
-    fieldg = inp.managers[inp.managers["gameweek"] == gw].sort_values("points", ascending=False)
+    fieldg = inp.managers[inp.managers["gameweek"] == gw].sort_values(
+        "points", ascending=False
+    )
     rank = int((fieldg["points"] > points).sum()) + 1
     prize = fieldg["prize"].iloc[rank - 1] if rank <= len(fieldg) else 0.0
     return rank, len(fieldg), prize
@@ -871,8 +1183,14 @@ def evaluate(results, inp, s):
             f = res["frontier"].set_index("lambda").loc[lam]
             points = team_points(team, gw, inp)
             rank, n, prize = contest_rank(points, gw, inp)
-            row |= {f"{label}_prob": f["prob_beat"], f"{label}_mean": f["mean"], f"{label}_sd": f["sd"],
-                    f"{label}_points": points, f"{label}_rank": rank, f"{label}_prize": prize}
+            row |= {
+                f"{label}_prob": f["prob_beat"],
+                f"{label}_mean": f["mean"],
+                f"{label}_sd": f["sd"],
+                f"{label}_points": points,
+                f"{label}_rank": rank,
+                f"{label}_prize": prize,
+            }
         row["entries"] = n
         row["target_rank"] = max(int(np.ceil((1 - s.r_pct) * n)), 1)
         rows.append(row)
@@ -887,7 +1205,9 @@ def summary(evaluation, s):
         out[label] = {
             "points": e[f"{label}_points"].sum(),
             "median_rank_pct": (e[f"{label}_rank"] / e["entries"]).median(),
-            f"weeks_in_top_{round((1 - s.r_pct) * 100)}pct": int((e[f"{label}_rank"] <= e["target_rank"]).sum()),
+            f"weeks_in_top_{round((1 - s.r_pct) * 100)}pct": int(
+                (e[f"{label}_rank"] <= e["target_rank"]).sum()
+            ),
             "predicted_prob_mean": e[f"{label}_prob"].mean(),
             "prizes": e[f"{label}_prize"].sum(),
         }
@@ -900,49 +1220,95 @@ def field_summary(teams, gw, inp, s, real_picks=None):
     position's picks that went to its 5 most-picked players and, against real_picks, the rank correlation of the
     players' pick counts. Also returns the pick counts."""
     if not teams:  # no simulated team met the budget and club rules
-        return {"cost": np.nan, "cut_points": np.nan, "mean_points": np.nan}, pd.Series(dtype=float)
-    actual = inp.preds[inp.preds["round"] == gw].drop_duplicates("fpl_id").set_index("fpl_id")
+        return {"cost": np.nan, "cut_points": np.nan, "mean_points": np.nan}, pd.Series(
+            dtype=float
+        )
+    actual = (
+        inp.preds[inp.preds["round"] == gw]
+        .drop_duplicates("fpl_id")
+        .set_index("fpl_id")
+    )
     scored = actual_points(gw, inp)
-    points = np.array([(scored.reindex(ids).fillna(0).to_numpy() * m).sum() for ids, m in teams])
+    points = np.array(
+        [(scored.reindex(ids).fillna(0).to_numpy() * m).sum() for ids, m in teams]
+    )
     picks = pd.Series(np.concatenate([ids for ids, _ in teams])).value_counts()
     pos = picks.index.map(inp.positions)
-    out = {"cost": np.mean([actual["value"].reindex(ids).sum() for ids, _ in teams]),
-           "cut_points": np.quantile(points, s.r_pct), "mean_points": points.mean(),
-           **{f"top5_{p}": picks[pos == p].nlargest(5).sum() / picks[pos == p].sum() for p in POS_ORDER}}
+    out = {
+        "cost": np.mean([actual["value"].reindex(ids).sum() for ids, _ in teams]),
+        "cut_points": np.quantile(points, s.r_pct),
+        "mean_points": points.mean(),
+        **{
+            f"top5_{p}": picks[pos == p].nlargest(5).sum() / picks[pos == p].sum()
+            for p in POS_ORDER
+        },
+    }
     if real_picks is not None:
         both = pd.concat([picks, real_picks], axis=1).fillna(0)
         out["share_corr"] = both.corr(method="spearman").iloc[0, 1]
     return out, picks
 
 
-def field_check(s: Settings, n_fields=10, gws=None, max_tries=20_000, recompute=False, verbose=True):
+def field_check(
+    s: Settings, n_fields=10, gws=None, max_tries=20_000, recompute=False, verbose=True
+):
     """Per gameweek: the real contest, the previous gameweek's teams and n_fields simulated fields from each generator
     (one selection vector per team, "per_team_p", and one for the whole field, "shared_p"), all summarized by
     field_summary. Cached in mvt_dir/field_check_r{pct}.pkl after every gameweek (about 25 minutes from scratch)."""
     inp = Inputs(s)
     gws = gameweeks(inp, s, gws)
-    path = Path(config.paths(s.season).mvt_dir) / f"field_check_r{round(s.r_pct * 100)}.pkl"
+    path = (
+        Path(config.paths(s.season).mvt_dir)
+        / f"field_check_r{round(s.r_pct * 100)}.pkl"
+    )
     key = {**asdict(s), "n_fields": n_fields, "max_tries": max_tries}
-    cache = pickle.loads(path.read_bytes()) if path.exists() and not recompute else {"settings": key, "rows": {}}
+    cache = (
+        pickle.loads(path.read_bytes())
+        if path.exists() and not recompute
+        else {"settings": key, "rows": {}}
+    )
     if cache["settings"] != key:
-        raise ValueError(f"{path} was made with other settings; delete it or pass recompute=True")
+        raise ValueError(
+            f"{path} was made with other settings; delete it or pass recompute=True"
+        )
     for gw in gws:
         if gw in cache["rows"]:
             continue
-        players = inp.preds[inp.preds["round"] == gw].drop_duplicates("fpl_id").set_index("fpl_id")
+        players = (
+            inp.preds[inp.preds["round"] == gw]
+            .drop_duplicates("fpl_id")
+            .set_index("fpl_id")
+        )
         prev_gw = last_contest_before(gw, inp)
         real, real_picks = field_summary(entries(gw, inp), gw, inp, s)
-        rows = [{"round": gw, "field": "real", **real},
-                {"round": gw, "field": "previous", **field_summary(entries(prev_gw, inp), gw, inp, s, real_picks)[0]}]
+        rows = [
+            {"round": gw, "field": "real", **real},
+            {
+                "round": gw,
+                "field": "previous",
+                **field_summary(entries(prev_gw, inp), gw, inp, s, real_picks)[0],
+            },
+        ]
         n_teams = inp.picks.loc[inp.picks["gameweek"] == prev_gw, "row"].nunique()
         for name, shared in [("per_team_p", False), ("shared_p", True)]:
             rng = np.random.default_rng(s.seed + gw)
             sg = Settings(**{**asdict(s), "shared_p": shared})
             for k in range(n_fields):
-                teams, accepted, budget = simulate_field(gw, players, inp, sg, rng, max_tries=max_tries,
-                                                         return_budget=True)
-                rows.append({"round": gw, "field": name, "draw": k, **field_summary(teams, gw, inp, s, real_picks)[0],
-                             "teams": len(teams), "full_field": n_teams, "accept_rate": accepted, **budget})
+                teams, accepted, budget = simulate_field(
+                    gw, players, inp, sg, rng, max_tries=max_tries, return_budget=True
+                )
+                rows.append(
+                    {
+                        "round": gw,
+                        "field": name,
+                        "draw": k,
+                        **field_summary(teams, gw, inp, s, real_picks)[0],
+                        "teams": len(teams),
+                        "full_field": n_teams,
+                        "accept_rate": accepted,
+                        **budget,
+                    }
+                )
         cache["rows"][gw] = rows
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(pickle.dumps(cache))
@@ -953,16 +1319,39 @@ def field_check(s: Settings, n_fields=10, gws=None, max_tries=20_000, recompute=
 
 def field_tables(fields, s: Settings):
     """(means per field, the simulated fields that came out short, how the simulated cuts cover the real cut)."""
-    cols = ["cost", "cut_points", "mean_points", "share_corr", "accept_rate", "teams"] + [f"top5_{p}" for p in POS_ORDER]
-    means = fields.groupby("field")[cols].mean().loc[["real", "previous", "per_team_p", "shared_p"]]
-    short = (fields[fields["teams"] < 0.9 * fields["full_field"]].groupby(["field", "round"])
-             [["teams", "full_field", "accept_rate"]].mean())
-    sim = fields[fields["field"].isin(["per_team_p", "shared_p"])].dropna(subset=["cut_points"])
+    cols = [
+        "cost",
+        "cut_points",
+        "mean_points",
+        "share_corr",
+        "accept_rate",
+        "teams",
+    ] + [f"top5_{p}" for p in POS_ORDER]
+    means = (
+        fields.groupby("field")[cols]
+        .mean()
+        .loc[["real", "previous", "per_team_p", "shared_p"]]
+    )
+    short = (
+        fields[fields["teams"] < 0.9 * fields["full_field"]]
+        .groupby(["field", "round"])[["teams", "full_field", "accept_rate"]]
+        .mean()
+    )
+    sim = fields[fields["field"].isin(["per_team_p", "shared_p"])].dropna(
+        subset=["cut_points"]
+    )
     real_cut = fields[fields["field"] == "real"].set_index("round")["cut_points"]
     g = sim.groupby(["field", "round"])["cut_points"]
-    cover = pd.DataFrame({"sd_between_fields": g.std(), "error": g.mean() - g.mean().index.get_level_values("round").map(real_cut),
-                          "real_below_all": g.min() > g.min().index.get_level_values("round").map(real_cut),
-                          "real_above_all": g.max() < g.max().index.get_level_values("round").map(real_cut)})
+    cover = pd.DataFrame(
+        {
+            "sd_between_fields": g.std(),
+            "error": g.mean() - g.mean().index.get_level_values("round").map(real_cut),
+            "real_below_all": g.min()
+            > g.min().index.get_level_values("round").map(real_cut),
+            "real_above_all": g.max()
+            < g.max().index.get_level_values("round").map(real_cut),
+        }
+    )
     coverage = cover.groupby("field").mean().rename(columns={"error": "mean_error"})
     return means, short, coverage
 
@@ -970,16 +1359,34 @@ def field_tables(fields, s: Settings):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--season", default="23-24")
-    parser.add_argument("--history", nargs="*", default=["22-23"], help="structural predictions trained with these")
-    parser.add_argument("--field", default="simulated", choices=["simulated", "previous"])
+    parser.add_argument(
+        "--history",
+        nargs="*",
+        default=["22-23"],
+        help="structural predictions trained with these",
+    )
+    parser.add_argument(
+        "--field", default="simulated", choices=["simulated", "previous"]
+    )
     parser.add_argument("--r-pct", type=float, default=0.8)
-    parser.add_argument("--gws", help="e.g. 6-38 or 20 (default: every gameweek from 6)")
-    parser.add_argument("--objective", default="mv", choices=["mv", "saa"],
-                        help="mv: lambda* of the mean-variance frontier; saa: maximize Prob(beat) on scenarios")
+    parser.add_argument(
+        "--gws", help="e.g. 6-38 or 20 (default: every gameweek from 6)"
+    )
+    parser.add_argument(
+        "--objective",
+        default="mv",
+        choices=["mv", "saa"],
+        help="mv: lambda* of the mean-variance frontier; saa: maximize Prob(beat) on scenarios",
+    )
     parser.add_argument("--recompute", action="store_true")
     args = parser.parse_args()
-    s = Settings(season=args.season, history=tuple(args.history), field=args.field, r_pct=args.r_pct,
-                 objective=args.objective)
+    s = Settings(
+        season=args.season,
+        history=tuple(args.history),
+        field=args.field,
+        r_pct=args.r_pct,
+        objective=args.objective,
+    )
     gws = None
     if args.gws:
         lo, _, hi = args.gws.partition("-")

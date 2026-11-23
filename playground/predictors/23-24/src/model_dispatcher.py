@@ -54,6 +54,7 @@ cat_cols = [
 ]
 
 num_cols_gk = [
+    "n_fixtures",  # fixtures in the gameweek (2 in a double gameweek)
     "elo",
     "elo_h",
     "elo_a",
@@ -82,6 +83,7 @@ num_cols_gk = [
 ]  # numeric features
 
 num_cols_def = [
+    "n_fixtures",  # fixtures in the gameweek (2 in a double gameweek)
     # "xP",
     # "elo",
     "elo_h",
@@ -145,6 +147,7 @@ num_cols_def = [
 # ]  # numeric features
 
 num_cols_mid = [
+    "n_fixtures",  # fixtures in the gameweek (2 in a double gameweek)
     "elo",
     "elo_h",
     "elo_a",
@@ -174,6 +177,7 @@ num_cols_mid = [
 ]  # numeric features
 
 num_cols_fwd = [
+    "n_fixtures",  # fixtures in the gameweek (2 in a double gameweek)
     "elo",
     "elo_h",
     "elo_a",
