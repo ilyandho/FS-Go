@@ -1,0 +1,83 @@
+% Draft: Chapter 5, Conclusion (new). Builds on the "Directions for Future Work" paragraph of the existing thesis (the
+% multi-week horizon and the chips are kept). Only backward references.
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Summary}
+\label{sec:conc-summary}
+
+This dissertation set out to develop a mathematical framework for managing the weekly line-ups of a season-long
+fantasy football head-to-head (H2H) tournament. Following Haugh and Singal~\cite{haugh2021play}, the weekly decision
+was formulated in Chapter~\ref{chap:formulation} as maximising the probability of beating a random benchmark built from
+the opponent's possible line-ups, with the squad, line-up, captain, transfers and hits of the FPL. The opponent was
+modelled by a two-stage Bayesian Dirichlet model of his player choices, a C-vine copula for the dependence between
+them, and a model of his starting eleven and captain; the players' points by a structural predictor of each scoring
+event with a one-factor covariance per club. The problem reduces to a mean-variance frontier of mixed-integer
+quadratic programs, from which the line-up with the highest estimated probability of winning is played.
+
+The framework was tested on two real seasons (Chapter~\ref{ch:results}): first in the setting it was designed for, a
+pooled FantasyGo contest of a few hundred entries in 2023-24, and then in the H2H league of 2024-25, for each of the 20
+teams of the league against its real opponents, with the opponents' real scores and every quantity estimated from data
+available before each deadline. In both seasons the comparison was with a baseline that maximises expected points.
+
+Against the specific objectives, the formulation and its solution as a parametric MIQP meet
+objective~(\ref{obj:formulate}); the Bayesian selection models of the FantasyGo field and of the H2H opponent, with the
+line-up and captain model, meet objective~(\ref{obj:opponents}); the structural predictor, which beats both the
+player's own season mean and a direct machine-learning predictor in every gameweek of both seasons and is calibrated,
+meets objective~(\ref{obj:predict}); the weekly squad, line-up, captain, transfer and hit decisions meet
+objective~(\ref{obj:transfers}); and the comparisons over the two seasons answer objective~(\ref{obj:assess}).
+
+\section{Main findings}
+\label{sec:conc-findings}
+
+\paragraph{In the H2H league, the framework wins more matches, mostly through hits.} Over the 20 teams of the league,
+the calibrated MVT allowed one hit a gameweek won 239 of its 568 matches against 202 for the expected-points baseline,
+0.195 H2H points per gameweek more ($p<0.001$), about two extra wins a season, and was the best automated manager in
+the league table, finishing 14.3rd on average against the baseline's 16.9th. Most of this gain comes from the hits:
+against a baseline allowed the same hits, the MVT's own advantage was small and not statistically reliable. No
+automated manager reached the real managers, who finished 10.4th on average and won 0.24 H2H points per gameweek more
+than the best automated manager.
+
+\paragraph{In the pooled contest, a single entry gains nothing.} In FantasyGo no variant of the MVT beat the
+baseline with one entry: the top-heavy method of~\cite{haugh2021play}, built for contests that pay only the top places,
+seeks variance in every gameweek and gave up 4.2 points per contest without reaching the top more often. Their gains
+came from many diversified entries, which reached the top more often in our data too, but one season of a contest of
+260 entries paying ten places is too little to show that they pay.
+
+\paragraph{The model's probabilities are optimistic, and calibration makes them honest.} In both seasons the real
+opponents and the real top of the field scored more than the model's benchmark, because the players real managers
+pick outscore the predictions. Shifting the benchmark by the gap of the earlier gameweeks brought the estimated
+probability of winning an H2H match from 0.565 to 0.433 against 0.423 realised. Calibration made the probabilities
+honest but did not change which team wins.
+
+\paragraph{The optimizer's curse limits what the mean-variance trade can gain.} The more variance the MVT seeks, the
+more its team falls short of its own prediction: it swaps popular players, who carry information the predictions
+lack, for less popular ones whose upside the model overrates. Neither correcting the predictions by past errors, nor
+shrinking each player's standard deviation, removes this; a tracking constraint only limits it. Against a single
+opponent, where the target is his median line-up, the MVT seeks little variance and the effect is small.
+
+\paragraph{The opponent model is not the bottleneck.} Holding the opponent's previous squad predicted his squad
+better than the Bayesian model with its copula, the sparse copula was almost always independent, and for the
+opponent's score the two were equivalent. What matters for the benchmark is its level, not the few transfers an
+opponent makes.
+
+\section{Directions for future work}
+\label{sec:conc-future}
+
+% Kept from the existing "Directions for Future Work": the multi-week horizon and the chips
+The results point to five extensions. First, a true multi-gameweek optimization horizon, summing predicted
+performance over the next $K$ gameweeks rather than optimizing one gameweek at a time, is the natural next step for a
+season-long competition; this requires confronting the genuine multi-step forecasting problem of a player's future
+recent-form features depending on outcomes not yet known at decision time, and it would let transfers and hits be
+planned rather than taken week by week. Second, incorporating chip usage into the optimization, deciding not only which
+transfers to make but when, if ever, to deploy a Wildcard, Free Hit, Bench Boost or Triple Captain, would close one of
+the more consequential gaps to the real managers, who used them, and would also let the opponent's chips enter the
+benchmark. Third, the largest gap to the real managers is information: their picks
+outscore the predictions because they know the late team news, and predictions that use information closer to the
+deadline would raise both the expected points and the level of the benchmark. Fourth, the normal approximation of
+Theorem~\ref{thm:solution_to_opt_prob} is weakest where it matters most, in the tails; optimizing the probability of
+winning directly on Monte Carlo scenarios, or with a distribution of points that allows a player not to play, would
+remove the approximation. Finally, the opponent could be modelled as strategic, choosing his own team against ours,
+which would turn the weekly problem into a game; and, as planned in the scope of this study, the framework could be
+offered to managers as a web application that suggests each gameweek's transfers and line-up.

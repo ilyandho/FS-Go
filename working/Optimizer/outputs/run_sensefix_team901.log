@@ -1,0 +1,179 @@
+[mvt_mix_r50] GW6: 1 transfers, pred 52.9 vs mu_G 53.0, P(beat) 0.50 (mixture 0.51), points 58 vs opponent 41
+[mvt_mix_r50] GW7: 1 transfers, pred 57.3 vs mu_G 54.1, P(beat) 0.56 (mixture 0.57), points 62 vs opponent 36
+[mvt_mix_r50] GW8: 1 transfers, pred 56.3 vs mu_G 57.3, P(beat) 0.46 (mixture 0.49), points 25 vs opponent 37
+[mvt_mix_r50] GW9: 1 transfers, pred 49.9 vs mu_G 56.1, P(beat) 0.39 (mixture 0.41), points 58 vs opponent 69
+[mvt_mix_r50] GW10: 1 transfers, pred 50.5 vs mu_G 47.0, P(beat) 0.59 (mixture 0.59), points 41 vs opponent 71
+[mvt_mix_r50] GW11: 1 transfers, pred 49.9 vs mu_G 51.7, P(beat) 0.45 (mixture 0.47), points 30 vs opponent 57
+[mvt_mix_r50] GW12: 1 transfers, pred 48.2 vs mu_G 48.8, P(beat) 0.49 (mixture 0.50), points 43 vs opponent 81
+[mvt_mix_r50] GW13: 1 transfers, pred 50.1 vs mu_G 51.4, P(beat) 0.45 (mixture 0.50), points 57 vs opponent 77
+[mvt_mix_r50] GW14: 1 transfers, pred 51.4 vs mu_G 47.7, P(beat) 0.58 (mixture 0.56), points 58 vs opponent 73
+[mvt_mix_r50] GW15: 1 transfers, pred 51.4 vs mu_G 48.3, P(beat) 0.60 (mixture 0.57), points 80 vs opponent 59
+[mvt_mix_r50] GW16: 1 transfers, pred 59.2 vs mu_G 63.8, P(beat) 0.38 (mixture 0.41), points 47 vs opponent 62
+[mvt_mix_r50] GW17: 1 transfers, pred 55.5 vs mu_G 54.4, P(beat) 0.52 (mixture 0.52), points 32 vs opponent 73
+[mvt_mix_r50] GW18: 1 transfers, pred 60.6 vs mu_G 67.8, P(beat) 0.35 (mixture 0.37), points 44 vs opponent 59
+[mvt_mix_r50] GW19: 1 transfers, pred 57.7 vs mu_G 58.5, P(beat) 0.50 (mixture 0.49), points 59 vs opponent 85
+[mvt_mix_r50] GW20: 1 transfers, pred 65.5 vs mu_G 63.1, P(beat) 0.58 (mixture 0.57), points 63 vs opponent 60
+[mvt_mix_r50] GW21: 1 transfers, pred 62.9 vs mu_G 68.2, P(beat) 0.38 (mixture 0.37), points 32 vs opponent 90
+[mvt_mix_r50] GW22: 1 transfers, pred 65.7 vs mu_G 64.1, P(beat) 0.56 (mixture 0.55), points 54 vs opponent 40
+[mvt_mix_r50] GW23: 1 transfers, pred 68.8 vs mu_G 66.9, P(beat) 0.56 (mixture 0.55), points 76 vs opponent 72
+[mvt_mix_r50] GW24: 1 transfers, pred 81.5 vs mu_G 74.3, P(beat) 0.64 (mixture 0.66), points 114 vs opponent 92
+[mvt_mix_r50] GW25: 1 transfers, pred 83.6 vs mu_G 79.4, P(beat) 0.60 (mixture 0.60), points 101 vs opponent 74
+[mvt_mix_r50] GW26: 1 transfers, pred 49.1 vs mu_G 47.6, P(beat) 0.54 (mixture 0.53), points 51 vs opponent 72
+[mvt_mix_r50] GW27: 1 transfers, pred 52.1 vs mu_G 52.0, P(beat) 0.51 (mixture 0.51), points 55 vs opponent 53
+[mvt_mix_r50] GW28: 1 transfers, pred 57.7 vs mu_G 59.7, P(beat) 0.46 (mixture 0.47), points 56 vs opponent 59
+[mvt_mix_r50] GW29: 1 transfers, pred 40.3 vs mu_G 31.6, P(beat) 0.72 (mixture 0.70), points 45 vs opponent 34
+[mvt_mix_r50] GW30: 1 transfers, pred 48.3 vs mu_G 48.2, P(beat) 0.49 (mixture 0.50), points 28 vs opponent 50
+[mvt_mix_r50] GW31: 1 transfers, pred 41.8 vs mu_G 46.7, P(beat) 0.41 (mixture 0.41), points 31 vs opponent 60
+[mvt_mix_r50] GW32: 1 transfers, pred 55.0 vs mu_G 70.0, P(beat) 0.25 (mixture 0.27), points 85 vs opponent 85
+[mvt_mix_r50] GW33: 1 transfers, pred 70.9 vs mu_G 68.6, P(beat) 0.54 (mixture 0.55), points 90 vs opponent 75
+[mvt_mix_r50] GW34: 1 transfers, pred 41.9 vs mu_G 28.5, P(beat) 0.84 (mixture 0.81), points 50 vs opponent 79
+[mvt_mix_r50] GW35: 1 transfers, pred 43.1 vs mu_G 40.7, P(beat) 0.58 (mixture 0.55), points 54 vs opponent 52
+[mvt_mix_r50] GW36: 1 transfers, pred 45.7 vs mu_G 41.4, P(beat) 0.60 (mixture 0.58), points 19 vs opponent 56
+[mvt_mix_r50] GW37: 1 transfers, pred 46.5 vs mu_G 45.9, P(beat) 0.51 (mixture 0.51), points 41 vs opponent 49
+[mvt_mix_r50] GW38: 1 transfers, pred 45.3 vs mu_G 46.4, P(beat) 0.48 (mixture 0.48), points 29 vs opponent 53
+[mvt_mix_h1_r50] GW6: 2 transfers, pred 56.7 vs mu_G 53.0, P(beat) 0.50 (mixture 0.51), points 45 vs opponent 41
+[mvt_mix_h1_r50] GW7: 1 transfers, pred 62.6 vs mu_G 54.1, P(beat) 0.70 (mixture 0.69), points 70 vs opponent 36
+[mvt_mix_h1_r50] GW8: 1 transfers, pred 58.4 vs mu_G 57.3, P(beat) 0.52 (mixture 0.55), points 45 vs opponent 37
+[mvt_mix_h1_r50] GW9: 1 transfers, pred 49.4 vs mu_G 56.1, P(beat) 0.37 (mixture 0.39), points 49 vs opponent 69
+[mvt_mix_h1_r50] GW10: 1 transfers, pred 55.0 vs mu_G 47.0, P(beat) 0.67 (mixture 0.66), points 46 vs opponent 71
+[mvt_mix_h1_r50] GW11: 1 transfers, pred 53.1 vs mu_G 51.7, P(beat) 0.54 (mixture 0.55), points 57 vs opponent 57
+[mvt_mix_h1_r50] GW12: 1 transfers, pred 52.0 vs mu_G 48.8, P(beat) 0.58 (mixture 0.59), points 75 vs opponent 81
+[mvt_mix_h1_r50] GW13: 1 transfers, pred 53.8 vs mu_G 51.4, P(beat) 0.54 (mixture 0.58), points 63 vs opponent 77
+[mvt_mix_h1_r50] GW14: 1 transfers, pred 52.5 vs mu_G 47.7, P(beat) 0.63 (mixture 0.60), points 82 vs opponent 73
+[mvt_mix_h1_r50] GW15: 1 transfers, pred 46.5 vs mu_G 47.9, P(beat) 0.47 (mixture 0.46), points 47 vs opponent 59
+[mvt_mix_h1_r50] GW16: 1 transfers, pred 56.0 vs mu_G 63.8, P(beat) 0.31 (mixture 0.33), points 45 vs opponent 62
+[mvt_mix_h1_r50] GW17: 1 transfers, pred 53.9 vs mu_G 54.4, P(beat) 0.46 (mixture 0.48), points 37 vs opponent 73
+[mvt_mix_h1_r50] GW18: 2 transfers, pred 66.7 vs mu_G 67.8, P(beat) 0.35 (mixture 0.36), points 57 vs opponent 59
+[mvt_mix_h1_r50] GW19: 1 transfers, pred 63.5 vs mu_G 58.5, P(beat) 0.66 (mixture 0.64), points 58 vs opponent 85
+[mvt_mix_h1_r50] GW20: 1 transfers, pred 66.4 vs mu_G 63.1, P(beat) 0.61 (mixture 0.61), points 56 vs opponent 60
+[mvt_mix_h1_r50] GW21: 1 transfers, pred 64.8 vs mu_G 68.2, P(beat) 0.40 (mixture 0.41), points 50 vs opponent 90
+[mvt_mix_h1_r50] GW22: 1 transfers, pred 68.2 vs mu_G 64.1, P(beat) 0.62 (mixture 0.62), points 54 vs opponent 40
+[mvt_mix_h1_r50] GW23: 1 transfers, pred 74.1 vs mu_G 66.9, P(beat) 0.70 (mixture 0.68), points 66 vs opponent 72
+[mvt_mix_h1_r50] GW24: 1 transfers, pred 87.1 vs mu_G 74.3, P(beat) 0.79 (mixture 0.79), points 119 vs opponent 92
+[mvt_mix_h1_r50] GW25: 1 transfers, pred 85.8 vs mu_G 79.4, P(beat) 0.69 (mixture 0.68), points 92 vs opponent 74
+[mvt_mix_h1_r50] GW26: 1 transfers, pred 47.7 vs mu_G 47.6, P(beat) 0.51 (mixture 0.50), points 69 vs opponent 72
+[mvt_mix_h1_r50] GW27: 1 transfers, pred 57.0 vs mu_G 52.0, P(beat) 0.66 (mixture 0.64), points 38 vs opponent 53
+[mvt_mix_h1_r50] GW28: 1 transfers, pred 60.9 vs mu_G 59.7, P(beat) 0.55 (mixture 0.56), points 52 vs opponent 59
+[mvt_mix_h1_r50] GW29: 2 transfers, pred 44.6 vs mu_G 32.7, P(beat) 0.73 (mixture 0.72), points 40 vs opponent 34
+[mvt_mix_h1_r50] GW30: 1 transfers, pred 49.2 vs mu_G 48.2, P(beat) 0.51 (mixture 0.51), points 50 vs opponent 50
+[mvt_mix_h1_r50] GW31: 1 transfers, pred 46.7 vs mu_G 46.7, P(beat) 0.52 (mixture 0.51), points 39 vs opponent 60
+[mvt_mix_h1_r50] GW32: 1 transfers, pred 56.5 vs mu_G 70.0, P(beat) 0.27 (mixture 0.29), points 90 vs opponent 85
+[mvt_mix_h1_r50] GW33: 2 transfers, pred 77.6 vs mu_G 68.6, P(beat) 0.60 (mixture 0.60), points 107 vs opponent 75
+[mvt_mix_h1_r50] GW34: 2 transfers, pred 38.8 vs mu_G 28.4, P(beat) 0.74 (mixture 0.71), points 38 vs opponent 79
+[mvt_mix_h1_r50] GW35: 1 transfers, pred 44.9 vs mu_G 40.7, P(beat) 0.61 (mixture 0.59), points 71 vs opponent 52
+[mvt_mix_h1_r50] GW36: 1 transfers, pred 46.6 vs mu_G 41.4, P(beat) 0.63 (mixture 0.61), points 45 vs opponent 56
+[mvt_mix_h1_r50] GW37: 1 transfers, pred 48.6 vs mu_G 45.9, P(beat) 0.58 (mixture 0.57), points 65 vs opponent 49
+[mvt_mix_h1_r50] GW38: 1 transfers, pred 50.2 vs mu_G 46.4, P(beat) 0.65 (mixture 0.62), points 53 vs opponent 53
+[mvt_mix_h2_r50] GW6: 2 transfers, pred 56.7 vs mu_G 53.0, P(beat) 0.50 (mixture 0.51), points 45 vs opponent 41
+[mvt_mix_h2_r50] GW7: 1 transfers, pred 62.6 vs mu_G 54.1, P(beat) 0.70 (mixture 0.69), points 70 vs opponent 36
+[mvt_mix_h2_r50] GW8: 1 transfers, pred 58.4 vs mu_G 57.3, P(beat) 0.52 (mixture 0.55), points 45 vs opponent 37
+[mvt_mix_h2_r50] GW9: 1 transfers, pred 49.4 vs mu_G 56.1, P(beat) 0.37 (mixture 0.39), points 49 vs opponent 69
+[mvt_mix_h2_r50] GW10: 1 transfers, pred 55.0 vs mu_G 47.0, P(beat) 0.67 (mixture 0.66), points 46 vs opponent 71
+[mvt_mix_h2_r50] GW11: 1 transfers, pred 53.1 vs mu_G 51.7, P(beat) 0.54 (mixture 0.55), points 57 vs opponent 57
+[mvt_mix_h2_r50] GW12: 1 transfers, pred 52.0 vs mu_G 48.8, P(beat) 0.58 (mixture 0.59), points 75 vs opponent 81
+[mvt_mix_h2_r50] GW13: 1 transfers, pred 53.8 vs mu_G 51.4, P(beat) 0.54 (mixture 0.58), points 63 vs opponent 77
+[mvt_mix_h2_r50] GW14: 1 transfers, pred 52.5 vs mu_G 47.7, P(beat) 0.63 (mixture 0.60), points 82 vs opponent 73
+[mvt_mix_h2_r50] GW15: 1 transfers, pred 46.5 vs mu_G 47.9, P(beat) 0.47 (mixture 0.46), points 47 vs opponent 59
+[mvt_mix_h2_r50] GW16: 1 transfers, pred 56.0 vs mu_G 63.8, P(beat) 0.31 (mixture 0.33), points 45 vs opponent 62
+[mvt_mix_h2_r50] GW17: 1 transfers, pred 53.9 vs mu_G 54.4, P(beat) 0.46 (mixture 0.48), points 37 vs opponent 73
+[mvt_mix_h2_r50] GW18: 2 transfers, pred 66.7 vs mu_G 67.8, P(beat) 0.35 (mixture 0.36), points 57 vs opponent 59
+[mvt_mix_h2_r50] GW19: 1 transfers, pred 63.5 vs mu_G 58.5, P(beat) 0.66 (mixture 0.64), points 58 vs opponent 85
+[mvt_mix_h2_r50] GW20: 1 transfers, pred 66.4 vs mu_G 63.1, P(beat) 0.61 (mixture 0.61), points 56 vs opponent 60
+[mvt_mix_h2_r50] GW21: 1 transfers, pred 64.8 vs mu_G 68.2, P(beat) 0.40 (mixture 0.41), points 50 vs opponent 90
+[mvt_mix_h2_r50] GW22: 1 transfers, pred 68.2 vs mu_G 64.1, P(beat) 0.62 (mixture 0.62), points 54 vs opponent 40
+[mvt_mix_h2_r50] GW23: 1 transfers, pred 74.1 vs mu_G 66.9, P(beat) 0.70 (mixture 0.68), points 66 vs opponent 72
+[mvt_mix_h2_r50] GW24: 1 transfers, pred 87.1 vs mu_G 74.3, P(beat) 0.79 (mixture 0.79), points 119 vs opponent 92
+[mvt_mix_h2_r50] GW25: 1 transfers, pred 85.8 vs mu_G 79.4, P(beat) 0.69 (mixture 0.68), points 92 vs opponent 74
+[mvt_mix_h2_r50] GW26: 1 transfers, pred 47.7 vs mu_G 47.6, P(beat) 0.51 (mixture 0.50), points 69 vs opponent 72
+[mvt_mix_h2_r50] GW27: 1 transfers, pred 57.0 vs mu_G 52.0, P(beat) 0.66 (mixture 0.64), points 38 vs opponent 53
+[mvt_mix_h2_r50] GW28: 1 transfers, pred 60.9 vs mu_G 59.7, P(beat) 0.55 (mixture 0.56), points 52 vs opponent 59
+[mvt_mix_h2_r50] GW29: 2 transfers, pred 44.6 vs mu_G 32.7, P(beat) 0.73 (mixture 0.72), points 40 vs opponent 34
+[mvt_mix_h2_r50] GW30: 1 transfers, pred 49.2 vs mu_G 48.2, P(beat) 0.51 (mixture 0.51), points 50 vs opponent 50
+[mvt_mix_h2_r50] GW31: 1 transfers, pred 46.7 vs mu_G 46.7, P(beat) 0.52 (mixture 0.51), points 39 vs opponent 60
+[mvt_mix_h2_r50] GW32: 1 transfers, pred 56.5 vs mu_G 70.0, P(beat) 0.27 (mixture 0.29), points 90 vs opponent 85
+[mvt_mix_h2_r50] GW33: 2 transfers, pred 77.6 vs mu_G 68.6, P(beat) 0.60 (mixture 0.60), points 107 vs opponent 75
+[mvt_mix_h2_r50] GW34: 3 transfers, pred 43.0 vs mu_G 28.4, P(beat) 0.76 (mixture 0.73), points 40 vs opponent 79
+[mvt_mix_h2_r50] GW35: 1 transfers, pred 45.2 vs mu_G 40.7, P(beat) 0.62 (mixture 0.59), points 55 vs opponent 52
+[mvt_mix_h2_r50] GW36: 1 transfers, pred 46.8 vs mu_G 41.4, P(beat) 0.63 (mixture 0.62), points 47 vs opponent 56
+[mvt_mix_h2_r50] GW37: 1 transfers, pred 47.4 vs mu_G 45.9, P(beat) 0.56 (mixture 0.55), points 58 vs opponent 49
+[mvt_mix_h2_r50] GW38: 1 transfers, pred 48.8 vs mu_G 46.4, P(beat) 0.57 (mixture 0.57), points 45 vs opponent 53
+
+Opponent's chips: GW30 wc, GW32 tc, GW33 bb, GW34 fh
+Team 901's chips: GW6 wc, GW30 wc, GW33 bb, GW34 fh
+
+GW6-38 with chips: 33 gameweeks for the managers (opponents' real points 2085), 33 for the real team
+                gameweeks  points  margin     W     D  L  H2H points  win rate  transfers  hits  hit points  mean pred  mean P(beat)  mean P mixture  Brier mixture  XI overlap
+real (901)             33    2053     -32    12 1.000 20          37     0.364        NaN   NaN         NaN        NaN           NaN             NaN            NaN         NaN
+blind                  33    1790    -295    11 0.000 22          33     0.333         33 0.000      -0.000         55         0.507           0.507          0.233       3.424
+blind_h1               33    1953    -132    13 2.000 18          41     0.394         39 6.000         -24         57         0.542           0.542          0.237       3.697
+blind_h2               33    1768    -317 9.000 0.000 24          27     0.273         46    13         -52         57         0.535           0.535          0.248       3.848
+mvt_mix_r50            33    1768    -317    12 1.000 20          37     0.364         33 0.000      -0.000         55         0.517           0.519          0.225       2.909
+mvt_mix_h1_r50         33    1970    -115    12 3.000 18          39     0.364         38 5.000         -20         57         0.566           0.564          0.259       3.636
+mvt_mix_h2_r50         33    1943    -142    12 2.000 19          38     0.364         39 6.000         -24         58         0.564           0.563          0.259       3.667
+mvt_cal_r50            33    1780    -305    11 1.000 21          34     0.333         33 0.000      -0.000         52         0.330           0.470          0.240       2.758
+mvt_cal_h1_r50         33    1896    -189    12 0.000 21          36     0.364         39 6.000         -24         56         0.361           0.534          0.255       3.364
+mvt_cal_h2_r50         33    1859    -226    10 1.000 22          31     0.303         40 7.000         -28         56         0.360           0.524          0.242       3.152
+blind_h1 - blind per gameweek: mean +4.94, sd 13.63, t +2.08
+blind_h2 - blind per gameweek: mean -0.67, sd 9.64, t -0.40
+mvt_mix_r50 - blind per gameweek: mean -0.67, sd 15.14, t -0.25
+mvt_mix_h1_r50 - blind per gameweek: mean +5.45, sd 13.63, t +2.30
+mvt_mix_h2_r50 - blind per gameweek: mean +4.64, sd 13.36, t +1.99
+mvt_cal_r50 - blind per gameweek: mean -0.30, sd 13.99, t -0.12
+mvt_cal_h1_r50 - blind per gameweek: mean +3.21, sd 16.62, t +1.11
+mvt_cal_h2_r50 - blind per gameweek: mean +2.09, sd 16.80, t +0.72
+                     gameweeks  points (net)  mean net points  mean gross points   W  win rate  mean P(beat)  vs 0-hit, per week
+manager        hits                                                                                                             
+blind_h1       0            27          1578               58                 58  11     0.407         0.552               6.333
+               1             6           375               62                 66   2     0.333         0.497              -1.333
+blind_h2       0            25          1323               53                 53   7     0.280         0.547               0.360
+               1             3           156               52                 56   1     0.333         0.490              -4.667
+               2             5           289               58                 66   1     0.200         0.500              -3.400
+mvt_mix_h1_r50 0            28          1683               60                 60   9     0.321         0.563               7.214
+               1             5           287               57                 61   3     0.600         0.584               0.000
+mvt_mix_h2_r50 0            28          1654               59                 59   9     0.321         0.560               6.179
+               1             4           249               62                 66   3     0.750         0.545               3.000
+               2             1            40               40                 48   0     0.000         0.756                 -10
+mvt_cal_h1_r50 0            27          1557               58                 58   9     0.333         0.362               5.000
+               1             6           339               56                 60   3     0.500         0.357              -3.167
+mvt_cal_h2_r50 0            29          1621               56                 56   7     0.241         0.353               2.759
+               1             1            45               45                 49   1     1.000         0.500                 -13
+               2             3           193               64                 72   2     0.667         0.379               4.000
+
+GW6-38 without chips (the opponent played none): 29 gameweeks for the managers (opponents' real points 1796), 29 for the real team
+                gameweeks  points  margin     W     D  L  H2H points  win rate  transfers  hits  hit points  mean pred  mean P(beat)  mean P mixture  Brier mixture  XI overlap
+real (901)             29    1750     -46    11 0.000 18          33     0.379        NaN   NaN         NaN        NaN           NaN             NaN            NaN         NaN
+blind                  29    1499    -297 9.000 0.000 20          27     0.310         29 0.000      -0.000         54         0.498           0.498          0.220       3.345
+blind_h1               29    1700     -96    12 2.000 15          38     0.414         32 3.000         -12         57         0.551           0.551          0.231       3.897
+blind_h2               29    1499    -297 8.000 0.000 21          24     0.276         36 7.000         -28         57         0.538           0.538          0.245       3.897
+mvt_mix_r50            29    1515    -281    11 0.000 18          33     0.379         29 0.000      -0.000         55         0.515           0.518          0.215       3.069
+mvt_mix_h1_r50         29    1685    -111    10 2.000 17          32     0.345         32 3.000         -12         58         0.571           0.569          0.245       3.862
+mvt_mix_h2_r50         29    1656    -140    10 1.000 18          31     0.345         32 3.000         -12         58         0.568           0.567          0.244       3.862
+mvt_cal_r50            29    1536    -260    10 1.000 18          31     0.345         29 0.000      -0.000         53         0.336           0.474          0.252       2.828
+mvt_cal_h1_r50         29    1641    -155    11 0.000 18          33     0.379         32 3.000         -12         56         0.364           0.538          0.248       3.552
+mvt_cal_h2_r50         29    1598    -198 9.000 0.000 20          27     0.310         32 3.000         -12         56         0.369           0.535          0.249       3.276
+blind_h1 - blind per gameweek: mean +6.93, sd 13.01, t +2.87
+blind_h2 - blind per gameweek: mean +0.00, sd 10.07, t +0.00
+mvt_mix_r50 - blind per gameweek: mean +0.55, sd 15.50, t +0.19
+mvt_mix_h1_r50 - blind per gameweek: mean +6.41, sd 14.03, t +2.46
+mvt_mix_h2_r50 - blind per gameweek: mean +5.41, sd 13.88, t +2.10
+mvt_cal_r50 - blind per gameweek: mean +1.28, sd 12.99, t +0.53
+mvt_cal_h1_r50 - blind per gameweek: mean +4.90, sd 16.86, t +1.56
+mvt_cal_h2_r50 - blind per gameweek: mean +3.41, sd 17.48, t +1.05
+                     gameweeks  points (net)  mean net points  mean gross points   W  win rate  mean P(beat)  vs 0-hit, per week
+manager        hits                                                                                                             
+blind_h1       0            26          1546               59                 59  11     0.423         0.556               7.231
+               1             3           154               51                 55   1     0.333         0.514               4.333
+blind_h2       0            24          1277               53                 53   7     0.292         0.548               0.500
+               1             3           156               52                 56   1     0.333         0.490              -4.667
+               2             2            66               33                 41   0     0.000         0.490               1.000
+mvt_mix_h1_r50 0            26          1543               59                 59   8     0.308         0.576               6.731
+               1             3           142               47                 51   2     0.667         0.527              -1.667
+mvt_mix_h2_r50 0            26          1514               58                 58   8     0.308         0.572               5.615
+               1             3           142               47                 51   2     0.667         0.527              -1.667
+mvt_cal_h1_r50 0            26          1516               58                 58   9     0.346         0.365               5.346
+               1             3           125               42                 46   2     0.667         0.356                 -11
+mvt_cal_h2_r50 0            27          1494               55                 55   7     0.259         0.364               2.926
+               1             1            45               45                 49   1     1.000         0.500                 -13
+               2             1            59               59                 67   1     1.000         0.363              -4.000
+
+Line-up model: tau_xi 0.53-0.67, tau_cap 0.50-1.01; squads per week median 2383, top squad share median 0.47, mass kept min 0.76, fallback weeks 0

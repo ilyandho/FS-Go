@@ -1,0 +1,65 @@
+% Draft: Section 3.2, the distribution of delta. Every quantity for gameweek t uses gameweeks before t only.
+
+\section{The distribution of player performance} \label{sec:delta}
+
+	The optimizer needs, for every player with a fixture in gameweek $t$, his expected points $\mu_{\delta,i}$ and the
+	covariance of all players' points, $\Sigma_\delta$. Both are estimated before the deadline from the gameweeks before
+	$t$ (walk-forward), with the previous season added to the training data.
+
+\subsection{Expected points: the structural model} \label{sec:mu}
+
+	Rather than predict a player's total points directly, we predict each scoring component and combine them with the
+	game's scoring rules. A player who plays scores
+	\[
+		\text{appearance} + \text{clean sheet} - \text{goals conceded} + \text{goals} + 3\,\text{assists} + \text{bonus}
+		+ \text{saves} + \text{other},
+	\]
+	where the clean-sheet, goals-conceded and saves terms apply by position, a goal is worth 4 to 10 points by position
+	and ``other'' collects penalties saved and missed, cards and own goals. The components are modelled separately:
+	\begin{itemize}
+		\item \emph{Minutes.} The probability that a player plays, $p_i$, and that he plays 60 minutes or more given
+		that he plays, by gradient boosting on his minutes history and the pre-deadline injury and suspension flags.
+		\item \emph{Goals conceded} by his team, $GA \sim \text{Poisson}(\lambda)$, by a Poisson GLM on the team and its
+		opponent; the clean-sheet probability is $e^{-\lambda}$.
+		\item \emph{Goals, assists, saves and bonus} per appearance, by Poisson GLMs for each position, given the time
+		on the pitch; goals and assists also use the set-piece duties known before the deadline. The goal, assist and
+		goals-conceded models are trained on expected goals and assists (xG, xA) rather than the realised counts, which
+		are noisier.
+		\item \emph{Other} points: the training mean per appearance.
+	\end{itemize}
+	The expected points are the components' expected points summed over the two states of a player who plays (1--59
+	and 60+ minutes), weighted by their probabilities:
+	\begin{equation} \label{eq:mu}
+		\mu_{\delta,i} = \sum_{s \in \{1\text{--}59,\, 60+\}} P_i(s)\, \mathbb{E}[\text{points}_i \mid s] ,
+	\end{equation}
+	with $\mathbb{E}[\text{points} \mid 60+] = 2 + \text{cs}\, e^{-\lambda} - \text{gc}\, \mathbb{E}\lfloor GA/2
+	\rfloor + \text{goal}\cdot g + 3a + b + \text{sv}\, \mathbb{E}\lfloor S/3 \rfloor + o$ and the same with one point
+	for appearing and a share of the goals conceded for 1--59 minutes. A player's $\mu_{\delta,i}$ therefore includes
+	his chance of not playing. In a double gameweek each fixture is predicted on its own and the two are added.
+
+\subsection{Each player's uncertainty} \label{sec:sigma_p}
+
+	A player's standard deviation $\sigma_i$ is the standard deviation of his own past errors (points minus
+	prediction) per match, times the square root of his number of fixtures in the gameweek. A player with fewer than
+	three earlier matches gets the median of his position.
+
+\subsection{The covariance: a one-factor team model} \label{sec:Sigma}
+
+	Players of the same club score together (a clean sheet is shared by the defence and goalkeeper, a goal earns one
+	player a goal and another an assist), while players of different clubs are nearly independent. We model this with
+	one factor per club. Standardising each player's past errors by his own mean and standard deviation, let
+	$\rho_{jl}$ be the average correlation of the standardised errors of two players of the same club in positions $j$
+	and $l$, over all such pairs of the earlier gameweeks. A loading $a_j \in [0, 0.95]$ per position is fitted by
+	weighted least squares to
+	\begin{equation} \label{eq:loadings}
+		\rho_{jl} \approx a_j a_l, \qquad j, l \in \{g, d, m, f\},
+	\end{equation}
+	each pair of positions weighted by its number of player pairs. With $B \in \R^{P \times K}$ ($K$ clubs) having the
+	single non-zero entry $B_{i,k(i)} = \sigma_i a_{j(i)}$ in row $i$ (player $i$'s club $k(i)$ and position $j(i)$)
+	and $D = \text{diag}\left(\sigma_i^2 (1 - a_{j(i)}^2)\right)$,
+	\begin{equation} \label{eq:Sigma}
+		\Sigma_\delta = B B^T + D .
+	\end{equation}
+	Each player's variance is $\sigma_i^2$, two players of the same club have correlation $a_{j(i)} a_{j(l)}$ and
+	players of different clubs are uncorrelated. $\Sigma_\delta$ is positive definite by construction, and it has $K + P$
+	rather than $P(P-1)/2$ free terms. Correlations between opposing players are left out.

@@ -1,0 +1,60 @@
+% Draft: new Section 3.1.4 "The objectives" (replaces the objective at the end of 3.1.3; the enumeration of W_o in
+% 3.1.3 moves to Section 3.3, where W_o is built by the opponent model). Notation as in Chapter 3.
+
+\subsection{The objectives} \label{sec:objectives}
+
+	A squad $\omega \in \mathbb{W}$ is not scored as a whole. Each gameweek the manager names a starting eleven and a
+	captain from the squad, and only these score: the starters once, the captain twice. We write the line-up as a vector
+	of multipliers $v \in \{0,1,2\}^P$, with $v_i = 1$ for a starter, $v_i = 2$ for the captain and $v_i = 0$ otherwise,
+	so that $v \le 2\omega$, $\sum_i \mathbb{1}\{v_i > 0\} = c_{in} = 11$ and the starters form a valid formation
+	(Section \ref{sec:feasibility}). Our points in the gameweek are then $F = v^T\delta$.
+
+	\paragraph{Transfers.} Between gameweeks the squad changes by transfers. A manager receives one free transfer per
+	gameweek, and unused free transfers are banked up to a maximum of five. Every transfer beyond the free ones costs
+	four points (a \emph{hit}). If $f$ free transfers are available and the new squad $\omega$ differs from the current
+	squad $\omega^{-}$ in $n(\omega) = \tfrac{1}{2}\sum_i |\omega_i - \omega_i^{-}|$ players, the hits taken are
+	$h(\omega) = \max\{n(\omega) - f, 0\}$, and we cap them at $h(\omega) \le \bar h$ with $\bar h \in \{0, 1, 2\}$.
+
+	\paragraph{The head-to-head objective.} In the head-to-head league we meet one opponent each gameweek, who fields one
+	line-up $w_o$ from his plausible line-ups $\mathbb{W}_o$. As in Section \ref{sec:the_problem}, the
+	benchmark is the order statistic $G^{(r')}$ of the opponent's line-up scores $\{w_o^T\delta\}$, where we now write
+	$r \in (0, 1]$ for the quantile ($r = 0.5$: the opponent's median line-up). The gameweek problem is
+	\begin{equation} \label{eq:h2h_objective}
+		\begin{gathered}
+			\max_{(\omega, v)} \; P\left\{ v^T\delta - 4\,h(\omega) > G^{(r)}(\mathbb{W}_o, \delta) \right\} \\
+			\text{subject to } \omega \in \mathbb{W},\; v \text{ a valid line-up of } \omega,\; h(\omega) \le \bar h .
+		\end{gathered}
+	\end{equation}
+	The league awards three points for a win and one for a draw, and the competition is decided by the season's total.
+	Because the expected number of wins over a season is the sum of the gameweeks' probabilities of winning, solving
+	(\ref{eq:h2h_objective}) each gameweek maximizes the expected season wins, with two caveats. First, it is myopic:
+	this gameweek's transfers determine next gameweek's squad, which (\ref{eq:h2h_objective}) ignores (multi-week
+	planning is left to future work). Second, it does not count draws, which are worth one point; draws occurred in
+	about three per cent of the gameweeks studied. We therefore evaluate the managers by their wins and head-to-head
+	points over the season, not by their points scored.
+
+	\paragraph{The FantasyGo objective.} The 2023--24 FantasyGo contests, in which we replicate the approach of
+	\cite{haugh2021play}, are different. Each gameweek is a separate contest: an entry is a team of eleven players (budget
+	80, a captain scoring twice and a vice-captain scoring one and a half times), entered against a field of $O$ other
+	teams $\{w_o\}_{o=1}^{O}$, typically 200 to 340. Our rank is one more than the number of field teams that score more
+	than us, and the prize depends on the rank: $R_1 \ge R_2 \ge \dots \ge R_D > R_{D+1} := 0$, so that only the top
+	$D$ places are paid. In the contests studied the money is concentrated at the top: early in the season three large
+	prizes are followed by a small flat prize, later ten graded prizes, and first place alone is often worth half of the
+	pool. In the terms of \cite{haugh2021play} this is a \emph{top-heavy} contest. Writing $G^{(d)}$ for the $d$-th best
+	score in the field, we finish in place $d$ or better exactly when $F > G^{(d)}$, so the expected prize is
+	\begin{equation} \label{eq:fg_objective}
+		\mathbb{E}\left[R_{\text{rank}(w)}\right] = \sum_{d=1}^{D} \left(R_d - R_{d+1}\right)
+		P\left\{ w^T\delta > G^{(d)}(\mathbb{W}_o, \delta) \right\},
+	\end{equation}
+	and the FantasyGo problem is to maximize (\ref{eq:fg_objective}) over the feasible teams $w$ (equation (12) of
+	\cite{haugh2021play} with a single entry). Each term is the money that place $d$ adds over place $d+1$, times the
+	probability of reaching it. The double-up objective of Section \ref{sec:the_problem} is the special case in which
+	all $D$ paid places receive the same prize: then only the term $d = D$ remains and (\ref{eq:fg_objective}) reduces to
+	$R_D\,P\{w^T\delta > G^{(r)}\}$. FantasyGo does not pay this way, so beating a fixed fraction of the field, which pays
+	nothing unless it reaches the top places, is not the objective we optimize; we report the double-up formulation
+	only as a sensitivity analysis.
+
+	The two objectives call for different behaviour. In the head-to-head league the target is the middle of one
+	opponent's distribution, and the best line-up may need more or less variance depending on whether we are expected
+	to win. In FantasyGo the target is the top of a field of hundreds, which a team of expected points reaches only
+	rarely, so the best team seeks variance.

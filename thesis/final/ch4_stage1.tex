@@ -1,0 +1,243 @@
+% Draft: Chapter 4, part 2 (Stage 1, FantasyGo 2023-24), edited from the 23 November version (full
+% text/ch4_stage1.tex). Changes are marked "% CHANGED" or "% NEW". The multiple-entries section moved to the appendix
+% (appA_portfolio.tex). Figures: working/figures/fantasygo_*.pdf, worked_frontiers.pdf and the original
+% ch4_s1_field_model.pdf.
+
+\section{Stage 1: Haugh and Singal on FantasyGo}
+\label{sec:s1}
+
+% CHANGED: one entry, the top-heavy method; the multiple entries are in Appendix A
+A FantasyGo contest is the setting of~\cite{haugh2021play}: a pool of a few hundred entries, ranked by their points in
+one gameweek, with prizes for the top of the ranking. This stage implements their method there with one entry per
+contest, before it is carried to the H2H league. The multiple entries on which their published results rest are in
+Appendix~\ref{app:portfolio}.
+
+\subsection{Setting and departures from the original}
+\label{sec:s1-setting}
+
+The decision $w\in\mathbb{W}$ is an 11-player FantasyGo team with captain and vice-captain
+(\S\ref{sec:design-data}). It differs from the 15-player squad of \S\ref{sec:feasibility} in three ways: there is no
+bench, the multipliers enter $w$ ($w_i\in\{0,1,1.5,2\}$, so that $w^\top\delta$ is the team's score), and the team is
+chosen afresh each gameweek, so there are no transfers. In the MIQP, $w=x+c+\tfrac12 v$ with binary vectors $x$
+(selected), $c$ (captain) and $v$ (vice), $c+v\le x$, $\sum_i c_i=\sum_i v_i=1$, the formation, budget and club
+constraints on $x$, and the decision restricted to the 30 players with the highest $\mu_{\delta,i}$ in each position.
+The grid is $\Lambda=\{0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5\}$.
+
+% CHANGED: the objective is the expected prize (Algorithm 4); the r-cut objective is the sensitivity analysis
+FantasyGo pays only the top ten places of a field of about 260, most of the pool to the first three, so the contest is
+\emph{top-heavy} in the terms of~\cite{haugh2021play}, and our main method is their top-heavy Algorithm~\ref{alg:fg},
+which maximises the expected prize \eqref{eq:fg_objective}. The double-up objective, beating a fixed share $r$ of the
+field, is reported as a sensitivity analysis. The main departures from~\cite{haugh2021play} are three. First, their
+opponents' model is fitted on the ownership of each player across a contest; we observe every entry of every contest,
+so $\mathbb{W}_o$ is simulated from a selection model fitted on the entries of the earlier contests. Second, the
+simulated top of the field is corrected by the gap between the real and the simulated scores of the earlier contests.
+Third, we evaluate on real contests after the fact, with the field's real scores, instead of entering them.
+
+\subsection{The simulated field}
+\label{sec:s1-field}
+
+\paragraph{The selection model.} For player $j$ of a position in gameweek $t$, the numbers of entries $c_t$ that pick
+each player follow a Dirichlet-multinomial distribution,
+\[
+	c_t \sim \mathrm{DirMult}(n_t, \alpha_t), \qquad \alpha_{jt}=\exp(b_0 + x_{jt}^\top\beta),
+\]
+with $n_t$ the picks of the position, $x_{jt}$ the player's standardised features known before the deadline (price,
+FPL ownership and transfers, last round's FantasyGo pick share, win probability and Elo difference, home advantage,
+and rolling means of points, minutes, starts and FPL's underlying statistics), and priors $\beta\sim N(0,0.5^2)$,
+$b_0\sim N(0,1)$. This is the cross-sectional league model of \S\ref{sec:positional_margins} (Equations
+\eqref{eq:alpha_league}--\eqref{Eq:beta_league}) applied to a whole contest field. It is fitted per position and
+gameweek on the earlier contests by NUTS in PyMC (four chains of 1{,}000 warm-up and 1{,}000 draws, target
+acceptance rate 0.9), keeping 500 of the posterior draws, after selecting the features whose 94\% credible
+interval excludes zero. % NEW: convergence and coefficients (outputs/23-24/selection/league_models.pkl)
+All 132 fits, four positions and gameweeks 6 to 38, converged: maximum $\hat R=1.01$, minimum bulk effective sample
+size 1{,}970, and no divergent transitions. Figure~\ref{fig:s1-coefs} shows what drives the picks. FPL's own
+ownership (log\_selected) or its transfers in (log\_transfers\_in, for goalkeepers) has the largest coefficient in
+three positions, the win probability is positive and the fixture difficulty negative in all four, and the
+coefficients are stable from about gameweek 20: the field follows the wider FPL crowd and the fixtures, and recent
+form enters only for midfielders (points\_5\_ewm). Out of sample, the expected pick shares rank the players well: the median Spearman correlation
+with the real shares over the evaluated gameweeks is 0.81 for goalkeepers, 0.73 for defenders, 0.70 for midfielders and
+0.79 for forwards, and the five most-picked players of a position are expected to take 53.2\% of its picks against
+53.1\% in reality (Figure~\ref{fig:s1-field-model}, left).
+
+\begin{figure}[tbp]
+	\centering
+	\includegraphics[width=\textwidth]{s1_selection_coefs.pdf}
+	\caption{The FantasyGo selection model, 2023-24: posterior mean and 94\% credible interval of the standardised
+		coefficients by target gameweek, for the features retained in at least 30\% of the fits (at most four per
+		position).}
+	\label{fig:s1-coefs}
+\end{figure}
+
+\paragraph{The team generator.} Each simulated entry is built as in the team generator of~\cite{haugh2021play}: draw
+one posterior draw of $\alpha$ and a selection vector $p\sim\mathrm{Dirichlet}(\alpha)$ per position (one per field,
+shared by its entries); draw a formation from the real entries' formations in the earlier contests; draw the players of
+each position without replacement with probabilities $p$; with probability 0.35 ``stack'' the team, replacing its worst
+midfielder by a teammate of its best forward and its goalkeeper by a teammate of its best defender, if those are
+predicted above the 75th percentile; accept the team if it respects the club rule and costs between the lower quartile
+of the real entries' cost in the earlier contests and the budget of 80; and make the two players with the highest
+$\mu_{\delta,i}$ captain and vice. The field has as many entries as the latest earlier contest.
+
+\paragraph{Availability and double gameweeks.} The selection model knows nothing of availability or of the number of
+fixtures. The real entries pick players who play, and in double gameweeks they load up on players with two fixtures:
+without a correction the simulated field held 11\% of its places in such players in gameweek 28 against 32\% in the real
+field, and its top-20\% cut fell 11 to 36 points short of the real one in those weeks. The pick shares are therefore
+tilted to $\alpha_j^{\,k}\,\pi_j^{\,\gamma}\,n_j^{\,\kappa}$, where $k$ sharpens the shares, $\pi_j$ is the
+structural model's probability of playing and $n_j$ the player's fixtures in the gameweek; $(\gamma,\kappa)$ are
+fitted each gameweek by multinomial maximum likelihood on the real picks of the earlier contests. Both exponents are
+clearly positive (Figure~\ref{fig:s1-field-model}, right): $\gamma$ rises to 1.5 by gameweek 9 and settles near 0.9;
+$\kappa$ is about 1 once an earlier contest contains a player with two fixtures, and rises to about 2 from gameweek 29,
+once the season's main double gameweeks enter the fit.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_s1_field_model.pdf}
+	\caption{The field model, 2023-24. Left: each player's expected pick share under the selection model, out of
+		sample, against his real FantasyGo share (one point per player and gameweek). Right: the tilt exponents on the
+		probability of playing ($\gamma$) and on the number of fixtures ($\kappa$), fitted before each gameweek.}
+	\label{fig:s1-field-model}
+\end{figure}
+
+% NEW: how well the simulated field matches the real one
+\paragraph{The simulated field against the real one.} Figure~\ref{fig:s1-field} compares ten simulated fields per
+gameweek with the real contest, all scored on the realised points. The simulated field follows the real one from week to
+week: its $0.6$-quantile correlates 0.94 with the real one, and its error (6.1 points on average) is less than half
+that of simply re-using the previous contest's real field (13.4 points). But it sits on average 4.6 points below the
+real one, and the gap is largest in the weeks with the highest scores. How concentrated the picks are is reproduced
+except for the defenders, whose picks the simulated field spreads too widely.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_field.pdf}
+	\caption{The simulated FantasyGo field against the real one, 2023-24. Left: the field's 0.6-quantile, scored on the
+		realised points, per contest (simulated: mean and range of ten fields). Right: the share of each position's
+		picks taken by its five most-picked players.}
+	\label{fig:s1-field}
+\end{figure}
+
+% CHANGED: one shift per paid place
+\paragraph{The correction of the benchmark.} The real top of the field outscores the simulated one because the players
+the real managers pick outscore $\mu_\delta$, the more so the more popular they are, so the managers know something at
+the deadline (late team news) that the predictions do not. The benchmark is therefore shifted before each gameweek as
+in \S\ref{sec:calibration}: for each paid place $d$ by the mean gap between the real and the simulated $d$-th best
+score in the earlier contests, minus our baseline team's mean shortfall, shrunk towards none by $n/(n+5)$ with $n$
+earlier contests. The shifts grow over the season, to about 10 points at the first place. They do not change
+$\sigma_{\delta,G}$, so the frontier \eqref{eq:frontier} is unchanged; they change the estimated probabilities and
+expected prizes, and hence $\lambda^*$.
+
+\subsection{A worked gameweek}
+\label{sec:s1-worked}
+
+% CHANGED: the top-heavy method, gameweek 7
+Figure~\ref{fig:worked} (left) shows the top-heavy frontier of gameweek 7. The team with the most expected points
+($\lambda=0$, 76.6 points, standard deviation 19.6) has an expected prize of R345 under the model, the share of the
+draws in which it finishes in a paid place times the prize of that place. Along the risk-seeking frontier the team
+gives up expected points for variance, and the expected prize rises to R857 at $\lambda^*=0.05$, a team with 67.2
+expected points and a standard deviation of 22.0; beyond it the loss of expected points outweighs the variance. This is
+the mechanism of~\cite{haugh2021play}: an entry that is out of the money gains from variance, and in a top-heavy
+contest the prize depends almost entirely on the chance of the first places.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{worked_frontiers.pdf}
+	\caption{Worked gameweeks. Left: FantasyGo, gameweek 7 of 2023-24, the top-heavy frontier (expected points
+		against the standard deviation of the team's points) and the model's expected prize along the grid. Middle and
+		right: the H2H league, gameweeks 10 and 20 of 2024-25 for manager 205, the calibrated MVT's two frontiers
+		(expected points against the standard deviation of $Y$) and $\hat P(Y>0)$ along the grid; the star is the line-up
+		played, the cross holding the squad.}
+	\label{fig:worked}
+\end{figure}
+
+\subsection{MVT against the baseline}
+\label{sec:s1-results}
+
+% CHANGED: the factor-Sigma results of the top-heavy method; the double-up variants as sensitivity
+Table~\ref{tab:s1-methods} and Figure~\ref{fig:s1-methods} report the 29 contests with one entry. The baseline (the
+$\lambda=0$ team) scored 1906 points, finished at a mean percentile of 0.580 of its field, reached the top ten twice,
+won one contest (gameweek 9, with 130 points) and earned R9,734 in prizes, almost all of it from that win, against
+R580 in entry fees. The top-heavy MVT played a team with $\lambda^*>0$ in all 29 contests. It
+scored 4.2 points per contest less than the baseline (95\% bootstrap interval $-11.2$ to $2.2$), finished lower in the
+field (0.519), reached the top ten once and earned R443, less than its fees. Figure~\ref{fig:s1-contests} shows where
+the difference comes from: a few large gains (gameweeks 28, 31, 33 and 34) and several larger losses (gameweeks 9, 12
+and 20, by about 45 points each).
+
+\begin{table}[ht]
+	\centering
+	\caption{2023-24, one entry per contest, 29 contests. Against the baseline: mean difference in points per contest
+		with its 95\% bootstrap interval; percentile: mean share of the field at or below the entry; $\hat P$(top 10):
+		the model's mean probability of a top-ten finish; prizes net of the R20 entry fees.}
+	\label{tab:s1-methods}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r c r r r r}
+			\toprule
+			Entry & Against the baseline & 95\% interval & Percentile & $\hat P$(top 10) & Top-10 finishes & Net prizes (R) \\
+			\midrule
+			Baseline & -- & -- & 0.580 & -- & 2 & 9,154 \\
+			Top-heavy MVT, one shift & $-6.3$ & $[-12.6, -0.7]$ & 0.492 & 0.169 & 0 & $-454$ \\
+			Top-heavy MVT, per-place shifts & $-4.2$ & $[-11.2, 2.2]$ & 0.519 & 0.155 & 1 & $-137$ \\
+			\quad + shrunk $\sigma_i$ & $-7.0$ & $[-14.1, 0.0]$ & 0.459 & 0.127 & 0 & $-503$ \\
+			\quad + tracking constraint ($k=3$) & $-3.1$ & $[-8.8, 2.3]$ & 0.545 & 0.154 & 1 & $-135$ \\
+			Double-up MVT, $r=0.6$ & $-1.4$ & $[-3.6, 0.8]$ & 0.555 & -- & 2 & 9,149 \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_methods.pdf}
+	\caption{2023-24, the MVT variants against the baseline over 29 contests: (a) the difference in points per contest
+		with its 95\% bootstrap interval, (b) the mean percentile in the field, (c) the model's probability of a top-ten
+		finish against the share of contests in which it happened.}
+	\label{fig:s1-methods}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_contests.pdf}
+	\caption{2023-24 per contest: the percentile of the top-heavy MVT (per-place shifts) and of the baseline in the
+		real field (top; triangles mark top-ten finishes), and the difference in points (bottom).}
+	\label{fig:s1-contests}
+\end{figure}
+
+\paragraph{Reliability at the top.} The model's top-heavy forecasts are far too optimistic. It gave the MVT an
+average probability of 0.155 of a top-ten finish each week, about five in 29 contests; it had one. For the baseline the
+model's 0.124 against two top-ten finishes is plausible. Re-scoring the same teams on the same simulated fields shows
+that the per-place shifts bring the real field's tenth-best score from the 64th to the 55th percentile of the simulated
+one, and that neither a common weekly shock in $\Sigma_\delta$ nor a two-part (plays or does not play) distribution
+of each player's points changes the forecasts. What remains is the MVT's own team: the baseline's team scored 5.2
+points per contest less than predicted, the top-heavy team 7.6 and the double-up team at $r=0.9$ 9.3. The harder the
+optimizer seeks variance, the more it picks players whose upside the model overrates.
+
+\paragraph{Two further variants.} Two remedies from the portfolio literature were tried: shrinking each player's
+$\sigma_i$ towards that of players of his position with similar $\mu_{\delta,i}$, by an empirical Bayes weight that
+depends only on how noisy his own estimate is, and a tracking constraint that keeps at least eight of the baseline's
+eleven players. The shrinkage makes $\sigma_i$ calibrated across its range and the forecasts less optimistic (0.127),
+but the team worse ($-7.0$ points per contest); the tracking constraint limits the loss ($-3.1$) without beating the
+baseline, and in the limit of no differences is the baseline.
+
+% CHANGED: the double-up objective as a sensitivity analysis
+\paragraph{The double-up objective.} Figure~\ref{fig:s1-r} reports the MVT that beats a fixed share $r$ of the field.
+No value of $r$ beats the baseline: the difference ranges from $-1.4$ points per contest at $r=0.6$ to $-4.6$ at
+$r=0.9$, the only one whose interval excludes zero. The estimated probability of beating the cut is optimistic at
+every $r$: 0.77 against 0.59 realised at $r=0.5$, 0.32 against 0.10 at $r=0.9$, and above zero at $r\ge0.99$, which no
+team reached.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_r_sweep.pdf}
+	\caption{2023-24, the double-up MVT for each benchmark quantile $r$, 29 contests: (a) the difference from the
+		baseline in points per contest with its 95\% bootstrap interval, (b) the mean percentile in the field, (c) the
+		mean estimated probability of beating the cut against the share of contests in which it was beaten.}
+	\label{fig:s1-r}
+\end{figure}
+
+\subsection{Summary of Stage 1}
+\label{sec:s1-summary}
+
+% CHANGED
+The implementation behaves as the theory says it should: when the team is out of the money the frontier moves to the
+risk-seeking branch and $\lambda^*$ buys variance. With one entry this lowers the points and does not produce more
+finishes at the top: the top-heavy MVT reached the top ten once in 29 contests, the baseline twice, and no variant beat
+the baseline. The model's forecasts for the top of the field are far too optimistic, partly because the real field
+scores more than the simulated one, which the shifts correct, and mainly because the variance-seeking team underperforms
+its own prediction, which no correction of the benchmark can fix.

@@ -1,0 +1,24 @@
+% Wrapper for reviewing the Chapter 3 drafts on their own: compile with  latexmk -pdf review.tex
+\documentclass[12pt,oneside,a4paper]{book}
+\usepackage{amsfonts,amsthm,amsmath,amssymb}
+\usepackage[hmargin=1in,vmargin=1in]{geometry}
+\usepackage[numbers]{natbib}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\newcommand{\R}{\mathbb R}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{thm}[theorem]{Theorem}
+\newtheorem{lem}[theorem]{Lemma}
+\begin{document}
+\setcounter{chapter}{2}
+\chapter{Problem Formulation (drafts for review)}\label{chap:formulation}
+\section{Mathematical formulation for the problem}
+\input{ch3_problem}
+\input{ch3_objectives}
+\input{ch3_delta}
+\input{ch3_benchmark}
+\input{ch3_solution}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

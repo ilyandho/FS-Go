@@ -125,22 +125,23 @@ before the selection point).
 
 ## Results
 
-MAE on the gameweeks after each selection point (6 to 38, 33 gameweeks), every player, from `python compare.py`.
+RMSE on the gameweeks after each selection point (6 to 38, 33 gameweeks), every player, from `python compare.py`
+(mean of the per-gameweek RMSE).
 
-| Position | Selection procedure | Best fixed model | Its MAE | Picks at gameweeks 5, 10, 15, 21, 26, 31, 36 |
+| Position | Selection procedure | Best fixed model | Its RMSE | Picks at gameweeks 5, 10, 15, 21, 26, 31, 36 |
 |---|---|---|---|---|
-| GK | 0.906 | dt | 1.008 | dt, svr, svr, svr, cat, svr, dt |
-| DEF | 0.964 | svr | 0.964 | svr, svr, svr, svr, svr, svr, svr |
-| MID | 1.045 | svr | 1.045 | svr, svr, svr, ens_top3, svr, svr, svr |
-| FWD | 1.250 | svr | 1.250 | svr, svr, svr, svr, svr, svr, svr |
+| GK | 1.674 | rf | 1.718 | dt, svr, svr, rf, cat, lgbm, dt |
+| DEF | 1.897 | rf | 1.885 | svr, xgb, ens_mean_base, rf, xgb, ens_mean_base, xgb |
+| MID | 2.032 | rf | 2.009 | rf, rf, hgb, rf, rf, rf, hgb |
+| FWD | 2.300 | rf | 2.282 | rf, lgbm, lgbm, lgbm, rf, rf, svr |
 
-* **svr wins on MAE for every outfield position**, and the procedure picks it 24 times out of 28. MAE is
-  minimised by the median, and with every player in the data the points are mostly 0, so the model that
-  predicts closest to the median wins. svr's predictions are shrunk: the highest predictions are well below
-  what those players score and players who play are under-predicted (bias about -0.3 to -0.4 per player for
-  DEF, MID and FWD; see `working/predictor_comparison.ipynb`), and its R² is below the ensembles'.
-* For GK the procedure beats every fixed model by switching between dt, svr and cat.
-* The best fixed model is only known in hindsight, so its MAE is a little optimistic.
+* **rf is the best fixed model for every position**, 0.01-0.02 ahead of the procedure for DEF, MID and FWD; the
+  procedure beats it for GK. A single validation gameweek is too noisy to pick between close models, so the pick
+  changes at almost every selection point.
+* **Chosen by MAE, svr won almost every time** (24 of 28 picks): MAE is minimised by the median, and its predictions
+  were shrunk, under-predicting the top decile by 0.6-1.1 points. Chosen by RMSE, it is picked 4 times and the
+  predictions are unbiased overall except FWD (bias -0.00 to +0.08 per player-gameweek, FWD +0.26, `performance.py`).
+* The best fixed model is only known in hindsight, so its RMSE is a little optimistic.
 
 ## Outputs
 

@@ -307,9 +307,10 @@ class League:
 
     # ------------------------------------------------------------------ W_o
     def opponent_squads(self, gw, team_id, n_top=30, n_samples=20_000, t_limit=None, min_history_weeks=1, seed=42,
-                        keep_buy=True, fit_mode="personal"):
+                        keep_buy=True, fit_mode="personal", copula=True):
         """The notebook's run_copula_pipeline without its diagnostics: {squad (sorted tuple): count} of the feasible
-        sampled squads and a summary, or None when the manager has too little history."""
+        sampled squads and a summary, or None when the manager has too little history. copula=False samples the
+        players independently from the same margins (the ablation of the C-vine)."""
         if t_limit is None:
             t_limit = self.free_transfers(team_id, gw)
         rng = np.random.default_rng(seed)
@@ -349,7 +350,7 @@ class League:
 
         informative = np.where(X_hist.values.sum(axis=0) > 0)[0]
         vine, n_dep = None, 0
-        if len(informative) >= 2:
+        if len(informative) >= 2 and copula:
             vine = fit_sparse_cvine(U[:, informative])
             n_dep = sum(f != pv.BicopFamily.indep for tree in vine.families for f in tree)
 

@@ -244,9 +244,11 @@ def real_points(team_id, gw, inp):
 
 
 # ---------------------------------------------------------------------------- the MIQP
-def build_gurobi(pr, t_limit, sense, s):
+def build_gurobi(pr, t_limit, sense, s, min_mean=None, ft=0, hit_cost=4.0):
     """The MIQP in Gurobi: squad w, starters x <= w, captain c <= x, multipliers v = x + c; variance
-    y'y + sum_i d_i (x_i + 3 c_i) with y = L'v exactly (L L' = Sigma - diag, rank <= 20)."""
+    y'y + sum_i d_i (x_i + 3 c_i) with y = L'v exactly (L L' = Sigma - diag, rank <= 20). With min_mean (Haugh &
+    Singal's Proposition 4.1(ii)): only squads whose expected score net of their hits, mu'v - hit_cost max(transfers -
+    ft, 0), is at least min_mean (mu_G)."""
     mu, price, pos, club, owned, diag = pr["mu"], pr["price"], pr["pos"], pr["club"], pr["owned"], pr["diag"]
     P = len(mu)
     m = gp.Model(env=_gurobi_env())
@@ -272,6 +274,10 @@ def build_gurobi(pr, t_limit, sense, s):
     L = vecs[:, keep] * np.sqrt(vals[keep])
     y = m.addMVar(L.shape[1], lb=-gp.GRB.INFINITY)
     m.addConstr(y == L.T @ v)
+    if min_mean is not None:
+        hit = m.addVar(lb=0.0)
+        m.addConstr(hit >= (1 - owned) @ w - ft)
+        m.addConstr(mu @ v - hit_cost * hit >= min_mean)
     return {"m": m, "w": w, "x": x, "c": c, "variance": y @ y + diag @ x + (3 * diag) @ c,
             "mean": mu @ v, "cov": pr["cov_g"] @ v, "sense": sense}
 

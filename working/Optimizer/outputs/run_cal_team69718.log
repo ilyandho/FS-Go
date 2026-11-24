@@ -1,0 +1,568 @@
+[mvt_cal_r50] GW6: 2 transfers, pred 55.3 vs mu_G 52.3, P(beat) 0.68 (mixture 0.65), points 54 vs opponent 46
+[mvt_cal_r50] GW7: 1 transfers, pred 58.6 vs mu_G 61.2, P(beat) 0.39 (mixture 0.40), points 68 vs opponent 64
+[mvt_cal_r50] GW8: 1 transfers, pred 58.0 vs mu_G 54.1, P(beat) 0.62 (mixture 0.59), points 32 vs opponent 34
+[mvt_cal_r50] GW9: 1 transfers, pred 56.5 vs mu_G 53.2, P(beat) 0.57 (mixture 0.53), points 59 vs opponent 66
+[mvt_cal_r50] GW10: 1 transfers, pred 50.2 vs mu_G 51.0, P(beat) 0.50 (mixture 0.46), points 46 vs opponent 46
+[mvt_cal_r50] GW11: 1 transfers, pred 50.2 vs mu_G 49.0, P(beat) 0.54 (mixture 0.50), points 27 vs opponent 43
+[mvt_cal_r50] GW12: 1 transfers, pred 47.4 vs mu_G 41.3, P(beat) 0.65 (mixture 0.60), points 43 vs opponent 72
+[mvt_cal_r50] GW13: 1 transfers, pred 48.3 vs mu_G 48.7, P(beat) 0.48 (mixture 0.48), points 71 vs opponent 56
+[mvt_cal_r50] GW14: 0 transfers, pred 49.7 vs mu_G 45.9, P(beat) 0.58 (mixture 0.52), points 52 vs opponent 75
+[mvt_cal_r50] GW15: 2 transfers, pred 50.4 vs mu_G 41.6, P(beat) 0.77 (mixture 0.67), points 62 vs opponent 70
+[mvt_cal_r50] GW16: 1 transfers, pred 60.5 vs mu_G 60.6, P(beat) 0.49 (mixture 0.45), points 41 vs opponent 47
+[mvt_cal_r50] GW17: 1 transfers, pred 58.0 vs mu_G 52.2, P(beat) 0.64 (mixture 0.62), points 31 vs opponent 89
+[mvt_cal_r50] GW18: 1 transfers, pred 56.6 vs mu_G 67.5, P(beat) 0.31 (mixture 0.37), points 58 vs opponent 75
+[mvt_cal_r50] GW19: 1 transfers, pred 58.6 vs mu_G 61.5, P(beat) 0.42 (mixture 0.52), points 41 vs opponent 97
+[mvt_cal_r50] GW20: 0 transfers, pred 50.6 vs mu_G 67.0, P(beat) 0.21 (mixture 0.29), points 64 vs opponent 54
+[mvt_cal_r50] GW21: 2 transfers, pred 62.1 vs mu_G 70.1, P(beat) 0.32 (mixture 0.42), points 50 vs opponent 57
+[mvt_cal_r50] GW22: 1 transfers, pred 66.0 vs mu_G 71.8, P(beat) 0.33 (mixture 0.49), points 53 vs opponent 45
+[mvt_cal_r50] GW23: 1 transfers, pred 70.0 vs mu_G 73.0, P(beat) 0.43 (mixture 0.52), points 60 vs opponent 64
+[mvt_cal_r50] GW24: 1 transfers, pred 75.3 vs mu_G 82.1, P(beat) 0.36 (mixture 0.43), points 96 vs opponent 105
+[mvt_cal_r50] GW25: 1 transfers, pred 87.0 vs mu_G 81.7, P(beat) 0.61 (mixture 0.66), points 90 vs opponent 89
+[mvt_cal_r50] GW26: 1 transfers, pred 47.6 vs mu_G 50.1, P(beat) 0.45 (mixture 0.52), points 56 vs opponent 73
+[mvt_cal_r50] GW27: 1 transfers, pred 47.3 vs mu_G 53.5, P(beat) 0.35 (mixture 0.45), points 61 vs opponent 55
+[mvt_cal_r50] GW28: 1 transfers, pred 56.9 vs mu_G 60.5, P(beat) 0.41 (mixture 0.52), points 74 vs opponent 71
+[mvt_cal_r50] GW29: 1 transfers, pred 30.8 vs mu_G 39.1, P(beat) 0.32 (mixture 0.42), points 50 vs opponent 55
+[mvt_cal_r50] GW30: 1 transfers, pred 49.6 vs mu_G 53.4, P(beat) 0.43 (mixture 0.50), points 36 vs opponent 56
+[mvt_cal_r50] GW31: 1 transfers, pred 43.9 vs mu_G 50.0, P(beat) 0.39 (mixture 0.48), points 34 vs opponent 66
+[mvt_cal_r50] GW32: 1 transfers, pred 54.8 vs mu_G 77.6, P(beat) 0.17 (mixture 0.26), points 97 vs opponent 78
+[mvt_cal_r50] GW33: 1 transfers, pred 70.3 vs mu_G 77.6, P(beat) 0.38 (mixture 0.47), points 97 vs opponent 58
+[mvt_cal_r50] GW34: 1 transfers, pred 33.5 vs mu_G 23.3, P(beat) 0.82 (mixture 0.84), points 41 vs opponent 94
+[mvt_cal_r50] GW35: 1 transfers, pred 43.2 vs mu_G 42.0, P(beat) 0.54 (mixture 0.60), points 55 vs opponent 47
+[mvt_cal_r50] GW36: 1 transfers, pred 46.9 vs mu_G 48.2, P(beat) 0.48 (mixture 0.55), points 41 vs opponent 67
+[mvt_cal_r50] GW37: 1 transfers, pred 46.2 vs mu_G 49.0, P(beat) 0.44 (mixture 0.52), points 29 vs opponent 42
+[mvt_cal_r50] GW38: 1 transfers, pred 44.8 vs mu_G 51.5, P(beat) 0.36 (mixture 0.44), points 25 vs opponent 62
+[mvt_cal_h1_r50] GW6: 2 transfers, pred 55.3 vs mu_G 52.3, P(beat) 0.68 (mixture 0.65), points 54 vs opponent 46
+[mvt_cal_h1_r50] GW7: 2 transfers, pred 63.9 vs mu_G 61.2, P(beat) 0.45 (mixture 0.45), points 72 vs opponent 64
+[mvt_cal_h1_r50] GW8: 1 transfers, pred 59.7 vs mu_G 54.1, P(beat) 0.63 (mixture 0.62), points 48 vs opponent 34
+[mvt_cal_h1_r50] GW9: 1 transfers, pred 52.1 vs mu_G 53.2, P(beat) 0.48 (mixture 0.45), points 61 vs opponent 66
+[mvt_cal_h1_r50] GW10: 1 transfers, pred 55.2 vs mu_G 51.0, P(beat) 0.70 (mixture 0.61), points 50 vs opponent 46
+[mvt_cal_h1_r50] GW11: 1 transfers, pred 50.1 vs mu_G 49.0, P(beat) 0.54 (mixture 0.49), points 52 vs opponent 43
+[mvt_cal_h1_r50] GW12: 1 transfers, pred 52.4 vs mu_G 41.3, P(beat) 0.72 (mixture 0.68), points 55 vs opponent 72
+[mvt_cal_h1_r50] GW13: 1 transfers, pred 50.6 vs mu_G 48.7, P(beat) 0.54 (mixture 0.53), points 83 vs opponent 56
+[mvt_cal_h1_r50] GW14: 1 transfers, pred 52.3 vs mu_G 45.9, P(beat) 0.75 (mixture 0.62), points 90 vs opponent 75
+[mvt_cal_h1_r50] GW15: 1 transfers, pred 47.5 vs mu_G 41.6, P(beat) 0.68 (mixture 0.59), points 78 vs opponent 70
+[mvt_cal_h1_r50] GW16: 1 transfers, pred 60.1 vs mu_G 60.6, P(beat) 0.49 (mixture 0.44), points 52 vs opponent 47
+[mvt_cal_h1_r50] GW17: 1 transfers, pred 58.0 vs mu_G 52.2, P(beat) 0.63 (mixture 0.62), points 53 vs opponent 89
+[mvt_cal_h1_r50] GW18: 1 transfers, pred 69.7 vs mu_G 67.5, P(beat) 0.57 (mixture 0.66), points 82 vs opponent 75
+[mvt_cal_h1_r50] GW19: 0 transfers, pred 61.0 vs mu_G 61.5, P(beat) 0.49 (mixture 0.58), points 54 vs opponent 97
+[mvt_cal_h1_r50] GW20: 2 transfers, pred 65.8 vs mu_G 67.0, P(beat) 0.49 (mixture 0.58), points 58 vs opponent 54
+[mvt_cal_h1_r50] GW21: 1 transfers, pred 64.0 vs mu_G 70.1, P(beat) 0.31 (mixture 0.46), points 51 vs opponent 57
+[mvt_cal_h1_r50] GW22: 1 transfers, pred 68.0 vs mu_G 71.8, P(beat) 0.39 (mixture 0.54), points 52 vs opponent 45
+[mvt_cal_h1_r50] GW23: 1 transfers, pred 70.5 vs mu_G 73.0, P(beat) 0.42 (mixture 0.53), points 63 vs opponent 64
+[mvt_cal_h1_r50] GW24: 2 transfers, pred 87.6 vs mu_G 82.1, P(beat) 0.57 (mixture 0.63), points 96 vs opponent 105
+[mvt_cal_h1_r50] GW25: 1 transfers, pred 83.9 vs mu_G 81.7, P(beat) 0.56 (mixture 0.64), points 79 vs opponent 89
+[mvt_cal_h1_r50] GW26: 1 transfers, pred 47.4 vs mu_G 50.1, P(beat) 0.42 (mixture 0.51), points 83 vs opponent 73
+[mvt_cal_h1_r50] GW27: 1 transfers, pred 55.2 vs mu_G 53.5, P(beat) 0.55 (mixture 0.63), points 46 vs opponent 55
+[mvt_cal_h1_r50] GW28: 1 transfers, pred 62.5 vs mu_G 60.5, P(beat) 0.56 (mixture 0.67), points 80 vs opponent 71
+[mvt_cal_h1_r50] GW29: 2 transfers, pred 39.8 vs mu_G 39.1, P(beat) 0.42 (mixture 0.52), points 35 vs opponent 55
+[mvt_cal_h1_r50] GW30: 1 transfers, pred 52.6 vs mu_G 53.4, P(beat) 0.47 (mixture 0.57), points 46 vs opponent 56
+[mvt_cal_h1_r50] GW31: 2 transfers, pred 47.5 vs mu_G 50.0, P(beat) 0.40 (mixture 0.48), points 27 vs opponent 66
+[mvt_cal_h1_r50] GW32: 1 transfers, pred 59.5 vs mu_G 77.6, P(beat) 0.22 (mixture 0.32), points 88 vs opponent 78
+[mvt_cal_h1_r50] GW33: 2 transfers, pred 68.7 vs mu_G 77.6, P(beat) 0.31 (mixture 0.39), points 106 vs opponent 58
+[mvt_cal_h1_r50] GW34: 2 transfers, pred 38.2 vs mu_G 23.6, P(beat) 0.89 (mixture 0.90), points 34 vs opponent 94
+[mvt_cal_h1_r50] GW35: 1 transfers, pred 45.3 vs mu_G 42.0, P(beat) 0.59 (mixture 0.63), points 49 vs opponent 47
+[mvt_cal_h1_r50] GW36: 1 transfers, pred 46.8 vs mu_G 48.2, P(beat) 0.46 (mixture 0.55), points 52 vs opponent 67
+[mvt_cal_h1_r50] GW37: 1 transfers, pred 47.4 vs mu_G 49.0, P(beat) 0.48 (mixture 0.54), points 45 vs opponent 42
+[mvt_cal_h1_r50] GW38: 1 transfers, pred 47.6 vs mu_G 51.5, P(beat) 0.38 (mixture 0.49), points 57 vs opponent 62
+[mvt_cal_h2_r50] GW6: 2 transfers, pred 55.3 vs mu_G 52.3, P(beat) 0.68 (mixture 0.65), points 54 vs opponent 46
+[mvt_cal_h2_r50] GW7: 2 transfers, pred 63.9 vs mu_G 61.2, P(beat) 0.45 (mixture 0.45), points 72 vs opponent 64
+[mvt_cal_h2_r50] GW8: 1 transfers, pred 59.7 vs mu_G 54.1, P(beat) 0.63 (mixture 0.62), points 48 vs opponent 34
+[mvt_cal_h2_r50] GW9: 1 transfers, pred 52.1 vs mu_G 53.2, P(beat) 0.48 (mixture 0.45), points 61 vs opponent 66
+[mvt_cal_h2_r50] GW10: 1 transfers, pred 55.2 vs mu_G 51.0, P(beat) 0.70 (mixture 0.61), points 50 vs opponent 46
+[mvt_cal_h2_r50] GW11: 1 transfers, pred 50.1 vs mu_G 49.0, P(beat) 0.54 (mixture 0.49), points 52 vs opponent 43
+[mvt_cal_h2_r50] GW12: 1 transfers, pred 52.4 vs mu_G 41.3, P(beat) 0.72 (mixture 0.68), points 55 vs opponent 72
+[mvt_cal_h2_r50] GW13: 1 transfers, pred 50.6 vs mu_G 48.7, P(beat) 0.54 (mixture 0.53), points 83 vs opponent 56
+[mvt_cal_h2_r50] GW14: 1 transfers, pred 52.3 vs mu_G 45.9, P(beat) 0.75 (mixture 0.62), points 90 vs opponent 75
+[mvt_cal_h2_r50] GW15: 1 transfers, pred 47.5 vs mu_G 41.6, P(beat) 0.68 (mixture 0.59), points 78 vs opponent 70
+[mvt_cal_h2_r50] GW16: 1 transfers, pred 60.1 vs mu_G 60.6, P(beat) 0.49 (mixture 0.44), points 52 vs opponent 47
+[mvt_cal_h2_r50] GW17: 1 transfers, pred 58.0 vs mu_G 52.2, P(beat) 0.63 (mixture 0.62), points 53 vs opponent 89
+[mvt_cal_h2_r50] GW18: 1 transfers, pred 69.7 vs mu_G 67.5, P(beat) 0.57 (mixture 0.66), points 82 vs opponent 75
+[mvt_cal_h2_r50] GW19: 0 transfers, pred 61.0 vs mu_G 61.5, P(beat) 0.49 (mixture 0.58), points 54 vs opponent 97
+[mvt_cal_h2_r50] GW20: 2 transfers, pred 65.8 vs mu_G 67.0, P(beat) 0.49 (mixture 0.58), points 58 vs opponent 54
+[mvt_cal_h2_r50] GW21: 1 transfers, pred 64.0 vs mu_G 70.1, P(beat) 0.31 (mixture 0.46), points 51 vs opponent 57
+[mvt_cal_h2_r50] GW22: 1 transfers, pred 68.0 vs mu_G 71.8, P(beat) 0.39 (mixture 0.54), points 52 vs opponent 45
+[mvt_cal_h2_r50] GW23: 1 transfers, pred 70.5 vs mu_G 73.0, P(beat) 0.42 (mixture 0.53), points 63 vs opponent 64
+[mvt_cal_h2_r50] GW24: 2 transfers, pred 87.6 vs mu_G 82.1, P(beat) 0.57 (mixture 0.63), points 96 vs opponent 105
+[mvt_cal_h2_r50] GW25: 1 transfers, pred 83.9 vs mu_G 81.7, P(beat) 0.56 (mixture 0.64), points 79 vs opponent 89
+[mvt_cal_h2_r50] GW26: 1 transfers, pred 47.4 vs mu_G 50.1, P(beat) 0.42 (mixture 0.51), points 83 vs opponent 73
+[mvt_cal_h2_r50] GW27: 1 transfers, pred 55.2 vs mu_G 53.5, P(beat) 0.55 (mixture 0.63), points 46 vs opponent 55
+[mvt_cal_h2_r50] GW28: 1 transfers, pred 62.5 vs mu_G 60.5, P(beat) 0.56 (mixture 0.67), points 80 vs opponent 71
+[mvt_cal_h2_r50] GW29: 3 transfers, pred 44.4 vs mu_G 39.1, P(beat) 0.43 (mixture 0.54), points 34 vs opponent 55
+[mvt_cal_h2_r50] GW30: 1 transfers, pred 54.6 vs mu_G 53.4, P(beat) 0.51 (mixture 0.61), points 44 vs opponent 56
+[mvt_cal_h2_r50] GW31: 1 transfers, pred 44.4 vs mu_G 50.0, P(beat) 0.42 (mixture 0.49), points 42 vs opponent 66
+[mvt_cal_h2_r50] GW32: 1 transfers, pred 60.1 vs mu_G 77.6, P(beat) 0.23 (mixture 0.33), points 84 vs opponent 78
+[mvt_cal_h2_r50] GW33: 3 transfers, pred 76.1 vs mu_G 77.6, P(beat) 0.34 (mixture 0.43), points 107 vs opponent 58
+[mvt_cal_h2_r50] GW34: 3 transfers, pred 44.8 vs mu_G 23.6, P(beat) 0.93 (mixture 0.92), points 45 vs opponent 94
+[mvt_cal_h2_r50] GW35: 1 transfers, pred 45.5 vs mu_G 42.0, P(beat) 0.61 (mixture 0.66), points 39 vs opponent 47
+[mvt_cal_h2_r50] GW36: 1 transfers, pred 47.9 vs mu_G 48.2, P(beat) 0.47 (mixture 0.57), points 46 vs opponent 67
+[mvt_cal_h2_r50] GW37: 1 transfers, pred 48.3 vs mu_G 49.0, P(beat) 0.47 (mixture 0.57), points 62 vs opponent 42
+[mvt_cal_h2_r50] GW38: 1 transfers, pred 48.9 vs mu_G 51.5, P(beat) 0.44 (mixture 0.52), points 72 vs opponent 62
+[mvt_oracle_cal] GW6: 2 transfers, pred 57.4 vs mu_G 57.0, P(beat) 0.51 (mixture 0.64), points 56 vs opponent 46
+[mvt_oracle_cal] GW7: 1 transfers, pred 63.1 vs mu_G 59.0, P(beat) 0.59 (mixture 0.54), points 75 vs opponent 64
+[mvt_oracle_cal] GW8: 1 transfers, pred 59.7 vs mu_G 49.7, P(beat) 0.68 (mixture 0.62), points 53 vs opponent 34
+[mvt_oracle_cal] GW9: 1 transfers, pred 52.2 vs mu_G 53.5, P(beat) 0.48 (mixture 0.45), points 56 vs opponent 66
+[mvt_oracle_cal] GW10: 1 transfers, pred 55.1 vs mu_G 52.5, P(beat) 0.58 (mixture 0.58), points 50 vs opponent 46
+[mvt_oracle_cal] GW11: 1 transfers, pred 54.2 vs mu_G 50.6, P(beat) 0.56 (mixture 0.57), points 50 vs opponent 43
+[mvt_oracle_cal] GW12: 1 transfers, pred 46.5 vs mu_G 49.5, P(beat) 0.43 (mixture 0.56), points 77 vs opponent 72
+[mvt_oracle_cal] GW13: 1 transfers, pred 51.1 vs mu_G 53.5, P(beat) 0.44 (mixture 0.54), points 78 vs opponent 56
+[mvt_oracle_cal] GW14: 1 transfers, pred 51.9 vs mu_G 48.5, P(beat) 0.57 (mixture 0.58), points 75 vs opponent 75
+[mvt_oracle_cal] GW15: 1 transfers, pred 47.1 vs mu_G 42.9, P(beat) 0.64 (mixture 0.58), points 80 vs opponent 70
+[mvt_oracle_cal] GW16: 1 transfers, pred 61.0 vs mu_G 60.0, P(beat) 0.53 (mixture 0.46), points 59 vs opponent 47
+[mvt_oracle_cal] GW17: 1 transfers, pred 57.1 vs mu_G 53.7, P(beat) 0.57 (mixture 0.60), points 50 vs opponent 89
+[mvt_oracle_cal] GW18: 1 transfers, pred 61.1 vs mu_G 71.9, P(beat) 0.28 (mixture 0.45), points 65 vs opponent 75
+[mvt_oracle_cal] GW19: 1 transfers, pred 58.4 vs mu_G 62.2, P(beat) 0.42 (mixture 0.51), points 60 vs opponent 97
+[mvt_oracle_cal] GW20: 1 transfers, pred 52.5 vs mu_G 69.3, P(beat) 0.18 (mixture 0.29), points 57 vs opponent 54
+[mvt_oracle_cal] GW21: 1 transfers, pred 53.5 vs mu_G 67.0, P(beat) 0.24 (mixture 0.28), points 68 vs opponent 57
+[mvt_oracle_cal] GW22: 1 transfers, pred 53.9 vs mu_G 72.4, P(beat) 0.19 (mixture 0.28), points 80 vs opponent 45
+[mvt_oracle_cal] GW23: 1 transfers, pred 73.2 vs mu_G 73.9, P(beat) 0.48 (mixture 0.61), points 70 vs opponent 64
+[mvt_oracle_cal] GW24: 1 transfers, pred 82.8 vs mu_G 93.9, P(beat) 0.27 (mixture 0.60), points 119 vs opponent 105
+[mvt_oracle_cal] GW25: 1 transfers, pred 85.8 vs mu_G 83.8, P(beat) 0.55 (mixture 0.69), points 113 vs opponent 89
+[mvt_oracle_cal] GW26: 1 transfers, pred 52.8 vs mu_G 52.4, P(beat) 0.51 (mixture 0.63), points 84 vs opponent 73
+[mvt_oracle_cal] GW27: 1 transfers, pred 53.8 vs mu_G 55.8, P(beat) 0.45 (mixture 0.60), points 68 vs opponent 55
+[mvt_oracle_cal] GW28: 1 transfers, pred 59.8 vs mu_G 60.5, P(beat) 0.48 (mixture 0.59), points 71 vs opponent 71
+[mvt_oracle_cal] GW29: 1 transfers, pred 32.8 vs mu_G 48.0, P(beat) 0.21 (mixture 0.46), points 30 vs opponent 55
+[mvt_oracle_cal] GW30: 1 transfers, pred 49.4 vs mu_G 55.9, P(beat) 0.39 (mixture 0.50), points 30 vs opponent 56
+[mvt_oracle_cal] GW31: 1 transfers, pred 38.3 vs mu_G 52.2, P(beat) 0.26 (mixture 0.38), points 29 vs opponent 66
+[mvt_oracle_cal] GW32: 1 transfers, pred 57.8 vs mu_G 79.8, P(beat) 0.15 (mixture 0.28), points 73 vs opponent 78
+[mvt_oracle_cal] GW33: 1 transfers, pred 61.0 vs mu_G 79.6, P(beat) 0.24 (mixture 0.33), points 114 vs opponent 58
+[mvt_oracle_cal] GW34: 1 transfers, pred 38.2 vs mu_G 56.6, P(beat) 0.17 (mixture 0.90), points 44 vs opponent 94
+[mvt_oracle_cal] GW35: 1 transfers, pred 43.1 vs mu_G 46.4, P(beat) 0.43 (mixture 0.59), points 49 vs opponent 47
+[mvt_oracle_cal] GW36: 1 transfers, pred 46.7 vs mu_G 48.4, P(beat) 0.46 (mixture 0.55), points 34 vs opponent 67
+[mvt_oracle_cal] GW37: 1 transfers, pred 46.1 vs mu_G 49.7, P(beat) 0.43 (mixture 0.52), points 49 vs opponent 42
+[mvt_oracle_cal] GW38: 1 transfers, pred 48.6 vs mu_G 53.8, P(beat) 0.38 (mixture 0.52), points 40 vs opponent 62
+[mvt_oracle_cal_h1] GW6: 2 transfers, pred 57.4 vs mu_G 57.0, P(beat) 0.51 (mixture 0.64), points 56 vs opponent 46
+[mvt_oracle_cal_h1] GW7: 1 transfers, pred 63.1 vs mu_G 59.0, P(beat) 0.59 (mixture 0.54), points 75 vs opponent 64
+[mvt_oracle_cal_h1] GW8: 1 transfers, pred 59.7 vs mu_G 49.7, P(beat) 0.68 (mixture 0.62), points 53 vs opponent 34
+[mvt_oracle_cal_h1] GW9: 1 transfers, pred 52.2 vs mu_G 53.5, P(beat) 0.48 (mixture 0.45), points 56 vs opponent 66
+[mvt_oracle_cal_h1] GW10: 1 transfers, pred 55.1 vs mu_G 52.5, P(beat) 0.58 (mixture 0.58), points 50 vs opponent 46
+[mvt_oracle_cal_h1] GW11: 1 transfers, pred 54.2 vs mu_G 50.6, P(beat) 0.56 (mixture 0.57), points 50 vs opponent 43
+[mvt_oracle_cal_h1] GW12: 1 transfers, pred 46.5 vs mu_G 49.5, P(beat) 0.43 (mixture 0.56), points 77 vs opponent 72
+[mvt_oracle_cal_h1] GW13: 1 transfers, pred 51.1 vs mu_G 53.5, P(beat) 0.44 (mixture 0.54), points 78 vs opponent 56
+[mvt_oracle_cal_h1] GW14: 1 transfers, pred 51.9 vs mu_G 48.5, P(beat) 0.57 (mixture 0.58), points 75 vs opponent 75
+[mvt_oracle_cal_h1] GW15: 1 transfers, pred 47.1 vs mu_G 42.9, P(beat) 0.64 (mixture 0.58), points 80 vs opponent 70
+[mvt_oracle_cal_h1] GW16: 1 transfers, pred 61.0 vs mu_G 60.0, P(beat) 0.53 (mixture 0.46), points 59 vs opponent 47
+[mvt_oracle_cal_h1] GW17: 1 transfers, pred 57.1 vs mu_G 53.7, P(beat) 0.57 (mixture 0.60), points 50 vs opponent 89
+[mvt_oracle_cal_h1] GW18: 2 transfers, pred 70.3 vs mu_G 71.9, P(beat) 0.33 (mixture 0.58), points 65 vs opponent 75
+[mvt_oracle_cal_h1] GW19: 1 transfers, pred 61.8 vs mu_G 62.2, P(beat) 0.49 (mixture 0.61), points 75 vs opponent 97
+[mvt_oracle_cal_h1] GW20: 1 transfers, pred 65.7 vs mu_G 69.3, P(beat) 0.37 (mixture 0.61), points 53 vs opponent 54
+[mvt_oracle_cal_h1] GW21: 1 transfers, pred 67.0 vs mu_G 67.0, P(beat) 0.50 (mixture 0.56), points 71 vs opponent 57
+[mvt_oracle_cal_h1] GW22: 1 transfers, pred 69.2 vs mu_G 72.4, P(beat) 0.38 (mixture 0.60), points 49 vs opponent 45
+[mvt_oracle_cal_h1] GW23: 1 transfers, pred 75.4 vs mu_G 73.9, P(beat) 0.55 (mixture 0.68), points 76 vs opponent 64
+[mvt_oracle_cal_h1] GW24: 1 transfers, pred 85.0 vs mu_G 93.9, P(beat) 0.31 (mixture 0.65), points 118 vs opponent 105
+[mvt_oracle_cal_h1] GW25: 2 transfers, pred 86.1 vs mu_G 83.8, P(beat) 0.46 (mixture 0.59), points 102 vs opponent 89
+[mvt_oracle_cal_h1] GW26: 1 transfers, pred 50.0 vs mu_G 52.4, P(beat) 0.45 (mixture 0.57), points 75 vs opponent 73
+[mvt_oracle_cal_h1] GW27: 1 transfers, pred 53.9 vs mu_G 55.8, P(beat) 0.45 (mixture 0.59), points 56 vs opponent 55
+[mvt_oracle_cal_h1] GW28: 1 transfers, pred 60.4 vs mu_G 60.5, P(beat) 0.50 (mixture 0.60), points 70 vs opponent 71
+[mvt_oracle_cal_h1] GW29: 2 transfers, pred 34.0 vs mu_G 48.0, P(beat) 0.17 (mixture 0.40), points 22 vs opponent 55
+[mvt_oracle_cal_h1] GW30: 1 transfers, pred 51.4 vs mu_G 55.9, P(beat) 0.42 (mixture 0.54), points 35 vs opponent 56
+[mvt_oracle_cal_h1] GW31: 1 transfers, pred 43.3 vs mu_G 52.2, P(beat) 0.34 (mixture 0.47), points 37 vs opponent 66
+[mvt_oracle_cal_h1] GW32: 2 transfers, pred 60.4 vs mu_G 79.8, P(beat) 0.17 (mixture 0.28), points 90 vs opponent 78
+[mvt_oracle_cal_h1] GW33: 2 transfers, pred 73.2 vs mu_G 79.6, P(beat) 0.35 (mixture 0.46), points 117 vs opponent 58
+[mvt_oracle_cal_h1] GW34: 2 transfers, pred 30.5 vs mu_G 56.6, P(beat) 0.08 (mixture 0.64), points 32 vs opponent 94
+[mvt_oracle_cal_h1] GW35: 1 transfers, pred 44.7 vs mu_G 46.4, P(beat) 0.46 (mixture 0.61), points 59 vs opponent 47
+[mvt_oracle_cal_h1] GW36: 1 transfers, pred 48.2 vs mu_G 48.4, P(beat) 0.49 (mixture 0.58), points 59 vs opponent 67
+[mvt_oracle_cal_h1] GW37: 1 transfers, pred 51.0 vs mu_G 49.7, P(beat) 0.53 (mixture 0.64), points 49 vs opponent 42
+[mvt_oracle_cal_h1] GW38: 1 transfers, pred 43.1 vs mu_G 53.8, P(beat) 0.30 (mixture 0.40), points 29 vs opponent 62
+[mvt_oracle_cal_h2] GW6: 2 transfers, pred 57.4 vs mu_G 57.0, P(beat) 0.51 (mixture 0.64), points 56 vs opponent 46
+[mvt_oracle_cal_h2] GW7: 1 transfers, pred 63.1 vs mu_G 59.0, P(beat) 0.59 (mixture 0.54), points 75 vs opponent 64
+[mvt_oracle_cal_h2] GW8: 1 transfers, pred 59.7 vs mu_G 49.7, P(beat) 0.68 (mixture 0.62), points 53 vs opponent 34
+[mvt_oracle_cal_h2] GW9: 1 transfers, pred 52.2 vs mu_G 53.5, P(beat) 0.48 (mixture 0.45), points 56 vs opponent 66
+[mvt_oracle_cal_h2] GW10: 1 transfers, pred 55.1 vs mu_G 52.5, P(beat) 0.58 (mixture 0.58), points 50 vs opponent 46
+[mvt_oracle_cal_h2] GW11: 1 transfers, pred 54.2 vs mu_G 50.6, P(beat) 0.56 (mixture 0.57), points 50 vs opponent 43
+[mvt_oracle_cal_h2] GW12: 1 transfers, pred 46.5 vs mu_G 49.5, P(beat) 0.43 (mixture 0.56), points 77 vs opponent 72
+[mvt_oracle_cal_h2] GW13: 1 transfers, pred 51.1 vs mu_G 53.5, P(beat) 0.44 (mixture 0.54), points 78 vs opponent 56
+[mvt_oracle_cal_h2] GW14: 1 transfers, pred 51.9 vs mu_G 48.5, P(beat) 0.57 (mixture 0.58), points 75 vs opponent 75
+[mvt_oracle_cal_h2] GW15: 1 transfers, pred 47.1 vs mu_G 42.9, P(beat) 0.64 (mixture 0.58), points 80 vs opponent 70
+[mvt_oracle_cal_h2] GW16: 1 transfers, pred 61.0 vs mu_G 60.0, P(beat) 0.53 (mixture 0.46), points 59 vs opponent 47
+[mvt_oracle_cal_h2] GW17: 1 transfers, pred 57.1 vs mu_G 53.7, P(beat) 0.57 (mixture 0.60), points 50 vs opponent 89
+[mvt_oracle_cal_h2] GW18: 2 transfers, pred 70.3 vs mu_G 71.9, P(beat) 0.33 (mixture 0.58), points 65 vs opponent 75
+[mvt_oracle_cal_h2] GW19: 1 transfers, pred 61.8 vs mu_G 62.2, P(beat) 0.49 (mixture 0.61), points 75 vs opponent 97
+[mvt_oracle_cal_h2] GW20: 1 transfers, pred 65.7 vs mu_G 69.3, P(beat) 0.37 (mixture 0.61), points 53 vs opponent 54
+[mvt_oracle_cal_h2] GW21: 1 transfers, pred 67.0 vs mu_G 67.0, P(beat) 0.50 (mixture 0.56), points 71 vs opponent 57
+[mvt_oracle_cal_h2] GW22: 1 transfers, pred 69.2 vs mu_G 72.4, P(beat) 0.38 (mixture 0.60), points 49 vs opponent 45
+[mvt_oracle_cal_h2] GW23: 1 transfers, pred 75.4 vs mu_G 73.9, P(beat) 0.55 (mixture 0.68), points 76 vs opponent 64
+[mvt_oracle_cal_h2] GW24: 1 transfers, pred 85.0 vs mu_G 93.9, P(beat) 0.31 (mixture 0.65), points 118 vs opponent 105
+[mvt_oracle_cal_h2] GW25: 2 transfers, pred 86.1 vs mu_G 83.8, P(beat) 0.46 (mixture 0.59), points 102 vs opponent 89
+[mvt_oracle_cal_h2] GW26: 1 transfers, pred 50.0 vs mu_G 52.4, P(beat) 0.45 (mixture 0.57), points 75 vs opponent 73
+[mvt_oracle_cal_h2] GW27: 1 transfers, pred 53.9 vs mu_G 55.8, P(beat) 0.45 (mixture 0.59), points 56 vs opponent 55
+[mvt_oracle_cal_h2] GW28: 1 transfers, pred 60.4 vs mu_G 60.5, P(beat) 0.50 (mixture 0.60), points 70 vs opponent 71
+[mvt_oracle_cal_h2] GW29: 3 transfers, pred 38.7 vs mu_G 48.0, P(beat) 0.19 (mixture 0.41), points 21 vs opponent 55
+[mvt_oracle_cal_h2] GW30: 1 transfers, pred 50.8 vs mu_G 55.9, P(beat) 0.41 (mixture 0.53), points 33 vs opponent 56
+[mvt_oracle_cal_h2] GW31: 2 transfers, pred 44.3 vs mu_G 52.2, P(beat) 0.30 (mixture 0.42), points 37 vs opponent 66
+[mvt_oracle_cal_h2] GW32: 2 transfers, pred 58.4 vs mu_G 79.8, P(beat) 0.14 (mixture 0.24), points 66 vs opponent 78
+[mvt_oracle_cal_h2] GW33: 3 transfers, pred 81.3 vs mu_G 79.6, P(beat) 0.38 (mixture 0.52), points 109 vs opponent 58
+[mvt_oracle_cal_h2] GW34: 3 transfers, pred 33.2 vs mu_G 56.6, P(beat) 0.08 (mixture 0.61), points 18 vs opponent 94
+[mvt_oracle_cal_h2] GW35: 1 transfers, pred 43.7 vs mu_G 46.4, P(beat) 0.44 (mixture 0.59), points 61 vs opponent 47
+[mvt_oracle_cal_h2] GW36: 1 transfers, pred 47.2 vs mu_G 48.4, P(beat) 0.47 (mixture 0.55), points 50 vs opponent 67
+[mvt_oracle_cal_h2] GW37: 1 transfers, pred 46.0 vs mu_G 49.7, P(beat) 0.42 (mixture 0.51), points 34 vs opponent 42
+[mvt_oracle_cal_h2] GW38: 1 transfers, pred 49.8 vs mu_G 53.8, P(beat) 0.41 (mixture 0.55), points 33 vs opponent 62
+
+Opponent's chips: GW34 fh
+Team 69718's chips: GW6 wc, GW31 wc, GW32 tc, GW33 bb, GW34 fh
+
+GW6-38 with chips: 33 gameweeks for the managers (opponents' real points 2118), 33 for the real team
+                    gameweeks  points  margin  W     D  L  H2H points  win rate  transfers  hits  hit points  mean pred  mean P(beat)  mean P mixture  Brier mixture  XI overlap
+real (69718)               33    2122   4.000 16 4.000 13          52     0.485        NaN   NaN         NaN        NaN           NaN             NaN            NaN         NaN
+blind                      33    2003    -115 16 1.000 16          49     0.485         34 0.000      -0.000         57         0.554           0.554          0.254       3.333
+blind_h1                   33    1915    -203 12 0.000 21          36     0.364         40 6.000         -24         58         0.569           0.569          0.265       3.788
+blind_h2                   33    1935    -183 12 0.000 21          36     0.364         41 7.000         -28         58         0.569           0.569          0.264       3.818
+mvt_mix                    33    2060     -58 19 0.000 14          57     0.576         34 0.000      -0.000         56         0.557           0.557          0.233       3.091
+mvt_mix_h1                 33    1923    -195 14 0.000 19          42     0.424         40 6.000         -24         58         0.572           0.572          0.264       3.606
+mvt_mix_h2                 33    1955    -163 15 0.000 18          45     0.455         40 6.000         -24         58         0.573           0.573          0.264       3.576
+mvt_mix_r50                33    1878    -240 13 1.000 19          40     0.394         34 0.000      -0.000         53         0.489           0.494          0.297       2.939
+mvt_mix_r60                33    2053     -65 16 0.000 17          48     0.485         34 0.000      -0.000         56         0.509           0.547          0.255       3.848
+mvt_mix_r70                33    1934    -184 15 1.000 17          46     0.455         34 0.000      -0.000         56         0.469           0.544          0.264       3.364
+mvt_mix_r80                33    1907    -211 13 2.000 18          41     0.394         34 0.000      -0.000         56         0.436           0.552          0.284       3.424
+mvt_mix_r90                33    1939    -179 12 2.000 19          38     0.364         34 0.000      -0.000         56         0.370           0.547          0.280       3.576
+mvt_mix_h1_r50             33    2020     -98 14 3.000 16          45     0.424         39 5.000         -20         57         0.571           0.572          0.300       3.788
+mvt_mix_h1_r60             33    1992    -126 16 1.000 16          49     0.485         38 4.000         -16         57         0.530           0.568          0.276       3.394
+mvt_mix_h1_r70             33    1969    -149 14 2.000 17          44     0.424         39 5.000         -20         57         0.490           0.563          0.287       3.455
+mvt_mix_h1_r80             33    1955    -163 17 0.000 16          51     0.515         38 4.000         -16         57         0.440           0.554          0.232       3.455
+mvt_mix_h1_r90             33    2033     -85 17 1.000 15          52     0.515         38 4.000         -16         56         0.370           0.540          0.258       3.152
+mvt_mix_h2_r50             33    2005    -113 14 2.000 17          44     0.424         41 7.000         -28         57         0.567           0.566          0.290       3.788
+mvt_mix_h2_r60             33    1999    -119 15 1.000 17          46     0.455         39 5.000         -20         57         0.534           0.571          0.287       3.545
+mvt_mix_h2_r70             33    1949    -169 14 2.000 17          44     0.424         40 6.000         -24         57         0.491           0.565          0.280       3.576
+mvt_mix_h2_r80             33    1945    -173 17 0.000 16          51     0.515         41 7.000         -28         57         0.443           0.559          0.237       3.455
+mvt_mix_h2_r90             33    1983    -135 16 2.000 15          50     0.485         41 7.000         -28         56         0.370           0.540          0.272       3.000
+mvt_mix_h1_r50_m0          33    2161      43 19 1.000 13          58     0.576         40 6.000         -24         57         0.565           0.564          0.241       3.939
+mvt_mix_h1_r50_m1          33    2161      43 19 1.000 13          58     0.576         40 6.000         -24         57         0.565           0.564          0.241       3.939
+mvt_mix_h1_r50_m5          33    2025     -93 17 0.000 16          51     0.515         38 4.000         -16         57         0.561           0.561          0.244       4.061
+mvt_mix_h1_r50_m10         33    1990    -128 16 0.000 17          48     0.485         37 3.000         -12         57         0.559           0.560          0.263       3.455
+mvt_cal_r50                33    1794    -324 11 1.000 21          34     0.333         34 0.000      -0.000         54         0.468           0.507          0.283       2.758
+mvt_cal_h1_r50             33    2031     -87 18 0.000 15          54     0.545         40 6.000         -24         57         0.522           0.563          0.276       3.697
+mvt_cal_h2_r50             33    2067     -51 18 0.000 15          54     0.545         42 8.000         -32         58         0.529           0.571          0.287       3.727
+mvt_mix_h1_m0              33    1923    -195 14 0.000 19          42     0.424         40 6.000         -24         58         0.572           0.572          0.264       3.606
+mvt_mix_h1_m1              33    1923    -195 14 0.000 19          42     0.424         40 6.000         -24         58         0.572           0.572          0.264       3.606
+mvt_mix_h1_m5              33    1918    -200 13 1.000 19          40     0.394         39 5.000         -20         57         0.563           0.563          0.273       3.424
+mvt_mix_h1_m10             33    2008    -110 15 1.000 17          46     0.455         36 2.000      -8.000         57         0.561           0.561          0.260       3.758
+mvt_oracle                 33    2011    -107 15 1.000 17          46     0.455         34 0.000      -0.000         55         0.464           0.539          0.248       3.212
+mvt_oracle_h1              33    2010    -108 16 0.000 17          48     0.485         39 5.000         -20         57         0.485           0.562          0.256       4.000
+mvt_oracle_h2              33    1993    -125 15 0.000 18          45     0.455         42 8.000         -32         57         0.482           0.553          0.235       3.909
+mvt_oracle_cal             33    2106     -12 20 2.000 11          62     0.606         34 0.000      -0.000         55         0.417           0.523          0.260       3.758
+mvt_oracle_cal_h1          33    2098     -20 20 1.000 12          61     0.606         40 6.000         -24         57         0.446           0.557          0.237       3.879
+mvt_oracle_cal_h2          33    2031     -87 18 1.000 14          55     0.545         44    10         -40         57         0.444           0.554          0.226       3.879
+blind_h1 - blind per gameweek: mean -2.67, sd 9.64, t -1.59
+blind_h1 - mvt_mix per gameweek: mean -4.39, sd 10.85, t -2.33
+blind_h2 - blind per gameweek: mean -2.06, sd 9.63, t -1.23
+blind_h2 - mvt_mix per gameweek: mean -3.79, sd 10.84, t -2.01
+mvt_mix - blind per gameweek: mean +1.73, sd 7.03, t +1.41
+mvt_mix_h1 - blind per gameweek: mean -2.42, sd 12.04, t -1.16
+mvt_mix_h1 - mvt_mix per gameweek: mean -4.15, sd 12.41, t -1.92
+mvt_mix_h2 - blind per gameweek: mean -1.45, sd 11.09, t -0.75
+mvt_mix_h2 - mvt_mix per gameweek: mean -3.18, sd 11.06, t -1.65
+mvt_mix_r50 - blind per gameweek: mean -3.79, sd 13.17, t -1.65
+mvt_mix_r50 - mvt_mix per gameweek: mean -5.52, sd 15.28, t -2.07
+mvt_mix_r60 - blind per gameweek: mean +1.52, sd 11.52, t +0.76
+mvt_mix_r60 - mvt_mix per gameweek: mean -0.21, sd 14.23, t -0.09
+mvt_mix_r70 - blind per gameweek: mean -2.09, sd 14.55, t -0.83
+mvt_mix_r70 - mvt_mix per gameweek: mean -3.82, sd 15.84, t -1.39
+mvt_mix_r80 - blind per gameweek: mean -2.91, sd 13.25, t -1.26
+mvt_mix_r80 - mvt_mix per gameweek: mean -4.64, sd 13.40, t -1.99
+mvt_mix_r90 - blind per gameweek: mean -1.94, sd 10.99, t -1.01
+mvt_mix_r90 - mvt_mix per gameweek: mean -3.67, sd 13.68, t -1.54
+mvt_mix_h1_r50 - blind per gameweek: mean +0.52, sd 10.54, t +0.28
+mvt_mix_h1_r50 - mvt_mix per gameweek: mean -1.21, sd 13.25, t -0.53
+mvt_mix_h1_r60 - blind per gameweek: mean -0.33, sd 10.14, t -0.19
+mvt_mix_h1_r60 - mvt_mix per gameweek: mean -2.06, sd 10.32, t -1.15
+mvt_mix_h1_r70 - blind per gameweek: mean -1.03, sd 10.46, t -0.57
+mvt_mix_h1_r70 - mvt_mix per gameweek: mean -2.76, sd 10.57, t -1.50
+mvt_mix_h1_r80 - blind per gameweek: mean -1.45, sd 10.93, t -0.76
+mvt_mix_h1_r80 - mvt_mix per gameweek: mean -3.18, sd 10.85, t -1.68
+mvt_mix_h1_r90 - blind per gameweek: mean +0.91, sd 13.43, t +0.39
+mvt_mix_h1_r90 - mvt_mix per gameweek: mean -0.82, sd 15.08, t -0.31
+mvt_mix_h2_r50 - blind per gameweek: mean +0.06, sd 10.02, t +0.03
+mvt_mix_h2_r50 - mvt_mix per gameweek: mean -1.67, sd 12.17, t -0.79
+mvt_mix_h2_r60 - blind per gameweek: mean -0.12, sd 9.83, t -0.07
+mvt_mix_h2_r60 - mvt_mix per gameweek: mean -1.85, sd 9.57, t -1.11
+mvt_mix_h2_r70 - blind per gameweek: mean -1.64, sd 10.30, t -0.91
+mvt_mix_h2_r70 - mvt_mix per gameweek: mean -3.36, sd 10.89, t -1.77
+mvt_mix_h2_r80 - blind per gameweek: mean -1.76, sd 11.14, t -0.91
+mvt_mix_h2_r80 - mvt_mix per gameweek: mean -3.48, sd 10.41, t -1.92
+mvt_mix_h2_r90 - blind per gameweek: mean -0.61, sd 14.18, t -0.25
+mvt_mix_h2_r90 - mvt_mix per gameweek: mean -2.33, sd 15.56, t -0.86
+mvt_mix_h1_r50_m0 - blind per gameweek: mean +4.79, sd 12.20, t +2.26
+mvt_mix_h1_r50_m0 - mvt_mix per gameweek: mean +3.06, sd 12.53, t +1.40
+mvt_mix_h1_r50_m1 - blind per gameweek: mean +4.79, sd 12.20, t +2.26
+mvt_mix_h1_r50_m1 - mvt_mix per gameweek: mean +3.06, sd 12.53, t +1.40
+mvt_mix_h1_r50_m5 - blind per gameweek: mean +0.67, sd 11.98, t +0.32
+mvt_mix_h1_r50_m5 - mvt_mix per gameweek: mean -1.06, sd 12.64, t -0.48
+mvt_mix_h1_r50_m10 - blind per gameweek: mean -0.39, sd 16.38, t -0.14
+mvt_mix_h1_r50_m10 - mvt_mix per gameweek: mean -2.12, sd 17.53, t -0.70
+mvt_cal_r50 - blind per gameweek: mean -6.33, sd 14.07, t -2.59
+mvt_cal_r50 - mvt_mix per gameweek: mean -8.06, sd 14.13, t -3.28
+mvt_cal_h1_r50 - blind per gameweek: mean +0.85, sd 11.83, t +0.41
+mvt_cal_h1_r50 - mvt_mix per gameweek: mean -0.88, sd 13.25, t -0.38
+mvt_cal_h2_r50 - blind per gameweek: mean +1.94, sd 12.67, t +0.88
+mvt_cal_h2_r50 - mvt_mix per gameweek: mean +0.21, sd 13.32, t +0.09
+mvt_mix_h1_m0 - blind per gameweek: mean -2.42, sd 12.04, t -1.16
+mvt_mix_h1_m0 - mvt_mix per gameweek: mean -4.15, sd 12.41, t -1.92
+mvt_mix_h1_m1 - blind per gameweek: mean -2.42, sd 12.04, t -1.16
+mvt_mix_h1_m1 - mvt_mix per gameweek: mean -4.15, sd 12.41, t -1.92
+mvt_mix_h1_m5 - blind per gameweek: mean -2.58, sd 8.87, t -1.67
+mvt_mix_h1_m5 - mvt_mix per gameweek: mean -4.30, sd 10.19, t -2.43
+mvt_mix_h1_m10 - blind per gameweek: mean +0.15, sd 13.93, t +0.06
+mvt_mix_h1_m10 - mvt_mix per gameweek: mean -1.58, sd 14.23, t -0.64
+mvt_oracle - blind per gameweek: mean +0.24, sd 10.88, t +0.13
+mvt_oracle - mvt_mix per gameweek: mean -1.48, sd 13.51, t -0.63
+mvt_oracle_h1 - blind per gameweek: mean +0.21, sd 11.08, t +0.11
+mvt_oracle_h1 - mvt_mix per gameweek: mean -1.52, sd 13.93, t -0.62
+mvt_oracle_h2 - blind per gameweek: mean -0.30, sd 12.37, t -0.14
+mvt_oracle_h2 - mvt_mix per gameweek: mean -2.03, sd 14.91, t -0.78
+mvt_oracle_cal - blind per gameweek: mean +3.12, sd 12.92, t +1.39
+mvt_oracle_cal - mvt_mix per gameweek: mean +1.39, sd 13.36, t +0.60
+mvt_oracle_cal_h1 - blind per gameweek: mean +2.88, sd 11.30, t +1.46
+mvt_oracle_cal_h1 - mvt_mix per gameweek: mean +1.15, sd 13.03, t +0.51
+mvt_oracle_cal_h2 - blind per gameweek: mean +0.85, sd 13.11, t +0.37
+mvt_oracle_cal_h2 - mvt_mix per gameweek: mean -0.88, sd 14.51, t -0.35
+                         gameweeks  points (net)  mean net points  mean gross points   W  win rate  mean P(beat)  vs 0-hit, per week
+manager            hits                                                                                                             
+blind_h1           0            27          1558               58                 58  11     0.407         0.571              -2.630
+                   1             6           357               60                 64   1     0.167         0.562              -2.833
+blind_h2           0            28          1618               58                 58  11     0.393         0.568              -1.750
+                   1             3           235               78                 82   1     0.333         0.492              -8.333
+                   2             2            82               41                 49   0     0.000         0.703               3.000
+mvt_mix_h1         0            27          1572               58                 58  13     0.481         0.571              -4.630
+                   1             6           351               58                 62   1     0.167         0.578              -2.000
+mvt_mix_h2         0            28          1643               59                 59  14     0.500         0.570              -3.143
+                   1             4           279               70                 74   1     0.250         0.595              -0.750
+                   2             1            33               33                 41   0     0.000         0.590                 -14
+mvt_mix_h1_r50     0            28          1698               61                 61  12     0.429         0.573               4.179
+                   1             5           322               64                 68   2     0.400         0.561               5.000
+mvt_mix_h1_r60     0            29          1768               61                 61  15     0.517         0.526              -3.138
+                   1             4           224               56                 60   1     0.250         0.559               7.500
+mvt_mix_h1_r70     0            28          1633               58                 58  12     0.429         0.486              -0.393
+                   1             5           336               67                 71   2     0.400         0.513               9.200
+mvt_mix_h1_r80     0            29          1727               60                 60  16     0.552         0.438              -0.034
+                   1             4           228               57                 61   1     0.250         0.453                  12
+mvt_mix_h1_r90     0            29          1777               61                 61  15     0.517         0.368               3.276
+                   1             4           256               64                 68   2     0.500         0.383              -0.250
+mvt_mix_h2_r50     0            28          1697               61                 61  12     0.429         0.570               4.143
+                   1             3           176               59                 63   1     0.333         0.484               7.333
+                   2             2           132               66                 74   1     0.500         0.648              -5.500
+mvt_mix_h2_r60     0            29          1776               61                 61  14     0.483         0.530              -2.862
+                   1             3           189               63                 67   1     0.333         0.437                  14
+                   2             1            34               34                 42   0     0.000         0.954                 -13
+mvt_mix_h2_r70     0            29          1713               59                 59  13     0.448         0.479              -0.690
+                   1             2            80               40                 44   0     0.000         0.650               2.000
+                   2             2           156               78                 86   1     0.500         0.505                  16
+mvt_mix_h2_r80     0            29          1730               60                 60  16     0.552         0.438               0.069
+                   1             1            36               36                 40   0     0.000         0.351               0.000
+                   2             3           179               60                 68   1     0.333         0.524                  12
+mvt_mix_h2_r90     0            29          1732               60                 60  14     0.483         0.368               1.724
+                   1             1            69               69                 73   1     1.000         0.358               7.000
+                   2             3           182               61                 69   1     0.333         0.399              -4.333
+mvt_mix_h1_r50_m0  0            27          1741               64                 64  18     0.667         0.578                 NaN
+                   1             6           420               70                 74   1     0.167         0.506                 NaN
+mvt_mix_h1_r50_m1  0            27          1741               64                 64  18     0.667         0.578                 NaN
+                   1             6           420               70                 74   1     0.167         0.506                 NaN
+mvt_mix_h1_r50_m5  0            29          1735               60                 60  15     0.517         0.552                 NaN
+                   1             4           290               72                 76   2     0.500         0.620                 NaN
+mvt_mix_h1_r50_m10 0            30          1820               61                 61  15     0.500         0.554                 NaN
+                   1             3           170               57                 61   1     0.333         0.609                 NaN
+mvt_cal_h1_r50     0            27          1661               62                 62  16     0.593         0.526               9.370
+                   1             6           370               62                 66   2     0.333         0.505              -2.667
+mvt_cal_h2_r50     0            28          1713               61                 61  16     0.571         0.527               9.679
+                   1             2           168               84                 88   1     0.500         0.506               2.000
+                   2             3           186               62                 70   1     0.333         0.567              -0.667
+mvt_mix_h1_m0      0            27          1572               58                 58  13     0.481         0.571                 NaN
+                   1             6           351               58                 62   1     0.167         0.578                 NaN
+mvt_mix_h1_m1      0            27          1572               58                 58  13     0.481         0.571                 NaN
+                   1             6           351               58                 62   1     0.167         0.578                 NaN
+mvt_mix_h1_m5      0            28          1603               57                 57  10     0.357         0.565                 NaN
+                   1             5           315               63                 67   3     0.600         0.555                 NaN
+mvt_mix_h1_m10     0            31          1845               60                 60  14     0.452         0.577                 NaN
+                   1             2           163               82                 86   1     0.500         0.316                 NaN
+mvt_oracle_h1      0            28          1746               62                 62  15     0.536         0.513               0.786
+                   1             5           264               53                 57   1     0.200         0.325              -4.600
+mvt_oracle_h2      0            28          1708               61                 61  14     0.500         0.517               1.107
+                   1             2           141               70                 74   0     0.000         0.306              -2.500
+                   2             3           144               48                 56   1     0.333         0.273                 -15
+mvt_oracle_cal_h1  0            27          1670               62                 62  17     0.630         0.487               0.111
+                   1             6           428               71                 75   3     0.500         0.262              -1.833
+mvt_oracle_cal_h2  0            26          1613               62                 62  16     0.615         0.490              -0.962
+                   1             4           270               68                 72   1     0.250         0.308              -2.500
+                   2             3           148               49                 57   1     0.333         0.218                 -13
+
+GW6-38 without chips (the opponent played none): 32 gameweeks for the managers (opponents' real points 2024), 32 for the real team
+                    gameweeks  points  margin  W     D  L  H2H points  win rate  transfers  hits  hit points  mean pred  mean P(beat)  mean P mixture  Brier mixture  XI overlap
+real (69718)               32    2033   9.000 16 4.000 12          52     0.500        NaN   NaN         NaN        NaN           NaN             NaN            NaN         NaN
+blind                      32    1960     -64 16 1.000 15          49     0.500         33 0.000      -0.000         57         0.546           0.546          0.241       3.375
+blind_h1                   32    1869    -155 12 0.000 20          36     0.375         38 5.000         -20         58         0.559           0.559          0.248       3.812
+blind_h2                   32    1886    -138 12 0.000 20          36     0.375         38 5.000         -20         58         0.560           0.560          0.248       3.812
+mvt_mix                    32    2019  -5.000 19 0.000 13          57     0.594         33 0.000      -0.000         57         0.550           0.550          0.221       3.156
+mvt_mix_h1                 32    1877    -147 14 0.000 18          42     0.438         38 5.000         -20         58         0.561           0.561          0.247       3.625
+mvt_mix_h2                 32    1909    -115 15 0.000 17          45     0.469         38 5.000         -20         59         0.563           0.563          0.246       3.594
+mvt_mix_r50                32    1844    -180 13 1.000 18          40     0.406         33 0.000      -0.000         54         0.477           0.483          0.284       3.000
+mvt_mix_r60                32    2006     -18 16 0.000 16          48     0.500         33 0.000      -0.000         56         0.496           0.536          0.237       3.875
+mvt_mix_r70                32    1902    -122 15 1.000 16          46     0.469         33 0.000      -0.000         56         0.456           0.533          0.247       3.438
+mvt_mix_r80                32    1876    -148 13 2.000 17          41     0.406         33 0.000      -0.000         57         0.421           0.540          0.265       3.438
+mvt_mix_r90                32    1896    -128 12 2.000 18          38     0.375         33 0.000      -0.000         56         0.354           0.535          0.262       3.625
+mvt_mix_h1_r50             32    1989     -35 14 3.000 15          45     0.438         37 4.000         -16         58         0.560           0.561          0.284       3.844
+mvt_mix_h1_r60             32    1957     -67 16 1.000 15          49     0.500         36 3.000         -12         58         0.518           0.557          0.259       3.438
+mvt_mix_h1_r70             32    1920    -104 14 2.000 16          44     0.438         37 4.000         -16         58         0.478           0.553          0.272       3.500
+mvt_mix_h1_r80             32    1919    -105 17 0.000 15          51     0.531         36 3.000         -12         57         0.432           0.547          0.221       3.531
+mvt_mix_h1_r90             32    1994     -30 17 1.000 14          52     0.531         36 3.000         -12         57         0.364           0.534          0.249       3.188
+mvt_mix_h2_r50             32    1977     -47 14 2.000 16          44     0.438         38 5.000         -20         58         0.557           0.558          0.279       3.844
+mvt_mix_h2_r60             32    1965     -59 15 1.000 16          46     0.469         36 3.000         -12         58         0.521           0.560          0.269       3.594
+mvt_mix_h2_r70             32    1917    -107 14 2.000 16          44     0.438         38 5.000         -20         58         0.481           0.556          0.266       3.625
+mvt_mix_h2_r80             32    1907    -117 17 0.000 15          51     0.531         38 5.000         -20         58         0.433           0.550          0.222       3.500
+mvt_mix_h2_r90             32    1942     -82 16 2.000 14          50     0.500         38 5.000         -20         57         0.363           0.531          0.260       3.000
+mvt_mix_h1_r50_m0          32    2111      87 19 1.000 12          58     0.594         38 5.000         -20         58         0.552           0.553          0.222       3.969
+mvt_mix_h1_r50_m1          32    2111      87 19 1.000 12          58     0.594         38 5.000         -20         58         0.552           0.553          0.222       3.969
+mvt_mix_h1_r50_m5          32    1989     -35 17 0.000 15          51     0.531         36 3.000         -12         57         0.550           0.551          0.229       4.125
+mvt_mix_h1_r50_m10         32    1966     -58 16 0.000 16          48     0.500         35 2.000      -8.000         57         0.550           0.552          0.251       3.500
+mvt_cal_r50                32    1753    -271 11 1.000 20          34     0.344         33 0.000      -0.000         55         0.457           0.496          0.270       2.750
+mvt_cal_h1_r50             32    1997     -27 18 0.000 14          54     0.562         38 5.000         -20         58         0.511           0.553          0.260       3.750
+mvt_cal_h2_r50             32    2022  -2.000 18 0.000 14          54     0.562         39 6.000         -24         58         0.517           0.560          0.269       3.750
+mvt_mix_h1_m0              32    1877    -147 14 0.000 18          42     0.438         38 5.000         -20         58         0.561           0.561          0.247       3.625
+mvt_mix_h1_m1              32    1877    -147 14 0.000 18          42     0.438         38 5.000         -20         58         0.561           0.561          0.247       3.625
+mvt_mix_h1_m5              32    1878    -146 13 1.000 18          40     0.406         37 4.000         -16         58         0.552           0.552          0.255       3.438
+mvt_mix_h1_m10             32    1973     -51 15 1.000 16          46     0.469         36 2.000      -8.000         57         0.552           0.552          0.245       3.844
+mvt_oracle                 32    1979     -45 15 1.000 16          46     0.469         33 0.000      -0.000         56         0.472           0.529          0.233       3.281
+mvt_oracle_h1              32    1983     -41 16 0.000 16          48     0.500         37 4.000         -16         58         0.495           0.555          0.244       4.094
+mvt_oracle_h2              32    1980     -44 15 0.000 17          45     0.469         39 6.000         -24         58         0.495           0.554          0.234       4.031
+mvt_oracle_cal             32    2062      38 20 2.000 10          62     0.625         33 0.000      -0.000         55         0.425           0.511          0.243       3.812
+mvt_oracle_cal_h1          32    2066      42 20 1.000 11          61     0.625         38 5.000         -20         58         0.457           0.554          0.231       3.969
+mvt_oracle_cal_h2          32    2013     -11 18 1.000 13          55     0.562         41 8.000         -32         58         0.455           0.552          0.221       4.000
+blind_h1 - blind per gameweek: mean -2.84, sd 9.74, t -1.65
+blind_h1 - mvt_mix per gameweek: mean -4.69, sd 10.89, t -2.43
+blind_h2 - blind per gameweek: mean -2.31, sd 9.67, t -1.35
+blind_h2 - mvt_mix per gameweek: mean -4.16, sd 10.80, t -2.18
+mvt_mix - blind per gameweek: mean +1.84, sd 7.11, t +1.47
+mvt_mix_h1 - blind per gameweek: mean -2.59, sd 12.19, t -1.20
+mvt_mix_h1 - mvt_mix per gameweek: mean -4.44, sd 12.50, t -2.01
+mvt_mix_h2 - blind per gameweek: mean -1.59, sd 11.23, t -0.80
+mvt_mix_h2 - mvt_mix per gameweek: mean -3.44, sd 11.14, t -1.75
+mvt_mix_r50 - blind per gameweek: mean -3.62, sd 13.35, t -1.54
+mvt_mix_r50 - mvt_mix per gameweek: mean -5.47, sd 15.53, t -1.99
+mvt_mix_r60 - blind per gameweek: mean +1.44, sd 11.70, t +0.70
+mvt_mix_r60 - mvt_mix per gameweek: mean -0.41, sd 14.42, t -0.16
+mvt_mix_r70 - blind per gameweek: mean -1.81, sd 14.69, t -0.70
+mvt_mix_r70 - mvt_mix per gameweek: mean -3.66, sd 16.06, t -1.29
+mvt_mix_r80 - blind per gameweek: mean -2.62, sd 13.36, t -1.11
+mvt_mix_r80 - mvt_mix per gameweek: mean -4.47, sd 13.58, t -1.86
+mvt_mix_r90 - blind per gameweek: mean -2.00, sd 11.16, t -1.01
+mvt_mix_r90 - mvt_mix per gameweek: mean -3.84, sd 13.86, t -1.57
+mvt_mix_h1_r50 - blind per gameweek: mean +0.91, sd 10.46, t +0.49
+mvt_mix_h1_r50 - mvt_mix per gameweek: mean -0.94, sd 13.37, t -0.40
+mvt_mix_h1_r60 - blind per gameweek: mean -0.09, sd 10.20, t -0.05
+mvt_mix_h1_r60 - mvt_mix per gameweek: mean -1.94, sd 10.46, t -1.05
+mvt_mix_h1_r70 - blind per gameweek: mean -1.25, sd 10.55, t -0.67
+mvt_mix_h1_r70 - mvt_mix per gameweek: mean -3.09, sd 10.56, t -1.66
+mvt_mix_h1_r80 - blind per gameweek: mean -1.28, sd 11.06, t -0.66
+mvt_mix_h1_r80 - mvt_mix per gameweek: mean -3.12, sd 11.02, t -1.60
+mvt_mix_h1_r90 - blind per gameweek: mean +1.06, sd 13.62, t +0.44
+mvt_mix_h1_r90 - mvt_mix per gameweek: mean -0.78, sd 15.32, t -0.29
+mvt_mix_h2_r50 - blind per gameweek: mean +0.53, sd 9.80, t +0.31
+mvt_mix_h2_r50 - mvt_mix per gameweek: mean -1.31, sd 12.19, t -0.61
+mvt_mix_h2_r60 - blind per gameweek: mean +0.16, sd 9.85, t +0.09
+mvt_mix_h2_r60 - mvt_mix per gameweek: mean -1.69, sd 9.68, t -0.99
+mvt_mix_h2_r70 - blind per gameweek: mean -1.34, sd 10.33, t -0.74
+mvt_mix_h2_r70 - mvt_mix per gameweek: mean -3.19, sd 11.01, t -1.64
+mvt_mix_h2_r80 - blind per gameweek: mean -1.66, sd 11.30, t -0.83
+mvt_mix_h2_r80 - mvt_mix per gameweek: mean -3.50, sd 10.58, t -1.87
+mvt_mix_h2_r90 - blind per gameweek: mean -0.56, sd 14.40, t -0.22
+mvt_mix_h2_r90 - mvt_mix per gameweek: mean -2.41, sd 15.80, t -0.86
+mvt_mix_h1_r50_m0 - blind per gameweek: mean +4.72, sd 12.38, t +2.16
+mvt_mix_h1_r50_m0 - mvt_mix per gameweek: mean +2.88, sd 12.68, t +1.28
+mvt_mix_h1_r50_m1 - blind per gameweek: mean +4.72, sd 12.38, t +2.16
+mvt_mix_h1_r50_m1 - mvt_mix per gameweek: mean +2.88, sd 12.68, t +1.28
+mvt_mix_h1_r50_m5 - blind per gameweek: mean +0.91, sd 12.09, t +0.42
+mvt_mix_h1_r50_m5 - mvt_mix per gameweek: mean -0.94, sd 12.82, t -0.41
+mvt_mix_h1_r50_m10 - blind per gameweek: mean +0.19, sd 16.29, t +0.07
+mvt_mix_h1_r50_m10 - mvt_mix per gameweek: mean -1.66, sd 17.60, t -0.53
+mvt_cal_r50 - blind per gameweek: mean -6.47, sd 14.27, t -2.56
+mvt_cal_r50 - mvt_mix per gameweek: mean -8.31, sd 14.28, t -3.29
+mvt_cal_h1_r50 - blind per gameweek: mean +1.16, sd 11.88, t +0.55
+mvt_cal_h1_r50 - mvt_mix per gameweek: mean -0.69, sd 13.42, t -0.29
+mvt_cal_h2_r50 - blind per gameweek: mean +1.94, sd 12.87, t +0.85
+mvt_cal_h2_r50 - mvt_mix per gameweek: mean +0.09, sd 13.52, t +0.04
+mvt_mix_h1_m0 - blind per gameweek: mean -2.59, sd 12.19, t -1.20
+mvt_mix_h1_m0 - mvt_mix per gameweek: mean -4.44, sd 12.50, t -2.01
+mvt_mix_h1_m1 - blind per gameweek: mean -2.59, sd 12.19, t -1.20
+mvt_mix_h1_m1 - mvt_mix per gameweek: mean -4.44, sd 12.50, t -2.01
+mvt_mix_h1_m5 - blind per gameweek: mean -2.56, sd 9.01, t -1.61
+mvt_mix_h1_m5 - mvt_mix per gameweek: mean -4.41, sd 10.34, t -2.41
+mvt_mix_h1_m10 - blind per gameweek: mean +0.41, sd 14.07, t +0.16
+mvt_mix_h1_m10 - mvt_mix per gameweek: mean -1.44, sd 14.44, t -0.56
+mvt_oracle - blind per gameweek: mean +0.59, sd 10.86, t +0.31
+mvt_oracle - mvt_mix per gameweek: mean -1.25, sd 13.65, t -0.52
+mvt_oracle_h1 - blind per gameweek: mean +0.72, sd 10.86, t +0.37
+mvt_oracle_h1 - mvt_mix per gameweek: mean -1.12, sd 13.96, t -0.46
+mvt_oracle_h2 - blind per gameweek: mean +0.62, sd 11.34, t +0.31
+mvt_oracle_h2 - mvt_mix per gameweek: mean -1.22, sd 14.39, t -0.48
+mvt_oracle_cal - blind per gameweek: mean +3.19, sd 13.12, t +1.37
+mvt_oracle_cal - mvt_mix per gameweek: mean +1.34, sd 13.57, t +0.56
+mvt_oracle_cal_h1 - blind per gameweek: mean +3.31, sd 11.19, t +1.67
+mvt_oracle_cal_h1 - mvt_mix per gameweek: mean +1.47, sd 13.11, t +0.63
+mvt_oracle_cal_h2 - blind per gameweek: mean +1.66, sd 12.46, t +0.75
+mvt_oracle_cal_h2 - mvt_mix per gameweek: mean -0.19, sd 14.18, t -0.07
+                         gameweeks  points (net)  mean net points  mean gross points   W  win rate  mean P(beat)  vs 0-hit, per week
+manager            hits                                                                                                             
+blind_h1           0            27          1558               58                 58  11     0.407         0.571              -2.630
+                   1             5           311               62                 66   1     0.200         0.497              -4.000
+blind_h2           0            28          1618               58                 58  11     0.393         0.568              -1.750
+                   1             3           235               78                 82   1     0.333         0.492              -8.333
+                   2             1            33               33                 41   0     0.000         0.533               0.000
+mvt_mix_h1         0            27          1572               58                 58  13     0.481         0.571              -4.630
+                   1             5           305               61                 65   1     0.200         0.511              -3.400
+mvt_mix_h2         0            28          1643               59                 59  14     0.500         0.570              -3.143
+                   1             3           233               78                 82   1     0.333         0.488              -2.667
+                   2             1            33               33                 41   0     0.000         0.590                 -14
+mvt_mix_h1_r50     0            28          1698               61                 61  12     0.429         0.573               4.179
+                   1             4           291               73                 77   2     0.500         0.469               7.000
+mvt_mix_h1_r60     0            29          1768               61                 61  15     0.517         0.526              -3.138
+                   1             3           189               63                 67   1     0.333         0.437                  14
+mvt_mix_h1_r70     0            28          1633               58                 58  12     0.429         0.486              -0.393
+                   1             4           287               72                 76   2     0.500         0.422               7.250
+mvt_mix_h1_r80     0            29          1727               60                 60  16     0.552         0.438              -0.034
+                   1             3           192               64                 68   1     0.333         0.380                  15
+mvt_mix_h1_r90     0            29          1777               61                 61  15     0.517         0.368               3.276
+                   1             3           217               72                 76   2     0.667         0.317               1.000
+mvt_mix_h2_r50     0            28          1697               61                 61  12     0.429         0.570               4.143
+                   1             3           176               59                 63   1     0.333         0.484               7.333
+                   2             1           104              104                112   1     1.000         0.431              -5.000
+mvt_mix_h2_r60     0            29          1776               61                 61  14     0.483         0.530              -2.862
+                   1             3           189               63                 67   1     0.333         0.437                  14
+mvt_mix_h2_r70     0            29          1713               59                 59  13     0.448         0.479              -0.690
+                   1             1            48               48                 52   0     0.000         0.477               4.000
+                   2             2           156               78                 86   1     0.500         0.505                  16
+mvt_mix_h2_r80     0            29          1730               60                 60  16     0.552         0.438               0.069
+                   1             1            36               36                 40   0     0.000         0.351               0.000
+                   2             2           141               70                 78   1     0.500         0.402                  14
+mvt_mix_h2_r90     0            29          1732               60                 60  14     0.483         0.368               1.724
+                   1             1            69               69                 73   1     1.000         0.358               7.000
+                   2             2           141               70                 78   1     0.500         0.291              -5.500
+mvt_mix_h1_r50_m0  0            27          1741               64                 64  18     0.667         0.578                 NaN
+                   1             5           370               74                 78   1     0.200         0.416                 NaN
+mvt_mix_h1_r50_m1  0            27          1741               64                 64  18     0.667         0.578                 NaN
+                   1             5           370               74                 78   1     0.200         0.416                 NaN
+mvt_mix_h1_r50_m5  0            29          1735               60                 60  15     0.517         0.552                 NaN
+                   1             3           254               85                 89   2     0.667         0.525                 NaN
+mvt_mix_h1_r50_m10 0            30          1820               61                 61  15     0.500         0.554                 NaN
+                   1             2           146               73                 77   1     0.500         0.490                 NaN
+mvt_cal_h1_r50     0            27          1661               62                 62  16     0.593         0.526               9.370
+                   1             5           336               67                 71   2     0.400         0.428              -1.800
+mvt_cal_h2_r50     0            28          1713               61                 61  16     0.571         0.527               9.679
+                   1             2           168               84                 88   1     0.500         0.506               2.000
+                   2             2           141               70                 78   1     0.500         0.388              -3.000
+mvt_mix_h1_m0      0            27          1572               58                 58  13     0.481         0.571                 NaN
+                   1             5           305               61                 65   1     0.200         0.511                 NaN
+mvt_mix_h1_m1      0            27          1572               58                 58  13     0.481         0.571                 NaN
+                   1             5           305               61                 65   1     0.200         0.511                 NaN
+mvt_mix_h1_m5      0            28          1603               57                 57  10     0.357         0.565                 NaN
+                   1             4           275               69                 73   3     0.750         0.463                 NaN
+mvt_mix_h1_m10     0            30          1810               60                 60  14     0.467         0.567                 NaN
+                   1             2           163               82                 86   1     0.500         0.316                 NaN
+mvt_oracle_h1      0            28          1746               62                 62  15     0.536         0.513               0.786
+                   1             4           237               59                 63   1     0.250         0.370              -4.500
+mvt_oracle_h2      0            28          1708               61                 61  14     0.500         0.517               1.107
+                   1             2           141               70                 74   0     0.000         0.306              -2.500
+                   2             2           131               66                 74   1     0.500         0.374                 -12
+mvt_oracle_cal_h1  0            27          1670               62                 62  17     0.630         0.487               0.111
+                   1             5           396               79                 83   3     0.600         0.298               0.200
+mvt_oracle_cal_h2  0            26          1613               62                 62  16     0.615         0.490              -0.962
+                   1             4           270               68                 72   1     0.250         0.308              -2.500
+                   2             2           130               65                 73   1     0.500         0.287              -7.000
+
+Line-up model: tau_xi 0.53-0.67, tau_cap 0.50-1.01; squads per week median 2393, top squad share median 0.46, mass kept min 0.83, fallback weeks 0

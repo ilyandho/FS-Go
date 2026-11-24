@@ -1,0 +1,97 @@
+% Draft: Appendix, multiple entries in FantasyGo, moved from Chapter 4 (full text/ch4_stage1.tex, "Multiple entries").
+% The original text is kept; changes are marked "% CHANGED". Table and figure: tables_ch4/s1_portfolio.tex and
+% ch4_s1_portfolio.pdf, as in the original.
+
+\chapter{Multiple Entries in FantasyGo}
+\label{app:portfolio}
+
+% CHANGED: the opening, now that the main text uses one entry; and the note on the runs
+The single-entry results of Chapter~\ref{ch:results} are what~\cite{haugh2021play} would predict for their own method:
+their gains in top-heavy contests came from portfolios of $N=50$ entries, and with one entry the probability of winning
+a contest of about 260 entries is a few per cent per week, so a season of 29 contests cannot show an edge in wins.
+FantasyGo accepts many entries per manager: 1,808 of the 4,249 manager-gameweeks of 2023-24 had more than one entry, up
+to 40, and 78\% of the contests were won by a manager with several entries. We therefore implement their Algorithm~7,
+the greedy portfolio without backtracking (Algorithm~\ref{alg:portfolio}). These runs use the earlier covariance of one
+correlation per position pair and the single shift of the benchmark, not the factor covariance and per-place shifts of
+the main text.
+
+\begin{algorithm}[ht]
+	\caption{Top-heavy optimization for $N$ entries (Haugh and Singal's Algorithm~7)}
+	\label{alg:portfolio}
+	\begin{algorithmic}[1]
+		\Require $\mathbb{W}$, $N$, $\gamma$, $\Lambda$, $\mu_\delta$, $\Sigma_\delta$, $\sigma_{\delta,G^{(r')}}$, Monte Carlo
+		samples of $\delta$ and of the field's scores, the payout $R_d$ of each rank $d$
+		\State $W^* \gets \emptyset$
+		\For{$i = 1,\dots,N$}
+		\ForAll{$\lambda\in\Lambda$}
+		\State $w_\lambda \gets \arg\max_{w\in\mathbb{W}} \{w^\top\mu_\delta + \lambda(w^\top\Sigma_\delta w - 2w^\top\sigma_{\delta,G^{(r')}})\}$
+		\EndFor
+		\State $\lambda^* \gets \arg\max_{\lambda\in\Lambda} R(W^*\cup\{w_\lambda\})$ \Comment{largest gain in expected payout}
+		\State $W^*\gets W^*\cup\{w_{\lambda^*}\}$
+		\State $\mathbb{W}\gets \mathbb{W}\cap\{w: x^\top x_{\lambda^*}\le\gamma\}$ \Comment{at most $\gamma$ players shared}
+		\EndFor
+		\State \Return $W^*$
+	\end{algorithmic}
+\end{algorithm}
+
+Here $R(W)$ is the expected payout of the portfolio $W$, estimated on the same Monte Carlo draws as the frontier: in
+each draw, our entries and the simulated field are ranked together, and each of our entries receives the payout of its
+rank, taken from the latest earlier contest. Following~\cite{haugh2021play}, the risk-seeking sign is used throughout
+(their Assumption~5.1: the entries are out of the money), $\sigma_{\delta,G^{(r')}}$ is taken at $r=0.99$ (their
+Assumption~5.2: about the same for every paid rank), and $\gamma=C-3$, which is $\gamma=8$ for $C=11$ players. We use
+$N\le40$ (FantasyGo's apparent limit), $\Lambda=\{0, 0.01, 0.02, 0.05, 0.1\}$ and a time limit of 15 seconds per
+solve. The benchmark portfolio is the same greedy chain with $\Lambda=\{0\}$: the highest expected points subject to
+the same diversification, as in~\cite{haugh2021play}. Since the chain is greedy, the first $n$ entries of the 40-entry
+portfolio are the $n$-entry portfolio.
+
+\paragraph{Prizes and fees.} The entry fee is R20. The prize pool was R9,500 plus R17.81 per entry in gameweeks 2--21
+and a flat guaranteed R9,500 from gameweek 26, so an average entry received 2.26 times its fee over the evaluated
+contests. Prizes are paid to the top ten: 40\%, 25\%, 12.5\%, 7.5\%, 5\%, 3\%, 2.5\%, 2\%, 1.5\% and 1\% of the pool. Our
+entries are inserted into the real ranking of each contest (the real entries behind them move down) and paid on
+the real pool, with our own entries' contribution added where the pool grew with entries.
+
+\begin{table}[ht]
+	\centering
+	\caption{2023-24, portfolios of $N$ entries per contest (Algorithm~\ref{alg:portfolio}), 29 contests. Wins and
+		top 3: contests in which the best entry reached them; prizes on the top-10 payout; fees at R20 per entry.}
+	\label{tab:s1-portfolio}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r r r}
+		\toprule
+		Portfolio & $N$ & Wins & Top 3 & Median best rank & Prizes (R) & Fees (R) & Prizes / fees & Without GW9 \\
+		\midrule
+		\tabinput{tables_ch4/s1_portfolio.tex}
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_s1_portfolio.pdf}
+	\caption{2023-24, portfolios of $N$ entries: contests with an entry in the top three, the median rank of the best
+		entry, and prizes over fees on the top-10 payout (dotted, open markers: without gameweek 9).}
+	\label{fig:s1-portfolio}
+\end{figure}
+
+% CHANGED: "the single entry results" are those of Chapter 4
+Table~\ref{tab:s1-portfolio} and Figure~\ref{fig:s1-portfolio} report the portfolios. With one entry the results are
+close to those of Chapter~\ref{ch:results}. With 10 to 40 entries, both portfolios reach the top three in two to six
+contests and win one or two, far more than one entry does. The strategic portfolio chose $\lambda^*>0$ for 991 of its
+1,160 entries, most often $\lambda=0.05$; its entries score fewer points than the benchmark's (60 against 64 per entry
+at $N=40$), but its best entry ranks higher: at $N=40$ its median best rank is 18 against 34, and it reached the top
+three in six contests (gameweeks 9, 10, 26, 28, 29 and 35, winning 9 and 29) against the benchmark's five (9, 20, 26, 31
+and 35, winning 9 and 26). This is the effect reported by~\cite{haugh2021play}: diversified, risk-seeking entries give
+more chances at the very top.
+
+In rand, every portfolio of 10 or more entries made a profit over the season, but that rests on the generous pools and
+on one week. Gameweek 9, which both portfolios won with the baseline's team, is worth R9,551--R14,790 to them; without
+it, only the 20-entry portfolios pay their fees (strategic 1.23, benchmark 1.05), every other portfolio of five or
+more entries returns 0.40--0.87 of its fees, and a single entry returns 0.54 (benchmark) or nothing (strategic). The
+strategic portfolio does better than the benchmark without gameweek 9 at $N=20$ and $N=40$ (1.23 against 1.05, 0.87
+against 0.69), and worse at $N\le10$. Since an average entry received 2.26 times its fee, no portfolio beat the field
+once gameweek 9 is left out.
+
+The return falls beyond $N=20$. Only ten places are paid in a field of about 260, so further entries mostly compete with
+our own entries for the same places. In the contests of~\cite{haugh2021play}, with about 200,000 entries and payouts
+down to rank 50,000, 50 entries are 50 nearly independent chances; in a FantasyGo contest they are not.

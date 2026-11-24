@@ -5,7 +5,8 @@ from structural.py instead of the direct models. Choose the team w that maximize
 
   delta      the players' uncertain points, N(mu_delta, Sigma_delta)
   mu_delta   pred, the structural model's expected points (includes the chance of not playing)
-  Sigma      diag(sigma) rho diag(sigma): sigma = sd of each player's past errors (total_points - pred), rho one
+  Sigma      Settings.sigma = "factor" (default): the 2024-25 one-factor team model B B' + D, as h2h.build_mu_sigma;
+             "pairs": diag(sigma) rho diag(sigma): sigma = sd of each player's past errors (total_points - pred), rho one
              correlation per (same team / opponents, position pair), pooled over earlier gameweeks (Appendix C)
   W_o        the contest field: simulated with the team generator and the league selection model
              (field="simulated"), or the previous gameweek's real FantasyGo teams (field="previous"). The
@@ -109,10 +110,23 @@ class Settings:
     )
     # "mv": the lambda* team of the mean-variance frontier (Haugh & Singal's approximation); "saa": the team that beats
     # G^(r') in the most of n_saa Monte Carlo scenarios (sample average approximation of Prob(beat) itself, solve_saa),
-    # drawn apart from the n_mc draws its Prob(beat) is then estimated on
+    # drawn apart from the n_mc draws its Prob(beat) is then estimated on; "topheavy": Haugh & Singal's Algorithm 4
+    # for a top-heavy contest (FantasyGo pays the top places): always the variance-seeking frontier
+    # mu'w + lambda (w'Sigma w - 2 w'cov(delta, G)), cov averaged over the paid places' order statistics (their
+    # Assumption 5.2), lambda* = the most expected prize money over the payout table of the previous contest
+    # (topheavy_payout); G corrected per paid place (topheavy_correction); r_pct only names the run and sets the
+    # report's target rank (0.96 ~ the 10th of ~230 entries)
     objective: str = "mv"
+    # Sigma_delta: "factor" = the 2024-25 one-factor team model, B B' + D (h2h.team_loadings: same-club correlation
+    # a_p a_q, none across clubs); "pairs" = one correlation per (same team / opponents, position pair), nearest PSD
+    sigma: str = "factor"
     n_saa: int = 1000
     saa_time_limit: int = 180
+    # Chapter 4.7, the optimizer's curse: sigma_shrink pulls each player's error variance to his position's median by
+    # the empirical-Bayes weight (player_std); track_k lets the lambda > 0 teams differ from the week's lambda = 0
+    # (blind) team in at most track_k players (a tracking constraint, Jagannathan & Ma's caps as shrinkage)
+    sigma_shrink: bool = False
+    track_k: int = None
 
     def cache(self):
         """Result file for these settings (the generator settings are the defaults unless named; the "_gurobi"
@@ -120,9 +134,11 @@ class Settings:
         hist = f"_history_{'+'.join(self.history)}" if self.history else ""
         objective = "" if self.objective == "mv" else f"_{self.objective}"
         nfix = "_nfix" if self.fixture_tilt else ""
+        sig = "_factor" if self.sigma == "factor" else ""
+        extra = ("_sshrink" if self.sigma_shrink else "") + (f"_track{self.track_k}" if self.track_k is not None else "")
         return (
             Path(config.paths(self.season).mvt_dir)
-            / f"mvt_{self.field}_r{round(self.r_pct * 100)}{hist}{objective}{nfix}_gurobi.pkl"
+            / f"mvt_{self.field}_r{round(self.r_pct * 100)}{hist}{objective}{nfix}{sig}{extra}_gurobi.pkl"
         )
 
 
@@ -249,15 +265,29 @@ def match_errors(hist):
     return (hist["total_points"] - hist["pred"]) / np.sqrt(n)
 
 
-def player_std(players, hist, min_history):
+def player_std(players, hist, min_history, shrink=False):
     """sd of each player's past errors per match, times sqrt(his fixtures in the gameweek); his position's median
-    with fewer than min_history gameweeks, or the position's pooled error variance when no player has enough yet."""
+    with fewer than min_history gameweeks, or the position's pooled error variance when no player has enough yet.
+    shrink: each player's variance v (from n matches) pulled to the median m of players of his position and fifth of
+    the week's mu by the empirical-Bayes weight noise / (noise + tau2), noise = 2 v^2 / (n - 1) (the sampling variance
+    of a variance) and tau2 that group's spread of true variances, Var(v) - mean(noise) (floor 0: the median)."""
     errors = match_errors(hist)
-    var = errors.groupby(hist["fpl_id"]).agg(["var", "size"])
-    var = var.loc[var["size"] >= min_history, "var"].reindex(players.index)
+    stats = errors.groupby(hist["fpl_id"]).agg(["var", "size"])
+    var = stats.loc[stats["size"] >= min_history, "var"].reindex(players.index)
     pos_median = var[var > 0].groupby(players["pos"]).median()
     pooled = errors.groupby(hist["pos"]).var()
     pos_median = pos_median.reindex(pooled.index).fillna(pooled)
+    if shrink:  # the target and tau2 per (position, fifth of the week's mu within it): like players, not the bench
+        n_obs = stats["size"].reindex(players.index)
+        noise = 2 * var ** 2 / (n_obs - 1).clip(lower=1)
+        grp = players["pos"] + "_" + players.groupby("pos")["pred"].transform(
+            lambda x: pd.qcut(x.rank(method="first"), 5, labels=False)).astype(str)
+        ok = var > 0
+        target = var[ok].groupby(grp[ok]).median()
+        tau2 = (var[ok].groupby(grp[ok]).var() - noise[ok].groupby(grp[ok]).mean()).clip(lower=0)
+        wgt = (noise / (noise + grp.map(tau2))).fillna(1)
+        m = grp.map(target)
+        var = var.where(var.isna() | ~ok | m.isna(), (1 - wgt) * var + wgt * m)
     n = players["n_fixtures"].to_numpy() if "n_fixtures" in players.columns else 1
     return np.sqrt(var.where(var > 0, players["pos"].map(pos_median)).to_numpy() * n)
 
@@ -267,8 +297,17 @@ def build_mu_sigma(gw, inp, s):
     preds = inp.preds
     players = preds[preds["round"] == gw].drop_duplicates("fpl_id").set_index("fpl_id")
     hist = preds[preds["round"] < gw]
-    rho = correlation_table(hist, inp.opponents, s.min_history)["rho"]
-    std = player_std(players, hist, s.min_history)
+    table = correlation_table(hist, inp.opponents, s.min_history)
+    std = player_std(players, hist, s.min_history, shrink=s.sigma_shrink)
+    if s.sigma == "factor":  # as h2h.build_mu_sigma: club factor with loading sd * a_pos, the rest idiosyncratic
+        from h2h import team_loadings
+
+        a = players["pos"].map(team_loadings(table)).to_numpy()
+        clubs = sorted(players["team"].unique())
+        B = np.zeros((len(players), len(clubs)))
+        B[np.arange(len(players)), [clubs.index(c) for c in players["team"]]] = std * a
+        return players, players["pred"].to_numpy(), B @ B.T + np.diag(std ** 2 * (1 - a ** 2))
+    rho = table["rho"]
     pos, team = players["pos"].to_numpy(), players["team"].to_numpy()
     week = inp.opponents[inp.opponents["round"] == gw]
     plays = set(zip(week["team"], week["opp"]))
@@ -664,20 +703,25 @@ def g_correction(gw, inp, s, verbose=False):
     week's FantasyGo picks) do not recover it. Neither correction changes cov(delta, G), so the frontier is the same;
     they change Prob(beat) and lambda*. Each gameweek's gap is cached in mvt_dir/g_gaps_r{pct}.pkl."""
     nfix = "_nfix" if s.fixture_tilt else ""
+    sig = "_factor" if s.sigma == "factor" else ""
+    shr = "_sshrink" if s.sigma_shrink else ""
     path = (
         Path(config.paths(s.season).mvt_dir)
-        / f"g_gaps_r{round(s.r_pct * 100)}{nfix}_gurobi.pkl"
+        / f"g_gaps_r{round(s.r_pct * 100)}{nfix}{sig}{shr}_gurobi.pkl"
     )
     key = {
         k: v
         for k, v in asdict(s).items()
-        if not k.startswith("g_") and k not in ("team_shift", "polish") + SAA_SETTINGS
+        if not k.startswith("g_") and k not in ("team_shift", "polish", "track_k") + SAA_SETTINGS
     }
+    if not s.sigma_shrink:  # made before the setting existed
+        key.pop("sigma_shrink", None)
     cache = inp.__dict__.get("_g_gaps")
     if cache is None or cache["settings"] != key:
         cache = pickle.loads(path.read_bytes()) if path.exists() else None
         if cache is not None:
             cache["settings"].pop("solver", None)  # a setting of the SCIP version
+            cache["settings"].setdefault("sigma", "pairs")  # made before the factor model
         if (
             cache is None
             or cache["settings"] != key
@@ -730,6 +774,82 @@ def g_correction(gw, inp, s, verbose=False):
         max(1.0, 1 + trust * (k_raw - 1)) if s.g_widen else 1.0
     )  # widened only, never narrowed
     return float(shift), float(widen)
+
+
+def monte_carlo_top(mu, sigma, W_o, s, rng, n_top, correction=(0.0, 1.0)):
+    """Draws of delta and the field's n_top best scores per draw (descending), all shifted by the same amount and
+    widened by the same independent noise per draw (g_correction, measured at s.r_pct), and cov(delta, G) averaged
+    over the top min(n_top, 10) places (Haugh & Singal's Assumption 5.2)."""
+    delta = rng.multivariate_normal(mu, sigma, size=s.n_mc, method="eigh")
+    scores = delta @ W_o.T
+    n_top = min(n_top, scores.shape[1])
+    T = -np.sort(-scores, axis=1)[:, :n_top]
+    shift, widen = correction
+    if widen > 1:
+        T = T + rng.normal(0.0, np.sqrt(widen**2 - 1) * T[:, min(9, n_top - 1)].std(), size=(len(T), 1))
+    T = T + shift
+    k = min(10, n_top)
+    cov = np.mean([((delta - mu) * (T[:, d] - T[:, d].mean())[:, None]).mean(axis=0) for d in range(k)], axis=0)
+    return delta, T, cov
+
+
+def topheavy_place_gap(t, inp, s):
+    """Contest gameweek t's real 1st-10th best scores minus the mean of the unshifted simulated ones (the field,
+    draws and seed of run_gameweek(t)), as a vector of 10."""
+    rng = np.random.default_rng(s.seed + t)
+    players, mu, sigma = build_mu_sigma(t, inp, s)
+    W_o = field_matrix(t, players, inp, s, rng)
+    _, T, _ = monte_carlo_top(mu, sigma, W_o, s, rng, 10)
+    real = inp.managers.loc[inp.managers["gameweek"] == t, "points"].sort_values(ascending=False).to_numpy()[:10]
+    return real - T.mean(axis=0)
+
+
+def topheavy_correction(gw, inp, s, verbose=False):
+    """Fix 2 (calibration_check_fg.py): a shift per paid place, from the contest gameweeks before gw (one fixture per
+    team, as g_correction): shrink * mean over them of [place gap (topheavy_place_gap) - (base team's actual -
+    predicted)], shrink = n / (n + s.g_shrink). Returns 10 shifts (1st..10th; the 10th's is used beyond it).
+    Cached per gameweek in mvt_dir/topheavy_gaps{nfix}{sig}_gurobi.pkl."""
+    g_correction(gw, inp, s, verbose)  # fills inp._g_gaps["base"] (the base team's gap) for the weeks before gw
+    nfix = "_nfix" if s.fixture_tilt else ""
+    sig = "_factor" if s.sigma == "factor" else ""
+    shr = "_sshrink" if s.sigma_shrink else ""
+    path = Path(config.paths(s.season).mvt_dir) / f"topheavy_gaps{nfix}{sig}{shr}_gurobi.pkl"
+    key = {k: v for k, v in asdict(s).items()
+           if not k.startswith("g_") and k not in ("team_shift", "polish", "r_pct", "track_k") + SAA_SETTINGS}
+    if not s.sigma_shrink:  # made before the setting existed
+        key.pop("sigma_shrink", None)
+    cache = pickle.loads(path.read_bytes()) if path.exists() else None
+    if cache is None or cache["settings"] != key:
+        cache = {"settings": key, "gaps": {}}
+    o = inp.opponents
+    double = set(o.groupby(["round", "team"]).size().loc[lambda x: x > 1].index.get_level_values(0))
+    weeks = [t for t in inp.contest_gws if s.first_gw <= t < gw and t not in double]
+    for t in weeks:
+        if t not in cache["gaps"]:
+            cache["gaps"][t] = topheavy_place_gap(t, inp, s)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(pickle.dumps(cache))
+    if not weeks:
+        return np.zeros(10)
+    base = inp._g_gaps["base"]
+    net = np.array([cache["gaps"][t] - (base[t][1] - base[t][0]) for t in weeks])
+    return len(weeks) / (len(weeks) + s.g_shrink) * net.mean(axis=0)
+
+
+def topheavy_payout(gw, inp):
+    """The prize per rank (descending, positive prizes only) of the latest contest before gw: known at the deadline,
+    unlike gw's own (its pool depends on gw's entries)."""
+    prev = last_contest_before(gw, inp)
+    f = inp.managers[inp.managers["gameweek"] == prev].sort_values("points", ascending=False)
+    pr = f["prize"].to_numpy(dtype=float)
+    return pr[pr > 0]
+
+
+def expected_prize(F, T, prizes):
+    """Mean prize when our score is F (per draw) and the field's best scores are T: rank = 1 + the field teams above."""
+    above = (T > F[:, None]).sum(axis=1)
+    padded = np.append(prizes, 0.0)
+    return float(padded[np.minimum(above, len(prizes))].mean())
 
 
 def monte_carlo(mu, sigma, W_o, s, rng, correction=(0.0, 1.0)):
@@ -821,8 +941,9 @@ def improve(picks, cands, mu, sigma, cov_delta_G, lam, sense):
 _GUROBI_ENV = None
 
 
-def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense):
-    """The MIQP: (team or None, status). The nonconvex sign (sense = -1) is Gurobi's nonconvex MIQP."""
+def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense, base_idx=None):
+    """The MIQP: (team or None, status). The nonconvex sign (sense = -1) is Gurobi's nonconvex MIQP. base_idx (with
+    s.track_k): at least XI_SIZE - track_k of these candidates picked."""
     import gurobipy as gp
 
     global _GUROBI_ENV
@@ -849,6 +970,8 @@ def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense):
         m.addConstr(pick[idx].sum() <= high)
     for team in np.unique(club):
         m.addConstr(pick[np.where(club == team)[0]].sum() <= MAX_PER_TEAM)
+    if base_idx is not None and s.track_k is not None:
+        m.addConstr(pick[np.asarray(base_idx)].sum() >= XI_SIZE - s.track_k)
     eigvals, eigvecs = np.linalg.eigh(sigma)
     keep = eigvals > 1e-9 * eigvals.max()
     L = eigvecs[:, keep] * np.sqrt(eigvals[keep])
@@ -873,10 +996,11 @@ def _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense):
     )[pk], status
 
 
-def solve_for_lambda(cands, mu, sigma, cov_delta_G, lam, s, sense=1, start_teams=()):
-    """The MIQP's team for lambda (Gurobi), polished by swap-improvement (improve) from its solution and start_teams."""
+def solve_for_lambda(cands, mu, sigma, cov_delta_G, lam, s, sense=1, start_teams=(), base_idx=None):
+    """The MIQP's team for lambda (Gurobi), polished by swap-improvement (improve) from its solution and start_teams.
+    With base_idx and s.track_k, a polished team that breaks the tracking constraint is not used."""
     n = len(cands)
-    team, status = _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense)
+    team, status = _miqp_gurobi(cands, mu, sigma, cov_delta_G, lam, s, sense, base_idx)
     starts = [t.index.to_numpy() for t in start_teams if t is not None]
     if team is not None:
         starts = [team.index.to_numpy()] + starts
@@ -897,6 +1021,8 @@ def solve_for_lambda(cands, mu, sigma, cov_delta_G, lam, s, sense=1, start_teams
         if team_objective(w0, mu, sigma, cov_delta_G, lam, sense) >= best_obj - 1e-9:
             return team, status
     picked = best_w > 0
+    if base_idx is not None and s.track_k is not None and picked[np.asarray(base_idx)].sum() < XI_SIZE - s.track_k:
+        return team, status  # the polish left the tracking set: keep the solver's team (None if it had none)
     team = cands.assign(w=best_w, captain=best_w == CAPTAIN, vice=best_w == VICE)[
         picked
     ]
@@ -994,14 +1120,22 @@ def run_gameweek(gw, inp, s, verbose=True, teams=None):
         if teams is None
         else teams_matrix(teams, players)
     )
-    delta, G, cov_delta_G = monte_carlo(
-        mu, sigma, W_o, s, rng, g_correction(gw, inp, s, verbose)
-    )
+    topheavy = s.objective == "topheavy"
+    if topheavy:
+        prizes = topheavy_payout(gw, inp)
+        delta, T, cov_delta_G = monte_carlo_top(mu, sigma, W_o, s, rng, len(prizes))
+        per = topheavy_correction(gw, inp, s, verbose)  # fix 2: one shift per paid place
+        T = T + np.concatenate([per, np.full(max(T.shape[1] - 10, 0), per[-1])])[: T.shape[1]]
+        G = T[:, min(9, T.shape[1] - 1)]  # the 10th-best field score: Prob(beat) for the report
+    else:
+        delta, G, cov_delta_G = monte_carlo(
+            mu, sigma, W_o, s, rng, g_correction(gw, inp, s, verbose)
+        )
     idx = shortlist(players, s.shortlist)
     cands = players.reset_index().iloc[idx].reset_index(drop=True)
     mu_c, sigma_c, cov_c = mu[idx], sigma[np.ix_(idx, idx)], cov_delta_G[idx]
 
-    frontier, teams, sense = [], {}, 1
+    frontier, teams, sense = [], {}, (-1 if topheavy else 1)  # topheavy: out of the money (Assumption 5.1)
     for lam in s.lambda_grid:
         team, status = solve_for_lambda(
             cands,
@@ -1012,14 +1146,16 @@ def run_gameweek(gw, inp, s, verbose=True, teams=None):
             s,
             sense,
             start_teams=list(teams.values())[-1:],
+            base_idx=teams[0.0].index.to_numpy() if (s.track_k is not None and 0.0 in teams) else None,
         )
         if team is None:
             continue
         w = np.zeros(len(cands))
         w[team.index] = team["w"]
-        if lam == 0:
+        if lam == 0 and not topheavy:
             sense = 1 if mu_c @ w - G.mean() >= 0 else -1  # minus lambda when mu_Y >= 0
-        Y = delta[:, idx] @ w - G
+        F = delta[:, idx] @ w
+        Y = F - G
         frontier.append(
             {
                 "lambda": lam,
@@ -1027,11 +1163,12 @@ def run_gameweek(gw, inp, s, verbose=True, teams=None):
                 "prob_beat": (Y > 0).mean(),
                 "mean": mu_c @ w,
                 "sd": np.sqrt(w @ sigma_c @ w),
+                **({"exp_prize": expected_prize(F, T, prizes)} if topheavy else {}),
             }
         )
         teams[lam] = team
     frontier = pd.DataFrame(frontier)
-    best = frontier.loc[frontier["prob_beat"].idxmax(), "lambda"]
+    best = frontier.loc[frontier["exp_prize" if topheavy else "prob_beat"].idxmax(), "lambda"]
     if (
         s.objective == "saa"
     ):  # fitted on its own scenarios, Prob(beat) estimated on the n_mc draws above
@@ -1111,6 +1248,9 @@ def run(s: Settings, gws=None, recompute=False, verbose=True):
     cache["settings"].pop("solver", None)  # a setting of the SCIP version
     for k in SAA_SETTINGS:  # added later, with these defaults
         cache["settings"].setdefault(k, asdict(Settings())[k])
+    cache["settings"].setdefault("sigma", "pairs")  # made before the factor model
+    cache["settings"].setdefault("sigma_shrink", False)  # made before the optimizer's-curse options
+    cache["settings"].setdefault("track_k", None)
     if cache["settings"] != asdict(s):
         raise ValueError(
             f"{path} was made with other settings; delete it or pass recompute=True"
@@ -1375,9 +1515,13 @@ def main():
     parser.add_argument(
         "--objective",
         default="mv",
-        choices=["mv", "saa"],
-        help="mv: lambda* of the mean-variance frontier; saa: maximize Prob(beat) on scenarios",
+        choices=["mv", "saa", "topheavy"],
+        help="mv: lambda* of the mean-variance frontier; saa: maximize Prob(beat) on scenarios; topheavy: Haugh & "
+        "Singal's Algorithm 4 (variance-seeking frontier, lambda* by expected prize money)",
     )
+    parser.add_argument("--sigma", default="factor", choices=["factor", "pairs"])
+    parser.add_argument("--sigma-shrink", action="store_true", help="empirical-Bayes shrinkage of sigma_p")
+    parser.add_argument("--track-k", type=int, help="lambda > 0 teams differ from the blind team in <= k players")
     parser.add_argument("--recompute", action="store_true")
     args = parser.parse_args()
     s = Settings(
@@ -1386,6 +1530,9 @@ def main():
         field=args.field,
         r_pct=args.r_pct,
         objective=args.objective,
+        sigma=args.sigma,
+        sigma_shrink=args.sigma_shrink,
+        track_k=args.track_k,
     )
     gws = None
     if args.gws:

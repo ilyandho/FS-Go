@@ -1,0 +1,349 @@
+% Draft: the opponent model, edited from the original Section 3.2 "Modeling Opponents' team selection" (the original
+% text is kept; obvious spelling slips are fixed). Every change from the original is marked "% CHANGED" (what the runs
+% used differs from the original text) or "% NEW" (an addition). Labels are the original ones, plus labels for the new
+% parts. References to Chapter 1 (thm:sklar, eqn:baye_4, Eq:c_vine_density, Eq:AIC) resolve in the full thesis.
+
+\section{Modeling Opponents' team selection} \label{sec:benchmark}
+	Each team has $C=15$ positions which must consist of 2 goalkeepers ($g$), 5 defenders ($d$), 5 midfielders ($m$)
+	and 3 forwards ($f$).
+
+	Let $w_o = (w^g,w^d,w^m,w^f)$; $w^g$ denotes the goalkeeper component of $w_o$, $w^d$ denotes the defender component
+	of $w_o$, etc., and we refer to them as the positional marginals of $w_o$. If there are $P_g$ goalkeepers available
+	for selection, then $w_o^g \in \{0,1\}^{P_g}$ and exactly 2 components of $w_o^g$ will be 1 for any feasible $w_o$.
+	Hence $P_g+P_d+P_m+P_f=P$ since there are $P$ athletes in total available for selection.
+
+	Using Sklar's theorem \ref{thm:sklar}, we can model the distribution of $w_o$. We can then write
+	\begin{equation}\label{Eq:sklarapp}
+		F_{w_o}(w^g_o,w^d_o,w^m_o,w^f_o) = C(F_g(w^g_o),F_d(w^d_o),F_m(w^m_o),F_f(w^f_o)),
+	\end{equation}
+	where $F_{w_o}$ denotes the CDF of $w_o$, $F_g, F_d, F_m$ and $F_f$ represent the margin CDFs of $w_o^g, w_o^d,
+	w_o^m$ and $w_o^f$ respectively, and $C$ is the copula of $w_o^g,w_o^d,w_o^m,w_o^f$. $C$, which is only defined on
+	$Range(F_g)\times \dots \times Range(F_f)$, models the dependence structure of the positional marginals.
+
+	Using Sklar's theorem in (\ref{Eq:sklarapp}), in order to determine the distribution of $w_o$, we now only need to
+	deal with 2 separate sub-problems:
+	\begin{enumerate}
+		\item[(i).] Modeling and estimating the positional marginals $F_g, F_d, F_m$ and $F_f$.
+		\item[(ii).] Modeling and estimating the copula of $w_o^g,w_o^d,w_o^m,w_o^f$.
+	\end{enumerate}
+	% NEW: the line-up step
+	A squad is not yet a score: the opponent also chooses which eleven to start and whom to captain, a third step that
+	we model after the squad.
+
+	\subsection{Estimating positional margins} \label{sec:positional_margins} \label{sec:selection}
+		Modelling the positional margins for the opponent means we are tracking the opponent's squad transition through
+		the gameweeks. To do this, we employ a two-stage Bayesian hierarchical model. First, we estimate the
+		cross-sectional parameters for the league. These parameters then serve as the league baseline, or prior, for the
+		longitudinal parameter estimation of the opponent's team selection.
+
+		\subsubsection{The Cross-sectional League Baseline (Prior)}
+		Here, we pool the team selection data of all the league managers for a specific gameweek $t$. Let $j \in
+		\{g,d,m,f\}$ be the positions in the squad, $N_j$ be the number of players in position $j$, and $p_j =
+		\{p_j^k\}_{k=1}^{P_j}$ lie on the simplex in $\mathbb{R}^{P_j}$.
+
+		If $p_{j,t} \sim Dir(\alpha^{league}_{j,t})$, where $Dir (\alpha^{league}_j)$ denotes the Dirichlet distribution
+		with parameter vector $\alpha^{league}_j$, a random opponent selects a player $k_j$ with probability $p_j^{k_j}$
+		for $k_j = 1, \dots, P_j$. The chosen players follow a $Multinomial(N_j, p_j)$.
+
+		Using Bayesian Dirichlet-Multinomial modelling, we estimate the league population parameters $\beta^{league}$
+		across the market covariates $X_t$ so that
+		% CHANGED: the intercept c, as in the fitted model
+		\begin{equation}\label{eq:alpha_league}
+			\alpha_{j,t}^{league} = \exp\left(c_j + \beta_{j}^{league} X_{j,t} \right),
+		\end{equation}
+		where $X_{j,t}$ is a matrix of observable independent variables about the features specific to the players in
+		position $j$, standardised, and the intercept $c_j$ sets the concentration $\alpha_{j,t,0} = \sum_k
+		\alpha_{j,t,k}$, i.e. how much the managers' selections disperse around the mean shares. This parameter
+		$\alpha_{j,t}^{league}$ is completely memoryless.
+
+		For player $k$, $$ \alpha_{j,t, k}^{league} = \exp\left(c_j + \beta_{j}^{league} X_{j,t, k} \right).$$
+
+		% CHANGED: the likelihood is the Dirichlet-Multinomial of the league's owner counts (the shares p_{j,t} are
+		% integrated out, not observed), and the priors are the weakly informative normals of the fitted model (the
+		% original stated a U[0,1] prior and a Dirichlet density of the shares)
+		The data of week $t$ are the owner counts $n_{j,t} = (n_{j,t,k})_k$: the number of the league's managers who own
+		player $k$, out of $N_{j,t} = \sum_k n_{j,t,k}$ squad places of position $j$ (with 20 managers and 15 places,
+		300 places in all). Given $\alpha^{league}_{j,t}$, the counts follow the Dirichlet-Multinomial distribution
+		(Section 1.6), the multinomial with the shares $p_{j,t}$ integrated out.
+
+		\begin{thm}
+			Given the weakly informative priors $\beta^{league}_{j} \sim N(0, I)$ and $c_j \sim N(0, 5^2)$, and the
+			owner counts of weeks $t=1$ to $t=T-1$, where $T$ is the week for which we are estimating the $p_j$, the
+			posterior distribution of $(\beta_j^{league}, c_j)$ satisfies
+			\begin{equation}\label{Eq:beta_league}
+				p(\beta_j^{league}, c_j \mid \{ n_{j,t}\}_{t=1}^{T-1}) \propto p(\beta_j^{league})\, p(c_j)
+				\prod_{t=1}^{T-1} \frac{\Gamma(\alpha_{j,t,0})}{\Gamma(N_{j,t} + \alpha_{j,t,0})}
+				\prod_{k=1}^{P_j}\frac{\Gamma(n_{j,t,k} + \alpha_{j,t,k})}{\Gamma(\alpha_{j,t,k})} .
+			\end{equation}
+		\end{thm}
+
+		\begin{proof}
+			By Bayes' theorem, from \eqref{eqn:baye_4},
+			\[
+				p\left(\beta_j^{\text{league}}, c_j \middle| \{ n_{j,t}\}_{t=1}^{T-1}\right)
+				\propto p\left(\beta_j^{\text{league}}\right) p(c_j)\, p\left(\{ n_{j,t} \}_{t=1}^{T-1} \middle|
+				\beta^{\text{league}}_j, c_j\right).
+			\]
+			The weeks are independent given the parameters, and each week's counts are Dirichlet-Multinomial with
+			parameter $\alpha^{league}_{j,t} = \exp\left(c_j + X_{j,t}\beta_{j}\right)$, whose mass is
+			\[
+				\frac{N_{j,t}!}{\prod_k n_{j,t,k}!}\,\frac{\Gamma(\alpha_{j,t,0})}{\Gamma(N_{j,t} + \alpha_{j,t,0})}
+				\prod_{k=1}^{P_j}\frac{\Gamma(n_{j,t,k} + \alpha_{j,t,k})}{\Gamma(\alpha_{j,t,k})} .
+			\]
+			The multinomial coefficient does not depend on the parameters and drops out of the proportionality.
+			\qedhere
+		\end{proof}
+
+		% NEW: feature selection and the sampler
+		The covariates are chosen in three steps: features that are highly correlated with another are screened out; the
+		model is fitted and only the features whose 94\% highest-density interval excludes zero are kept (of two features
+		with near-identical intervals, only the stronger); and the model is refitted on those. All the Bayesian models
+		of this section, league and manager alike, are sampled with the No-U-Turn Sampler (Section 1.6) of
+		PyMC~\cite{pymc} on the NumPyro backend~\cite{numpyro}: four chains of 1{,}000 warm-up and 1{,}000 kept draws
+		each, a target acceptance rate of 0.9 and a maximum tree depth of 10. Convergence is checked by $\hat R$, the
+		bulk effective sample size and the number of divergent transitions.
+
+		\subsubsection{The Longitudinal individual update (The posterior)}
+		Let $Y_{m,t-1,k}$ be a binary indicator showing whether the manager $m$ already owned player $k$ in the previous
+		week $t-1$, let $\gamma_m$ be the manager's individual transfer friction coefficient, and let
+		$\Delta\beta_{j,t,m}$ be a vector of individual deviations. If the manager hates taking point hits, $\gamma_m$ will
+		scale upward, heavily inflating the utility of players they already own to mimic roster retention. If the manager
+		$m$ favors a particular underlying feature, say $xG$, over clean sheets compared to the league average,
+		$\Delta\beta_{j,t,m}$ adjusts the baseline weights accordingly. So a secondary Bayesian Dirichlet-Multinomial
+		model is run using only the target manager's history $(t=1, \dots, T-1)$, so that the personalised Dirichlet
+		parameter $\alpha_{j,m,t}$ is modelled as a conditional update to the league baseline, and
+		$\alpha_{j,t}^{\text{league}}$ is treated as our informative prior.
+
+		\begin{thm}
+			% CHANGED: the manager's intercept c_m, as in the fitted model
+			Given the league baseline parameter $\alpha^{\text{league}}_{j,t,k}$, the individual manager Dirichlet
+			parameter is given by
+			\begin{equation}\label{Eq:alpha_m}
+				\alpha_{j,m,t,k} = \exp\left( c_m + \left(\beta^{league} + \Delta\beta_m\right)X_{t,k} +
+				\gamma_mY_{m,t-1,k}\right),
+			\end{equation}
+			where $c_m$ is the manager's intercept.
+		\end{thm}
+		\begin{proof}
+			From \eqref{eq:alpha_league} we have
+			\[
+				\begin{aligned}
+					\alpha_{j,m,t,k} &= \exp\left( \beta^{\text{league}}_{j,t} X_{t,k} \right) \cdot \exp\left(c_m + \gamma_m
+					Y_{m,t-1,k} + \Delta\beta_{j,t,m}X_{t,k} \right),\\
+					\ln\alpha_{j,m,t,k} &= c_m + \left( \beta^{league}_{j,t} + \Delta\beta_{j,t,m}\right)X_{j,t,k} +
+					\gamma_mY_{m,t-1,k},\\
+					\alpha_{j,m,t,k} &= \exp\left( c_m + \left( \beta^{league}_{j,t} + \Delta\beta_{j,t,m}\right)X_{j,t,k} +
+					\gamma_mY_{m,t-1,k} \right).
+				\end{aligned}
+			\]
+		\end{proof}
+
+		% CHANGED: the manager's picks are counts (a 0/1 selection of N_j players), so the likelihood is the
+		% Dirichlet-Multinomial, not the Dirichlet density of observed shares; the priors are those of the fitted model
+		Unlike the league's ownership shares, the manager's history is a sequence of selections: in each week a 0/1 vector
+		$x_{j,m,t}$ choosing $N_j$ players of position $j$. Its likelihood is therefore the Dirichlet-Multinomial
+		(Section 1.6). Since $\Gamma(1 + \alpha)/\Gamma(\alpha) = \alpha$, for a 0/1 selection it reduces, with $\alpha_0 =
+		\sum_{k} \alpha_{j,m,t,k}$, to
+		\[
+			\log p\left(x_{j,m,t} \mid \alpha_{j,m,t}\right) = \log\Gamma(\alpha_{0}) - \log\Gamma(N_j + \alpha_{0}) +
+			\sum_{k=1}^{P_j} x_{j,m,t,k}\log \alpha_{j,m,t,k} + \text{const},
+		\]
+		and the joint posterior density for the individual parameter vector $\boldsymbol{\theta}_{j,m} =
+		\{c_m, \boldsymbol{\Delta\beta}_{j,m}, \gamma_m\}$ given the manager $m$'s selection history
+		$\{x_{j,m,t}\}_{t=1}^{T-1}$ is
+		\begin{equation}\label{Eq:posterior_manager}
+			p\left(\boldsymbol{\theta}_{j,m} \middle| \{x_{j,m,t}\}_{t=1}^{T-1}, \beta_{j}^{\text{league}}\right)
+			\propto p(\boldsymbol{\theta}_{j,m}) \prod_{t=1}^{T-1} \frac{\Gamma(\alpha_{0,t})}{\Gamma(N_j +
+			\alpha_{0,t})} \prod_{k=1}^{P_j} \alpha_{j,m,t,k}^{\,x_{j,m,t,k}},
+		\end{equation}
+		where $p(\boldsymbol{\theta}_{j,m})$ represents regularizing priors placed on the manager's behavioral parameters:
+		a zero-mean Gaussian prior on the feature preferences, $\boldsymbol{\Delta\beta}_{j,m} \sim N(0, I)$, a
+		non-negative half-normal prior on the transfer friction, $\gamma_m \sim \text{HalfNormal}(5)$, and $c_m \sim
+		N(c^{league}, 5^2)$. The posterior is sampled in the same way, and its means are used.
+		% NEW: who is fitted
+		Personal fits are estimated for the opponents of the managed team; for any other manager we use the
+		league-average manager, whose $c$, $\Delta\beta$ and $\gamma$ are the means of the fitted managers'.
+
+		When the Dirichlet regression model has been fit for each of the positional margins, we are ready to estimate the
+		copula for these marginals, so that we get the manager's joint squad selection distribution.
+
+	\subsection{Copula Estimation for the positional marginals}\label{sec:generate_w_o} \label{sec:squads}
+		To model the dependence structure of the opponent's squad, we use C-vine copulae, fitted with
+		pyvinecopulib~\cite{pyvinecopulib}. However, given the structure of
+		a C-vine, we need to limit the pool of players available for selection to reduce redundancy in our modelling.
+		First, the players are ranked by their marginal probabilities $p_{j,k}$ so that we limit the number of players
+		available for the opponent to select from per position to the top $n_j$. Considering there are already 15
+		players in the squad, we add the limited pool to get an overall pool of $M$ out of the $P$ players available in
+		the whole league.
+
+		Therefore, we have $p_t = \left( p_{k,t}\right)_{k=1}^M$ as the vector of selection marginal probabilities for
+		the players available for selection in gameweek $t$.
+
+		% NEW: the margins of the history weeks
+		\paragraph{The marginal probabilities of the history weeks.} For the augmentation below, $p_{k,t}$ must describe
+		how a manager changes an existing squad. For a player he owned in week $t-1$, $p_{k,t}$ is the probability of
+		keeping him, $\text{logit}^{-1}(a + b\,\eta_k)$ with $\eta_k = \beta^{league}X_{t,k}$; the places left over in the
+		position, $N_j$ minus the expected number kept, are spread over the other players in proportion to
+		$\exp(\tau \eta_k)$. The parameters $(a, b, \tau)$ are estimated by maximum likelihood on all league managers'
+		earlier weeks.
+
+		\subsubsection{Data Augmentation}
+		In order to construct copulas for our marginal distributions, the data should be continuous. However, the squads
+		we are dealing with are discrete vectors of binary selections. To convert this discrete data to the continuous
+		case, we proceed as follows.
+
+		Let $X_t = \left( X_{1,t}, \cdots, X_{M,t} \right) \in \{0,1\}^M$ be the observed squad for the manager in
+		gameweek $t$. For every player $k \in \{1, \cdots, M\}$, the lower and upper boundaries are respectively given by
+		\begin{equation}\label{Eq:latent_boundaries}
+			\begin{aligned}
+				a_{t,k} &= \left(1-X_{t,k}\right) \left(1-p_{t,k}\right),\\
+				b_{t,k} &= X_{t,k} + \left(1-X_{t,k}\right) \left(1-p_{t,k}\right).
+			\end{aligned}
+		\end{equation}
+		The latent variables are then given by
+		\begin{equation}\label{Eq:latent_variables}
+			u_{t,k} \in
+			\begin{cases}
+				\left[0,1-p_{t,k}\right) & \text{if player is not selected or sold},\\
+				\left[1-p_{t,k}, 1\right] &\text{if player is selected or retained}.
+			\end{cases}
+		\end{equation}
+		This maps the discrete vector $X_t$ to a continuous vector of uniform latent variables $u_{t} = \left(u_{t,1},
+		\cdots, u_{t,M}\right)$. The conditional support of each $u_{t,k}$ is bounded by $\left[a_{t,k},b_{t,k}\right)$.
+
+		\subsubsection{Permutation vector for the C-Vine}
+		With the latent variables $u_t$ calculated, we can then proceed to rank our players so that we get the roots of
+		the C-Vine copula trees. We use the non-parametric Kendall's $\tau$ to rank our players $k \in \{1, \dots, M\}$.
+		This measures the strength of monotonic rank dependence between every pair of players without requiring any prior
+		parametric fitting.
+
+		Let $U\in \left[0,1\right]^{T \times M}$, where $T$ is the current gameweek, be the augmented continuous latent
+		uniform matrix. For any $i$ and $j$, their respective column vectors are $u_i$ and $u_j$. Kendall's rank
+		correlation coefficient $\hat{\tau}_{i,j}$ between the players is given by
+		\begin{equation}\label{Eq:kendall_tau}
+			\hat{\tau}_{i,j} = \frac{2}{T\left(T-1\right)}\sum_{1\leqslant t < s \leqslant T}sgn\left(u_{t,i} -
+			u_{s,i}\right)\cdot sgn\left(u_{t,j} - u_{s,j}\right)
+		\end{equation}
+
+		To determine the root node player of our C-vine, we compute a ``hub score'' for every player $k$:
+		\begin{equation}\label{Eq:hub_score}
+			S_{k} = \sum_{j \neq k}^{M} \left|\hat{\tau}_{k,j} \right|.
+		\end{equation}
+		A player permutation vector $\pi = \left(\pi_1, \cdots, \pi_{M}\right)$ is constructed by sorting the index $k$
+		in descending order of $S_k$. The player with the highest $S_k$ is the root node player of Tree 1, the second
+		highest player is the root node player of Tree 2, and so on.
+
+		% CHANGED: truncation after the first tree, and a threshold on |tau|, in place of the truncation at Tree 15
+		\subsubsection{Truncated C-Vine}
+		If we fit the C-Vine copula for all the $M$ players, the process remains computationally expensive because we
+		would need to estimate $\frac{M\left(M-1\right)}{2}$ copulas; moreover, a manager has only a few weeks of history,
+		too few to estimate many pair copulas. We therefore truncate the vine after its first tree: only the pairs of the
+		root player $\pi_1$ with each other player are modelled, and all pairs of higher trees are taken as conditionally
+		independent. This leaves $M-1$ pair copulas, and the C-vine density \eqref{Eq:c_vine_density} becomes
+		\begin{equation}\label{Eq:c_vine_pi}
+			f\left(u_{\pi_1}, \cdots, u_{\pi_M} ; \theta \right) = \prod_{k=1}^{M}f\left(u_{\pi_k}\right)
+			\prod_{i=2}^{M} c_{\pi_1, \pi_i}\left( u_{\pi_1}, u_{\pi_i}; \theta_{i}\right).
+		\end{equation}
+		In addition, a pair whose estimated Kendall's $\tau$ satisfies $|\hat\tau| \le 0.35$ is set to the independence
+		copula, so that the copula only describes clear dependence.
+
+		% CHANGED: the Gaussian and independence families, chosen by BIC
+		\subsubsection{Choice of Pair-Copula Types}
+		Given the pair-copula decomposition in \eqref{Eq:c_vine_pi}, we determine the copula family for each pair of
+		observations, i.e. specify the parametric shape of each pair-copula. For each pair we consider the Gaussian
+		copula and the independence copula; with the few weeks of history available, richer families (Student-$t$,
+		Clayton, Gumbel, Frank) cannot be told apart reliably. For each of these copulae, the log-likelihood of the
+		bivariate copula with parameter $\theta$ given data vectors $u$ and $v$ is evaluated using
+		\begin{equation}\label{log_likelihood}
+			L\left(u, v,\Theta \right) = \sum_{t=1}^{T} \log \{c\left( u_t, v_t, \Theta \right)\},
+		\end{equation}
+		where $c\left(u,v,\theta \right)$ is the density of the bivariate copula with parameters $\Theta$. Our goal here
+		is to maximize \eqref{log_likelihood}, so that
+		\begin{equation}
+			\hat{\theta} = \arg\max_{\theta} \sum_{t=1}^{T} \log \{c \left(u_t,v_t,\Theta \right) \}.
+		\end{equation}
+		For each pair $\left(u,v\right)$ the family is chosen by the Bayesian Information Criterion (Theorem \ref{Thm:BIC}),
+		\begin{equation}
+			BIC = z \log T - 2L\left(u,v, \hat{\Theta}\right),
+		\end{equation}
+		where $z$ is the number of parameters in the copula family; BIC penalises the extra parameter more than AIC
+		\eqref{Eq:AIC} when $T \ge 8$, which suits the short histories. The family with the lowest BIC and its optimized
+		parameters $\hat{\Theta}$ is the choice of the pair-copula type.
+
+		% CHANGED: fixed position sizes (weighted sampling without replacement) and the value constraint
+		\subsubsection{Sampling the C-Vine}
+		We sample $u^* = (u_{1}^*, \cdots, u_{M}^*)$ from the truncated C-Vine, 20{,}000 times. Each $u^*$ is a vector of
+		continuous uniform variables, which we turn into a squad with exactly $N_j$ players in each position $j$: in each
+		position we select the $N_j$ players with the largest keys
+		\[
+			\kappa_k = \left(u^*_k\right)^{1/\alpha_{j,m,T,k}},
+		\]
+		where $\alpha_{j,m,T,k}$ is the manager's Dirichlet parameter \eqref{Eq:alpha_m} for the target week. When the
+		$u^*_k$ are independent this is weighted sampling without replacement with weights $\alpha_{j,m,T}$; the C-vine
+		makes the choices dependent. The selected players form $w^*$, a simulated permutation of the opponent's upcoming
+		squad in gameweek $T$.
+
+		At this point we have a candidate $w_o = w^*$, but it may not be feasible. We accept a candidate $w_o$ only if
+		it adheres to the maximum transfer limit $T'$, the opponent's free transfers,
+		$$
+			\frac{1}{2} \sum_{k=1}^{M}\left| w^*_{k}-w^{current}_{k} \right| \leqslant T^{'},
+		$$
+		and costs no more than his current squad. The collection of all feasible distinct $w_o$ makes up the opponent's
+		plausible squads, each with probability $p_s$ equal to its share of the feasible samples. If the manager has too
+		little history, his current squad is used.
+
+	% NEW
+	\subsection{The opponent's line-up and captain} \label{sec:lineups}
+		For a squad $s$, each of its 550 valid starting elevens $x$ (Table 3.1) is chosen with probability proportional
+		to $\exp(\mu_\delta^T x / \tau_{XI})$ and, given the eleven, each starter is made captain with probability
+		proportional to $\exp(\mu_{\delta,c} / \tau_{cap})$. The temperatures $\tau_{XI}$ and $\tau_{cap}$ are fitted by
+		maximum likelihood on the league managers' real elevens and captains of the gameweeks before $T$ (Bench Boost
+		weeks left out), with the structural model's $\mu_\delta$ of those gameweeks. A small temperature means managers
+		start the players with the most expected points; a large one, that they choose almost at random. The opponent's
+		line-ups are the (squad, eleven, captain) combinations $w_k$, with weights $p_k = p_s\, p(x \mid s)\, p(c \mid x)$;
+		for each squad only its most likely combinations are kept and renormalised. These weighted line-ups form
+		$\mathbb{W}_o$.
+
+	% NEW (replaces the order statistic over the enumerated W_o of the original 3.1.3)
+	\subsection{The benchmark $G^{(r)}$} \label{sec:G}
+		The optimizer needs $\mu_G = \mathbb{E}[G^{(r)}]$, $\sigma_G^2 = \text{Var}(G^{(r)})$ and the vector
+		$\sigma_{\delta,G}$ with components $\text{Cov}(\delta_i, G^{(r)})$, estimated by Monte Carlo: draw 2{,}000
+		line-ups from $\mathbb{W}_o$ with probabilities $p_k$; then for each of 2{,}000 draws of $\delta$ score them all and
+		take the $r$-quantile of their scores. In the head-to-head league we use $r = 0.5$, the opponent's median line-up.
+
+	% NEW
+	\subsection{The FantasyGo field} \label{sec:field}
+		The FantasyGo field is simulated as in \cite{haugh2021play}. The Dirichlet parameters of each position come from
+		a Dirichlet regression of the field's pick shares on player features, multiplied by $p_i^{\gamma}$ and
+		$n_i^{\kappa}$ (player $i$'s probability of playing and number of fixtures), with $\gamma$ and $\kappa$ fitted by
+		maximum likelihood to the field's real picks of earlier rounds, because managers avoid doubtful players and favour
+		double gameweeks. One selection vector per position is drawn for the gameweek from these Dirichlet distributions,
+		and each simulated team then (i) draws a formation from the frequencies of the earlier contests, (ii) draws its
+		players in each position without replacement from the selection vector, (iii) with probability 0.35 stacks
+		teammates (a midfielder from the club of its best forward, and its goalkeeper from the club of its best defender,
+		if that player's expected points are in the top quarter), and (iv) is kept only if it respects the club limit and
+		costs between $B_{lb}$ and 80, where $B_{lb}$ is the lower quartile of the real teams' cost in earlier contests.
+		Its captain and vice-captain are its two players with the most expected points. The field has as many teams as
+		the previous contest had entries.
+
+	% NEW
+	\subsection{Calibrating the benchmark} \label{sec:calibration}
+		The opponents' and the field's real scores tend to exceed the model's benchmark: the players real managers pick
+		outscore their predictions, because the managers know things at the deadline (team news, mainly) that the
+		predictions do not. Our own team's score also differs from its prediction, so we shift the benchmark by the
+		\emph{net} gap of the earlier gameweeks, shrunk toward zero while there are few of them.
+
+		\paragraph{Head-to-head.} For gameweek $t$, over the earlier gameweeks $u < t$ in which the opponent played no
+		chip, let $g_u = (\text{opponent's points} - \mu_{G,u}) - (\text{blind team's points} - \text{its prediction})$,
+		where $\mu_{G,u}$ is the mean of the opponent's line-up mixture (Section \ref{sec:lineups}) and the \emph{blind}
+		team is the line-up with the most expected points, $\arg\max_v v^T\mu_\delta$, which ignores risk and the
+		opponent. With $n$ such gameweeks the benchmark becomes
+		\begin{equation} \label{eq:shift}
+			G^{(r)} + s_t, \qquad s_t = \frac{n}{n + 5}\, \frac1n \sum_{u < t} g_u .
+		\end{equation}
+		The shift moves $\mu_G$ only; $\sigma_G$ and $\sigma_{\delta,G}$ are unchanged.
+
+		\paragraph{FantasyGo.} The same correction is made separately for each paid place $d = 1, \dots, 10$: the gap
+		between the real contest's $d$-th best score and the mean simulated one, minus our blind team's gap, averaged over
+		the earlier contests with one fixture per club and shrunk by $n/(n+5)$; places beyond the tenth use the tenth
+		place's shift.

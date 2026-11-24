@@ -1,0 +1,20 @@
+# Python caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# LaTeX build files (the PDFs are kept)
+thesis/**/*.aux
+thesis/**/*.bbl
+thesis/**/*.blg
+thesis/**/*.fdb_latexmk
+thesis/**/*.fls
+thesis/**/*.log
+thesis/**/*.lof
+thesis/**/*.lot
+thesis/**/*.toc
+thesis/**/*.out
+thesis/**/*.synctex.gz
+
+# Third-party paper (Haugh & Singal), not ours to redistribute
+How to Play Fantasy Sports Strategically (and Win).pdf

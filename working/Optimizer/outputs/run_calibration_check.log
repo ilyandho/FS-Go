@@ -1,0 +1,189 @@
+team 205 GW7: mu_G 51.1, opponent 42, shift +0.0, shock s 0.000, PIT base 0.30 all 0.30
+team 205 GW8: mu_G 55.5, opponent 32, shift -3.4, shock s 0.000, PIT base 0.06 all 0.10
+team 205 GW9: mu_G 56.5, opponent 74, shift -4.8, shock s 0.051, PIT base 0.84 all 0.89
+team 205 GW10: mu_G 48.3, opponent 27, shift -2.0, shock s 0.028, PIT base 0.11 all 0.14
+team 205 GW11: mu_G 45.4, opponent 46, shift -2.8, shock s 0.000, PIT base 0.52 all 0.59
+team 205 GW12: mu_G 41.6, opponent 55, shift -0.7, shock s 0.000, PIT base 0.79 all 0.81
+team 205 GW13: mu_G 47.2, opponent 81, shift +1.6, shock s 0.016, PIT base 0.98 all 0.98
+team 205 GW14: mu_G 52.6, opponent 59, shift +4.7, shock s 0.000, PIT base 0.63 all 0.54
+team 205 GW15: mu_G 46.3, opponent 56, shift +3.4, shock s 0.017, PIT base 0.71 all 0.64
+team 205 GW16: mu_G 59.2, opponent 50, shift +4.6, shock s 0.000, PIT base 0.32 all 0.24
+team 205 GW17: mu_G 55.6, opponent 93, shift +4.6, shock s 0.000, PIT base 0.97 all 0.96
+team 205 GW18: mu_G 65.3, opponent 71, shift +8.1, shock s 0.038, PIT base 0.63 all 0.44
+team 205 GW19: mu_G 58.4, opponent 88, shift +8.6, shock s 0.035, PIT base 0.95 all 0.87
+team 205 GW20: mu_G 60.4, opponent 67, shift +8.5, shock s 0.031, PIT base 0.65 all 0.46
+team 205 GW21: mu_G 62.4, opponent 64, shift +8.3, shock s 0.029, PIT base 0.54 all 0.35
+team 205 GW22: mu_G 66.9, opponent 47, shift +8.8, shock s 0.024, PIT base 0.14 all 0.06
+team 205 GW23: mu_G 65.0, opponent 63, shift +7.8, shock s 0.021, PIT base 0.46 all 0.31
+team 205 GW24: mu_G 81.5, opponent 115, shift +8.2, shock s 0.015, PIT base 0.91 all 0.84
+team 205 GW25: mu_G 82.0, opponent 81, shift +8.1, shock s 0.013, PIT base 0.49 all 0.36
+team 205 GW26: mu_G 48.8, opponent 88, shift +7.6, shock s 0.000, PIT base 0.99 all 0.97
+team 205 GW27: mu_G 54.1, opponent 52, shift +7.4, shock s 0.009, PIT base 0.46 all 0.30
+team 205 GW28: mu_G 60.1, opponent 59, shift +7.4, shock s 0.006, PIT base 0.48 all 0.33
+team 205 GW29: mu_G 38.5, opponent 51, shift +6.8, shock s 0.000, PIT base 0.80 all 0.65
+team 205 GW35: mu_G 38.1, opponent 43, shift +7.1, shock s 0.000, PIT base 0.62 all 0.44
+team 205 GW37: mu_G 44.1, opponent 58, shift +6.9, shock s 0.000, PIT base 0.83 all 0.69
+team 205 GW38: mu_G 47.6, opponent 50, shift +7.3, shock s 0.000, PIT base 0.56 all 0.37
+team 38351 GW6: mu_G 55.7, opponent 33, shift +0.0, shock s 0.000, PIT base 0.11 all 0.11
+team 38351 GW7: mu_G 65.2, opponent 55, shift -4.8, shock s 0.000, PIT base 0.28 all 0.37
+team 38351 GW8: mu_G 57.4, opponent 36, shift -6.5, shock s 0.000, PIT base 0.10 all 0.19
+team 38351 GW9: mu_G 51.2, opponent 71, shift -5.4, shock s 0.051, PIT base 0.87 all 0.92
+team 38351 GW10: mu_G 49.1, opponent 48, shift -3.3, shock s 0.028, PIT base 0.48 all 0.55
+team 38351 GW11: mu_G 50.8, opponent 58, shift -0.5, shock s 0.000, PIT base 0.67 all 0.68
+team 38351 GW12: mu_G 44.7, opponent 49, shift +2.5, shock s 0.000, PIT base 0.60 all 0.55
+team 38351 GW13: mu_G 49.7, opponent 71, shift +1.7, shock s 0.016, PIT base 0.90 all 0.88
+team 38351 GW14: mu_G 51.5, opponent 49, shift +2.8, shock s 0.000, PIT base 0.44 all 0.39
+team 38351 GW15: mu_G 45.3, opponent 69, shift +2.3, shock s 0.017, PIT base 0.91 all 0.88
+team 38351 GW16: mu_G 60.2, opponent 58, shift +4.9, shock s 0.000, PIT base 0.45 all 0.36
+team 38351 GW17: mu_G 54.3, opponent 93, shift +6.2, shock s 0.000, PIT base 0.98 all 0.95
+team 38351 GW18: mu_G 63.2, opponent 57, shift +9.9, shock s 0.038, PIT base 0.36 all 0.18
+team 38351 GW19: mu_G 57.5, opponent 74, shift +9.5, shock s 0.035, PIT base 0.82 all 0.64
+team 38351 GW20: mu_G 59.9, opponent 68, shift +8.8, shock s 0.031, PIT base 0.67 all 0.49
+team 38351 GW21: mu_G 65.9, opponent 69, shift +8.7, shock s 0.029, PIT base 0.56 all 0.38
+team 38351 GW22: mu_G 67.0, opponent 49, shift +8.3, shock s 0.024, PIT base 0.17 all 0.08
+team 38351 GW23: mu_G 66.0, opponent 56, shift +7.8, shock s 0.021, PIT base 0.30 all 0.19
+team 38351 GW25: mu_G 72.9, opponent 84, shift +7.7, shock s 0.013, PIT base 0.67 all 0.56
+team 38351 GW26: mu_G 49.6, opponent 77, shift +7.4, shock s 0.000, PIT base 0.95 all 0.88
+team 38351 GW27: mu_G 53.9, opponent 62, shift +6.7, shock s 0.009, PIT base 0.67 all 0.53
+team 38351 GW28: mu_G 58.3, opponent 57, shift +7.2, shock s 0.006, PIT base 0.47 all 0.32
+team 38351 GW29: mu_G 37.3, opponent 40, shift +6.6, shock s 0.000, PIT base 0.57 all 0.40
+team 38351 GW31: mu_G 44.5, opponent 54, shift +6.6, shock s 0.000, PIT base 0.72 all 0.57
+team 38351 GW32: mu_G 68.5, opponent 83, shift +7.4, shock s 0.000, PIT base 0.78 all 0.65
+team 38351 GW34: mu_G 32.7, opponent 74, shift +6.3, shock s 0.000, PIT base 1.00 all 0.99
+team 38351 GW35: mu_G 40.6, opponent 62, shift +7.8, shock s 0.000, PIT base 0.90 all 0.79
+team 38351 GW36: mu_G 44.4, opponent 69, shift +8.0, shock s 0.000, PIT base 0.94 all 0.86
+team 38351 GW37: mu_G 45.3, opponent 56, shift +7.9, shock s 0.000, PIT base 0.76 all 0.58
+team 38351 GW38: mu_G 46.6, opponent 67, shift +8.2, shock s 0.000, PIT base 0.90 all 0.78
+team 69718 GW6: mu_G 52.0, opponent 46, shift +0.0, shock s 0.000, PIT base 0.37 all 0.37
+team 69718 GW7: mu_G 61.5, opponent 64, shift -0.8, shock s 0.000, PIT base 0.56 all 0.57
+team 69718 GW8: mu_G 54.7, opponent 34, shift -1.4, shock s 0.000, PIT base 0.11 all 0.13
+team 69718 GW9: mu_G 55.1, opponent 66, shift -3.0, shock s 0.051, PIT base 0.73 all 0.77
+team 69718 GW10: mu_G 52.4, opponent 46, shift -1.9, shock s 0.028, PIT base 0.36 all 0.40
+team 69718 GW11: mu_G 50.3, opponent 43, shift -1.6, shock s 0.000, PIT base 0.32 all 0.37
+team 69718 GW12: mu_G 43.0, opponent 72, shift -2.1, shock s 0.000, PIT base 0.95 all 0.96
+team 69718 GW13: mu_G 49.4, opponent 56, shift -1.0, shock s 0.016, PIT base 0.65 all 0.68
+team 69718 GW14: mu_G 48.6, opponent 75, shift -2.6, shock s 0.000, PIT base 0.94 all 0.96
+team 69718 GW15: mu_G 44.2, opponent 70, shift -2.5, shock s 0.017, PIT base 0.92 all 0.93
+team 69718 GW16: mu_G 62.3, opponent 47, shift -2.2, shock s 0.000, PIT base 0.21 all 0.25
+team 69718 GW17: mu_G 52.8, opponent 89, shift -1.2, shock s 0.000, PIT base 0.97 all 0.97
+team 69718 GW18: mu_G 63.6, opponent 75, shift +2.5, shock s 0.038, PIT base 0.73 all 0.68
+team 69718 GW19: mu_G 57.9, opponent 97, shift +3.3, shock s 0.035, PIT base 0.98 all 0.97
+team 69718 GW20: mu_G 62.5, opponent 54, shift +4.0, shock s 0.031, PIT base 0.31 all 0.24
+team 69718 GW21: mu_G 65.2, opponent 57, shift +3.6, shock s 0.029, PIT base 0.33 all 0.26
+team 69718 GW22: mu_G 66.2, opponent 45, shift +4.3, shock s 0.024, PIT base 0.13 all 0.08
+team 69718 GW23: mu_G 69.0, opponent 64, shift +3.2, shock s 0.021, PIT base 0.40 all 0.35
+team 69718 GW24: mu_G 78.4, opponent 105, shift +3.0, shock s 0.015, PIT base 0.86 all 0.83
+team 69718 GW25: mu_G 78.3, opponent 89, shift +3.4, shock s 0.013, PIT base 0.66 all 0.61
+team 69718 GW26: mu_G 46.7, opponent 73, shift +3.5, shock s 0.000, PIT base 0.94 all 0.91
+team 69718 GW27: mu_G 49.7, opponent 55, shift +3.4, shock s 0.009, PIT base 0.62 all 0.54
+team 69718 GW28: mu_G 56.1, opponent 71, shift +3.6, shock s 0.006, PIT base 0.78 all 0.72
+team 69718 GW29: mu_G 34.7, opponent 55, shift +4.0, shock s 0.000, PIT base 0.93 all 0.88
+team 69718 GW30: mu_G 49.4, opponent 56, shift +4.5, shock s 0.000, PIT base 0.65 all 0.55
+team 69718 GW31: mu_G 44.7, opponent 66, shift +5.1, shock s 0.000, PIT base 0.91 all 0.84
+team 69718 GW32: mu_G 70.5, opponent 78, shift +5.9, shock s 0.000, PIT base 0.64 all 0.53
+team 69718 GW33: mu_G 72.1, opponent 58, shift +5.1, shock s 0.000, PIT base 0.26 all 0.19
+team 69718 GW35: mu_G 39.0, opponent 47, shift +3.3, shock s 0.000, PIT base 0.69 all 0.62
+team 69718 GW36: mu_G 44.7, opponent 67, shift +3.2, shock s 0.000, PIT base 0.92 all 0.89
+team 69718 GW37: mu_G 45.3, opponent 42, shift +3.4, shock s 0.000, PIT base 0.41 all 0.32
+team 69718 GW38: mu_G 48.0, opponent 62, shift +3.2, shock s 0.000, PIT base 0.82 all 0.75
+team 593532 GW6: mu_G 48.1, opponent 48, shift +0.0, shock s 0.000, PIT base 0.50 all 0.50
+team 593532 GW7: mu_G 61.3, opponent 54, shift -1.3, shock s 0.000, PIT base 0.33 all 0.36
+team 593532 GW8: mu_G 55.9, opponent 28, shift -3.0, shock s 0.000, PIT base 0.04 all 0.06
+team 593532 GW9: mu_G 50.7, opponent 67, shift -4.7, shock s 0.051, PIT base 0.83 all 0.88
+team 593532 GW10: mu_G 49.8, opponent 42, shift -1.9, shock s 0.028, PIT base 0.32 all 0.36
+team 593532 GW11: mu_G 48.9, opponent 54, shift -2.1, shock s 0.000, PIT base 0.63 all 0.68
+team 593532 GW12: mu_G 43.1, opponent 60, shift -1.6, shock s 0.000, PIT base 0.84 all 0.86
+team 593532 GW13: mu_G 46.3, opponent 99, shift +0.0, shock s 0.016, PIT base 1.00 all 1.00
+team 593532 GW14: mu_G 51.8, opponent 62, shift +2.3, shock s 0.000, PIT base 0.72 all 0.67
+team 593532 GW15: mu_G 43.2, opponent 85, shift +1.1, shock s 0.017, PIT base 0.99 all 0.98
+team 593532 GW16: mu_G 61.3, opponent 73, shift +2.2, shock s 0.000, PIT base 0.74 all 0.69
+team 593532 GW17: mu_G 50.8, opponent 90, shift +4.5, shock s 0.000, PIT base 0.98 all 0.97
+team 593532 GW18: mu_G 64.5, opponent 69, shift +7.2, shock s 0.038, PIT base 0.59 all 0.44
+team 593532 GW19: mu_G 59.2, opponent 89, shift +7.0, shock s 0.035, PIT base 0.95 all 0.88
+team 593532 GW20: mu_G 62.6, opponent 51, shift +8.8, shock s 0.031, PIT base 0.26 all 0.13
+team 593532 GW21: mu_G 65.5, opponent 75, shift +8.3, shock s 0.029, PIT base 0.70 all 0.53
+team 593532 GW22: mu_G 64.0, opponent 50, shift +9.1, shock s 0.024, PIT base 0.23 all 0.12
+team 593532 GW23: mu_G 68.0, opponent 65, shift +7.9, shock s 0.021, PIT base 0.44 all 0.29
+team 593532 GW25: mu_G 78.7, opponent 89, shift +7.8, shock s 0.013, PIT base 0.66 all 0.54
+team 593532 GW26: mu_G 49.0, opponent 88, shift +8.3, shock s 0.000, PIT base 0.99 all 0.96
+team 593532 GW27: mu_G 51.7, opponent 48, shift +9.4, shock s 0.009, PIT base 0.42 all 0.24
+team 593532 GW28: mu_G 56.4, opponent 42, shift +9.0, shock s 0.006, PIT base 0.22 all 0.11
+team 593532 GW29: mu_G 36.9, opponent 38, shift +7.8, shock s 0.000, PIT base 0.53 all 0.31
+team 593532 GW31: mu_G 48.1, opponent 56, shift +7.5, shock s 0.000, PIT base 0.69 all 0.51
+team 593532 GW32: mu_G 70.0, opponent 76, shift +7.7, shock s 0.000, PIT base 0.62 all 0.47
+team 593532 GW35: mu_G 40.7, opponent 49, shift +7.6, shock s 0.000, PIT base 0.69 all 0.52
+team 593532 GW36: mu_G 42.4, opponent 53, shift +7.2, shock s 0.000, PIT base 0.75 all 0.59
+team 593532 GW37: mu_G 43.1, opponent 39, shift +7.5, shock s 0.000, PIT base 0.39 all 0.23
+team 593532 GW38: mu_G 44.5, opponent 36, shift +7.4, shock s 0.000, PIT base 0.30 all 0.16
+team 696127 GW7: mu_G 61.7, opponent 62, shift +0.0, shock s 0.000, PIT base 0.51 all 0.51
+team 696127 GW8: mu_G 49.9, opponent 45, shift -0.8, shock s 0.000, PIT base 0.39 all 0.41
+team 696127 GW9: mu_G 52.5, opponent 58, shift -0.3, shock s 0.051, PIT base 0.64 all 0.65
+team 696127 GW10: mu_G 48.5, opponent 47, shift +0.8, shock s 0.028, PIT base 0.47 all 0.45
+team 696127 GW11: mu_G 51.0, opponent 61, shift +0.9, shock s 0.000, PIT base 0.73 all 0.71
+team 696127 GW12: mu_G 45.1, opponent 66, shift +1.7, shock s 0.000, PIT base 0.89 all 0.87
+team 696127 GW13: mu_G 48.3, opponent 56, shift +4.6, shock s 0.016, PIT base 0.68 all 0.57
+team 696127 GW14: mu_G 50.3, opponent 59, shift +2.9, shock s 0.000, PIT base 0.70 all 0.64
+team 696127 GW15: mu_G 45.7, opponent 61, shift +0.7, shock s 0.017, PIT base 0.80 all 0.79
+team 696127 GW16: mu_G 60.5, opponent 78, shift +1.1, shock s 0.000, PIT base 0.82 all 0.80
+team 696127 GW17: mu_G 54.0, opponent 78, shift +3.4, shock s 0.000, PIT base 0.88 all 0.85
+team 696127 GW18: mu_G 66.6, opponent 65, shift +5.2, shock s 0.038, PIT base 0.46 all 0.36
+team 696127 GW19: mu_G 57.7, opponent 69, shift +5.4, shock s 0.035, PIT base 0.73 all 0.63
+team 696127 GW20: mu_G 63.6, opponent 74, shift +4.1, shock s 0.031, PIT base 0.72 all 0.64
+team 696127 GW21: mu_G 64.0, opponent 69, shift +5.3, shock s 0.029, PIT base 0.61 all 0.50
+team 696127 GW22: mu_G 66.8, opponent 59, shift +6.0, shock s 0.024, PIT base 0.34 all 0.23
+team 696127 GW23: mu_G 65.8, opponent 59, shift +5.1, shock s 0.021, PIT base 0.37 all 0.27
+team 696127 GW24: mu_G 79.4, opponent 103, shift +4.7, shock s 0.015, PIT base 0.82 all 0.77
+team 696127 GW25: mu_G 80.2, opponent 101, shift +4.6, shock s 0.013, PIT base 0.80 all 0.74
+team 696127 GW26: mu_G 50.2, opponent 97, shift +5.0, shock s 0.000, PIT base 1.00 all 0.99
+team 696127 GW27: mu_G 48.8, opponent 54, shift +5.6, shock s 0.009, PIT base 0.61 all 0.49
+team 696127 GW28: mu_G 56.0, opponent 71, shift +5.8, shock s 0.006, PIT base 0.78 all 0.68
+team 696127 GW29: mu_G 36.8, opponent 56, shift +6.2, shock s 0.000, PIT base 0.91 all 0.82
+team 696127 GW35: mu_G 39.1, opponent 73, shift +6.4, shock s 0.000, PIT base 0.98 all 0.95
+team 696127 GW36: mu_G 47.0, opponent 58, shift +7.1, shock s 0.000, PIT base 0.77 all 0.60
+team 696127 GW37: mu_G 43.7, opponent 63, shift +6.9, shock s 0.000, PIT base 0.90 all 0.80
+team 696127 GW38: mu_G 46.2, opponent 51, shift +7.7, shock s 0.000, PIT base 0.62 all 0.43
+team 749244 GW7: mu_G 53.0, opponent 61, shift +0.0, shock s 0.000, PIT base 0.66 all 0.66
+team 749244 GW8: mu_G 54.9, opponent 37, shift +1.1, shock s 0.000, PIT base 0.13 all 0.12
+team 749244 GW9: mu_G 52.2, opponent 58, shift -1.7, shock s 0.051, PIT base 0.64 all 0.69
+team 749244 GW10: mu_G 50.2, opponent 65, shift -0.2, shock s 0.028, PIT base 0.81 all 0.81
+team 749244 GW11: mu_G 48.8, opponent 39, shift +2.3, shock s 0.000, PIT base 0.28 all 0.24
+team 749244 GW12: mu_G 49.0, opponent 61, shift +1.7, shock s 0.000, PIT base 0.76 all 0.73
+team 749244 GW13: mu_G 44.2, opponent 70, shift +0.5, shock s 0.016, PIT base 0.94 all 0.93
+team 749244 GW14: mu_G 47.9, opponent 60, shift -0.5, shock s 0.000, PIT base 0.75 all 0.76
+team 749244 GW15: mu_G 45.3, opponent 85, shift -1.0, shock s 0.017, PIT base 0.99 all 0.99
+team 749244 GW16: mu_G 59.9, opponent 62, shift +0.6, shock s 0.000, PIT base 0.54 all 0.52
+team 749244 GW17: mu_G 54.1, opponent 83, shift +1.9, shock s 0.000, PIT base 0.93 all 0.91
+team 749244 GW18: mu_G 62.3, opponent 60, shift +4.5, shock s 0.038, PIT base 0.45 all 0.35
+team 749244 GW19: mu_G 59.3, opponent 80, shift +4.3, shock s 0.035, PIT base 0.87 all 0.82
+team 749244 GW20: mu_G 63.9, opponent 57, shift +5.6, shock s 0.031, PIT base 0.36 all 0.25
+team 749244 GW21: mu_G 63.3, opponent 60, shift +5.4, shock s 0.029, PIT base 0.42 all 0.32
+team 749244 GW22: mu_G 66.4, opponent 44, shift +5.4, shock s 0.024, PIT base 0.12 all 0.07
+team 749244 GW23: mu_G 64.8, opponent 76, shift +5.2, shock s 0.021, PIT base 0.72 all 0.62
+team 749244 GW25: mu_G 78.2, opponent 85, shift +5.4, shock s 0.013, PIT base 0.61 all 0.52
+team 749244 GW26: mu_G 49.8, opponent 81, shift +5.7, shock s 0.000, PIT base 0.96 all 0.93
+team 749244 GW27: mu_G 51.7, opponent 52, shift +4.8, shock s 0.009, PIT base 0.51 all 0.41
+team 749244 GW28: mu_G 60.4, opponent 65, shift +4.9, shock s 0.006, PIT base 0.60 all 0.50
+team 749244 GW29: mu_G 34.7, opponent 59, shift +4.6, shock s 0.000, PIT base 0.95 all 0.92
+team 749244 GW31: mu_G 45.8, opponent 57, shift +5.8, shock s 0.000, PIT base 0.74 all 0.63
+team 749244 GW35: mu_G 41.4, opponent 50, shift +6.5, shock s 0.000, PIT base 0.71 all 0.55
+team 749244 GW36: mu_G 44.3, opponent 45, shift +6.4, shock s 0.000, PIT base 0.52 all 0.35
+team 749244 GW37: mu_G 42.4, opponent 42, shift +6.2, shock s 0.000, PIT base 0.49 all 0.34
+team 749244 GW38: mu_G 44.2, opponent 79, shift +6.1, shock s 0.000, PIT base 0.99 all 0.97
+variant                  base   shift  factor  twopart     all
+PIT mean                0.635   0.570   0.634    0.635   0.571
+PIT > 0.5               0.690   0.602   0.696    0.690   0.602
+PIT > 0.9               0.205   0.140   0.199    0.199   0.140
+PIT < 0.1               0.012   0.035   0.018    0.018   0.035
+sd_G                   17.893  17.893  17.920   17.869  17.893
+blind: P                0.547   0.459   0.547    0.547   0.459
+blind: won              0.406   0.406   0.406    0.406   0.406
+blind: Brier            0.240   0.225   0.240    0.240   0.225
+mvt_mix_r50: P          0.512   0.430   0.512    0.512   0.429
+mvt_mix_r50: won        0.398   0.398   0.398    0.398   0.398
+mvt_mix_r50: Brier      0.243   0.241   0.242    0.243   0.241
+mvt_mix_h1_r50: P       0.571   0.475   0.571    0.571   0.475
+mvt_mix_h1_r50: won     0.424   0.424   0.424    0.424   0.424
+mvt_mix_h1_r50: Brier   0.252   0.231   0.252    0.252   0.231
+mvt_oracle: P           0.533   0.449   0.533    0.532   0.449
+mvt_oracle: won         0.424   0.424   0.424    0.424   0.424
+mvt_oracle: Brier       0.249   0.245   0.250    0.249   0.246

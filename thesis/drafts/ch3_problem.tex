@@ -1,0 +1,131 @@
+% Draft: Sections 3.1.1-3.1.3, edited from the original Section 3.1 (the original text is kept; obvious slips fixed).
+% Changes from the original are marked "% CHANGED" or "% NEW". 3.1.4 (the objectives) is ch3_objectives.tex.
+
+Using a similar procedure as \cite{haugh2021play}, our goal is to choose a squad $\omega \in \{0,1\}^P$
+% NEW: the line-up is part of the decision
+and, from it, a line-up.
+
+	\subsection{Assumptions} \label{sec:assumptions}
+		\begin{itemize}
+			% CHANGED: integer points treated as continuous, and the normal approximation where a distribution is needed
+			\item There is a total of $P$ real-world players whose performance $\delta \in \mathbb{Z}^P$ in a given
+			gameweek is random. We treat $\delta$ as continuous and, where a distribution is needed, as multivariate
+			normal.
+			% CHANGED: estimated from earlier gameweeks only
+			\item $\delta$ has mean vector $\mu_{\delta}$ and variance-covariance matrix $\Sigma_{\delta}$, both estimated
+			before the gameweek's deadline from earlier gameweeks only.
+			\item Projected player performance will determine the available player pool from which we make transfers.
+			% NEW
+			\item Our team is chosen without seeing the other managers' teams and has no influence on them or on the
+			players' points: the opponents' line-ups and $\delta$ do not depend on our decision.
+			% NEW
+			\item Each gameweek is decided on its own, given the squad, free transfers and bank carried over from the
+			previous one: the decision is myopic.
+		\end{itemize}
+
+	\subsection{Feasibility constraints} \label{sec:feasibility}
+		Typically, there are many constraints on $\omega$. For example, in a typical FPL contest,
+		\begin{itemize}
+			\item We are only allowed to select $C = 15$ athletes out of $P$ FPL players, each athlete having a certain
+			cost, and the team may not exceed a given budget $B$: 100 million fantasy dollars at the start of the season,
+			afterwards the value of the current squad plus the money in the bank. These constraints on $\omega$ are
+			formulated as follows:
+			\[
+				\sum_{i=1}^{P}\omega_i = C, \qquad \sum_{i=1}^{P}c_i\omega_{i} \le B,
+			\]
+			where $\omega_{i} \in \{0,1\}, i = 1, \dots, P$, and $c_i$ is the cost of the $i^{th}$ athlete.
+			\item There are also positional constraints on $\omega$: each squad must have 2 goalkeepers ($g$),
+			5 defenders ($d$), 5 midfielders ($m$) and 3 forwards ($f$). With $P_g, P_d, P_m, P_f$ the players of each
+			position, $P_g+P_d+P_m+P_f=P$, this has the formulation
+			\[
+				\sum_{i\in P_g}\omega_{i} = 2, \qquad \sum_{i\in P_d}\omega_{i} = 5, \qquad \sum_{i\in P_m}\omega_{i} = 5,
+				\qquad \sum_{i\in P_f}\omega_{i} = 3 .
+			\]
+			% NEW: the club limit
+			\item At most three players may come from any one club: $\sum_{i \in P_k}\omega_i \le 3$ for every club $k$,
+			with $P_k$ the players of club $k$.
+			% CHANGED: the line-up written with its own vector x, and the captain added
+			\item Any combination of $c_{in}=11$ players (line-up) can be formed from the squad of 15 players, provided
+			that the combination includes 1 goalkeeper, at least 3 defenders, at least 2 midfielders and at least 1
+			forward. Writing the line-up as $x \in \{0,1\}^P$ with $x \le \omega$, these are formulated as
+			\[
+				\sum_{i=1}^{P} x_i = c_{in}, \qquad \sum_{i\in P_g} x_i = 1, \qquad \sum_{i\in P_d} x_i \ge 3, \qquad
+				\sum_{i\in P_m} x_i \ge 2, \qquad \sum_{i\in P_f} x_i \ge 1 .
+			\]
+			One of the starters is the captain, $c \in \{0,1\}^P$ with $c \le x$ and $\sum_i c_i = 1$, whose points
+			count twice. The line-up's multipliers are therefore $v = x + c \in \{0,1,2\}^P$, and the gameweek's points
+			are $v^T\delta$.
+			% NEW: transfers and hits
+			\item Between gameweeks the squad changes by transfers. One transfer per gameweek is free, unused free
+			transfers are banked up to five, and every further transfer costs four points (a hit). With $f$ free transfers
+			and the current squad $\omega^-$, a new squad $\omega$ needs $n(\omega) = \tfrac12 \sum_i |\omega_i -
+			\omega_i^-|$ transfers and takes $h(\omega) = \max\{n(\omega) - f, 0\}$ hits; we allow at most $\bar h \in \{0,
+			1, 2\}$ hits per gameweek. We do not use chips.
+		\end{itemize}
+		% NEW: the FantasyGo rules
+		The FantasyGo contests of 2023--24, in which we replicate \cite{haugh2021play}, use a different game: a team of
+		eleven, chosen afresh every gameweek with no transfers; a budget of 80; at most three players per club; one
+		goalkeeper, three to five defenders, two to five midfielders and one to three forwards; a captain scoring twice
+		and a vice-captain scoring one and a half times. A team is then a multiplier vector $w \in \{0, 1, 1.5, 2\}^P$ and
+		its points are $w^T\delta$.
+
+	\subsection{The Problem} \label{sec:the_problem}
+		Let $\mathbb{W}$ be the set of feasible decisions: the squads and line-ups $(\omega, v)$ that satisfy the above
+		constraints (in FantasyGo, the teams $w$).
+
+		Following \cite{haugh2021play}, we assume that a particular opponent could field one of $O$ possible line-ups in
+		the upcoming gameweek, and let $\mathbb{W}_o = \{w_i\}^O_{i=1}$ denote these possible line-ups. Making changes to
+		the $c_{in}=11$ starters from the $C=15$ results in a new $w_i$. From any one 15-player squad, given that each
+		combination of 11 players should have 1 goalkeeper, at least 3 defenders, at least 2 midfielders and at least 1
+		forward, we have the following combinations:
+		\begin{table}[ht]
+			\begin{center}
+				\begin{tabular}{|l|l|}
+					\hline
+					Allowed Formations (GK, DEF, MID, FWD)& Combinations\\
+					\hline
+					1-3-4-3 & $C_1^2 \cdot C_3^5 \cdot C_4^5 \cdot C_3^3 =30$\\
+					\hline
+					1-3-5-2 & $C_1^2 \cdot C_3^5 \cdot C_5^5 \cdot C_2^3=60$\\
+					\hline
+					1-4-3-3 & $C_1^2 \cdot C_4^5 \cdot C_3^5 \cdot C_3^3=100$\\
+					\hline
+					1-4-4-2 & $C_1^2 \cdot C_4^5 \cdot C_4^5 \cdot C_2^3=150$\\
+					\hline
+					1-4-5-1 & $C_1^2 \cdot C_4^5 \cdot C_5^5 \cdot C_1^3=30$\\
+					\hline
+					1-5-2-3 & $C_1^2 \cdot C_5^5 \cdot C_2^5 \cdot C_3^3=20$\\
+					\hline
+					1-5-3-2 & $C_1^2 \cdot C_5^5 \cdot C_3^5 \cdot C_2^3=60$\\
+					\hline
+					1-5-4-1 & $C_1^2 \cdot C_5^5 \cdot C_4^5 \cdot C_1^3=30$\\
+					\hline
+					Total   & 550\\
+					\hline
+				\end{tabular}
+			\end{center}
+			\caption{A table showing the line-up combinations of a squad}
+			\label{tab:formations}
+		\end{table}
+		% CHANGED: the enumeration of W_o after one and two transfers (and the formula for O) is replaced by the opponent
+		% model of Section 3.3, which gives the opponent's plausible squads, line-ups and captains with probabilities p_i
+		Since the opponent may also make transfers and choose his captain, $\mathbb{W}_o$ is generated by the opponent
+		model of Section \ref{sec:benchmark}, which gives his plausible squads, line-ups and captains together with their
+		probabilities $p_i \ge 0$, $\sum_i p_i = 1$.
+
+		At the end of the gameweek, our line-up $v$ realizes a points total of $F = v^T\delta$, and our opponent's
+		possible realized points totals are $G_i = w_i^T\delta$ for $i = 1,\dots,O$. All line-ups $w_i$ are then ranked
+		according to their points total in $\{G_i\}^O_{i=1}$.
+
+		Using the double-up formulation of \cite{haugh2021play}, we would like our team to be in the top $r$ teams with
+		$N=1$ entry and $r = \frac{O+1}{k}$, where $k$ is the factor by which the payoff is multiplied. For a double-up
+		$k=2$, for a quintuple-up $k=5$, and so on. The fantasy team optimization problem then is to solve
+		\[
+			\max_{(\omega, v) \in \mathbb{W}} Prob\{v^T\delta > G^{(r')}(\mathbb{W}_o,\delta)\},
+		\]
+		where $G^{(r')}$ is the $r'^{th}$ order statistic of $\{G_i\}_{i=1}^O$ and $r' = O+1-r$.
+		% CHANGED: with weighted line-ups the order statistic becomes a weighted quantile
+		Because the line-ups carry the probabilities $p_i$, we take $G^{(r)}$ to be their weighted $r$-quantile, $r \in
+		(0, 1]$: the score that a share $r$ of the opponent's (weighted) line-ups do not exceed. $r$ is 50\% for a
+		risk-neutral manager who just wants to beat 50\% of the opponent's possible teams, but could rise as high as
+		90\% for a risky manager. We also write $G^{(d)}$ for the $d$-th best of the scores.

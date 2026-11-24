@@ -118,21 +118,23 @@ before the selection point).
 
 ## Results
 
-MAE on the gameweeks after each selection point (6 to 38, 33 gameweeks), every player with a fixture, from
-`python compare.py`.
+RMSE on the gameweeks after each selection point (6 to 38, 33 gameweeks), every player with a fixture, from
+`python compare.py` (mean of the per-gameweek RMSE).
 
-| Position | Selection procedure | Best fixed model | Its MAE | Picks at gameweeks 5, 10, 15, 20, 25, 30, 35 |
+| Position | Selection procedure | Best fixed model | Its RMSE | Picks at gameweeks 5, 10, 15, 20, 25, 30, 35 |
 |---|---|---|---|---|
-| GK | 0.819 | svr | 0.813 | svr, svr, rf, svr, rf, svr, rf |
-| DEF | 1.101 | svr | 1.090 | lgbm, svr, svr, svr, svr, svr, svr |
-| MID | 1.117 | svr | 1.104 | svr, ens_top3, rf, svr, rf, svr, svr |
-| FWD | 1.218 | svr | 1.195 | svr, svr, svr, svr, lgbm, svr, svr |
+| GK | 1.566 | svr | 1.577 | svr, svr, ens_top3, svr, ens_top3, svr, rf |
+| DEF | 2.068 | rf | 2.024 | lgbm, ens_mean_base, rf, svr, ens_mean_base, svr, rf |
+| MID | 2.033 | rf | 2.015 | svr, rf, rf, rf, rf, xgb, cat |
+| FWD | 2.197 | rf | 2.178 | svr, ens_mean_base, svr, rf, xgb, lgbm, rf |
 
-* **svr wins on MAE for every position**, and the procedure picks it 20 times out of 28. MAE is minimised by the
-  median, and with every player in the data the points are mostly 0, so the model that predicts closest to the
-  median wins. svr's predictions are shrunk: the highest predictions are well below what those players score
-  (see `working/predictor_comparison.ipynb`), and its R² is below rf's and the ensembles'.
-* The best fixed model is only known in hindsight, so its MAE is a little optimistic.
+* **rf is the best fixed model for DEF, MID and FWD**, 0.02-0.04 ahead of the procedure; the procedure beats every
+  fixed model for GK. A single validation gameweek is too noisy to pick between close models, so the pick changes at
+  almost every selection point.
+* **Chosen by MAE, svr won almost every time** (20 of 28 picks): MAE is minimised by the median, and its predictions
+  were shrunk, under-predicting the top decile by 0.6-1.1 points. Chosen by RMSE, it is picked 8 times and the
+  predictions are unbiased overall (bias +0.06 to +0.14 per player-gameweek by position, `performance.py`).
+* The best fixed model is only known in hindsight, so its RMSE is a little optimistic.
 
 ## Outputs
 
