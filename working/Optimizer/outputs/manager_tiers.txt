@@ -1,0 +1,62 @@
+Final league table, GW1-38 (matches decided on points net of inferred hits):
+         position   W  D   L  H2H points  FPL points
+team                                                
+198971          1  24  2  12          74        2533
+593532          2  23  1  14          70        2556
+1441046         3  23  1  14          70        2453
+4131447         4  23  0  15          69        2460
+69718           5  21  3  14          66        2475
+1546929         6  21  1  16          64        2513
+38351           7  21  1  16          64        2474
+205             8  21  0  17          63        2524
+23881           9  19  1  18          58        2474
+2634457        10  19  0  19          57        2443
+7497           11  18  1  19          55        2500
+749244         12  18  1  19          55        2410
+38054          13  18  0  20          54        2491
+577273         14  17  2  19          53        2464
+152245         15  17  0  21          51        2431
+4213           16  15  2  21          47        2387
+1222335        17  15  0  23          45        2537
+901            18  14  2  22          44        2397
+13603          19  13  3  22          42        2357
+696127         20   9  1  28          28        2270
+
+Top: team 198971, position 1 (opponents' real points 1824), GW6-38 without chip weeks (29 gameweeks):
+                         points margin    W-D-L H2H points hits win rate
+real (198971)              1864    +40  16-1-12         49          0.55
+Baseline                   1508   -316   8-0-21         24    0     0.28
+Baseline, <=1 hit          1673   -151  10-1-18         31    4     0.34
+Baseline, <=2 hits         1699   -125  10-1-18         31    4     0.34
+MVT                        1643   -181  11-1-17         34    0     0.38
+MVT, <=1 hit               1696   -128  11-0-18         33    5     0.38
+MVT, <=2 hits              1531   -293   8-0-21         24    9     0.28
+Calibrated MVT             1577   -247   7-2-20         23    0     0.24
+Calibrated MVT, <=1 hit    1692   -132  11-1-17         34    6     0.38
+Calibrated MVT, <=2 hits   1702   -122  12-1-16         37    7     0.41
+
+Middle: team 2634457, position 10 (opponents' real points 1511), GW6-38 without chip weeks (26 gameweeks):
+                         points margin    W-D-L H2H points hits win rate
+real (2634457)             1623   +112  14-0-12         42          0.54
+Baseline                   1457    -54  12-0-14         36    0     0.46
+Baseline, <=1 hit          1462    -49  13-0-13         39    2     0.50
+Baseline, <=2 hits         1487    -24  12-0-14         36    3     0.46
+MVT                        1523    +12  14-1-11         43    0     0.54
+MVT, <=1 hit               1529    +18  14-0-12         42    1     0.54
+MVT, <=2 hits              1531    +20  15-0-11         45    2     0.58
+Calibrated MVT             1468    -43  12-1-13         37    0     0.46
+Calibrated MVT, <=1 hit    1543    +32  16-0-10         48    2     0.62
+Calibrated MVT, <=2 hits   1417    -94  12-0-14         36    6     0.46
+
+Bottom: team 696127, position 20 (opponents' real points 1793), GW6-38 without chip weeks (27 gameweeks):
+                         points margin    W-D-L H2H points hits win rate
+real (696127)              1601   -192   6-1-20         19          0.22
+Baseline                   1634   -159   9-1-17         28    0     0.33
+Baseline, <=1 hit          1698    -95  12-1-14         37    2     0.44
+Baseline, <=2 hits         1674   -119  12-1-14         37    3     0.44
+MVT                        1410   -383   6-2-19         20    0     0.22
+MVT, <=1 hit               1491   -302   5-1-21         16    2     0.19
+MVT, <=2 hits              1490   -303   6-1-20         19    3     0.22
+Calibrated MVT             1492   -301   6-2-19         20    0     0.22
+Calibrated MVT, <=1 hit    1597   -196   9-1-17         28    2     0.33
+Calibrated MVT, <=2 hits   1540   -253   8-1-18         25    3     0.30

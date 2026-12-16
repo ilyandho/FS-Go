@@ -351,6 +351,69 @@ mvt_mix_r50 win significantly less (p ≤ 0.008); the managers with hits are not
 (p 0.06-0.26), mvt_mix_h1_r50 closest at 5.6 H2H points a team-season. Between teams the H2H differences against
 the real managers are correlated 0.10-0.19 in the same gameweek, those between automated managers -0.01 to 0.06.
 
+### Top, middle and bottom managers (without chips)
+
+How the thesis managers do against three real managers of the league, each managing that manager's own team: the
+league's 1st (198971), 10th (2634457) and 20th (696127) in the final table (`manager_tiers.py`). The final table is rebuilt from every manager's real scores, GW1-38, each match decided on
+points net of hits (as FPL's H2H); the picks do not record hits, so they are inferred from the week-to-week squad
+changes with FPL's free-transfer rule. (`FFS_League_1.csv`'s points and OR are a snapshot from during the season,
+not the final standings.)
+
+Each automated manager starts from that team's real GW5 squad and plays its fixtures, GW6-38. The gameweeks in which
+the real manager or his opponent played a chip are left out of the scoring (the models play every gameweek and no
+chips); unlike the main comparison above, the manager's own chip weeks are left out too. As in the tables above, the
+real managers' points are without hits and the models' net of theirs; hits count only the weeks kept.
+
+**Top: 198971, 1st** (29 gameweeks; opponents' real points 1824)
+
+| | points | margin | W-D-L | H2H points | hits | win rate |
+|---|---|---|---|---|---|---|
+| real (198971) | 1864 | +40 | 16-1-12 | 49 | | 0.55 |
+| blind | 1508 | -316 | 8-0-21 | 24 | 0 | 0.28 |
+| blind_h1 | 1673 | -151 | 10-1-18 | 31 | 4 | 0.34 |
+| blind_h2 | 1699 | -125 | 10-1-18 | 31 | 4 | 0.34 |
+| mvt_mix_r50 | 1643 | -181 | 11-1-17 | 34 | 0 | 0.38 |
+| mvt_mix_h1_r50 | 1696 | -128 | 11-0-18 | 33 | 5 | 0.38 |
+| mvt_mix_h2_r50 | 1531 | -293 | 8-0-21 | 24 | 9 | 0.28 |
+| mvt_cal_r50 | 1577 | -247 | 7-2-20 | 23 | 0 | 0.24 |
+| mvt_cal_h1_r50 | 1692 | -132 | 11-1-17 | 34 | 6 | 0.38 |
+| mvt_cal_h2_r50 | 1702 | -122 | 12-1-16 | 37 | 7 | 0.41 |
+
+**Middle: 2634457, 10th** (26 gameweeks; opponents' real points 1511)
+
+| | points | margin | W-D-L | H2H points | hits | win rate |
+|---|---|---|---|---|---|---|
+| real (2634457) | 1623 | +112 | 14-0-12 | 42 | | 0.54 |
+| blind | 1457 | -54 | 12-0-14 | 36 | 0 | 0.46 |
+| blind_h1 | 1462 | -49 | 13-0-13 | 39 | 2 | 0.50 |
+| blind_h2 | 1487 | -24 | 12-0-14 | 36 | 3 | 0.46 |
+| mvt_mix_r50 | 1523 | +12 | 14-1-11 | 43 | 0 | 0.54 |
+| mvt_mix_h1_r50 | 1529 | +18 | 14-0-12 | 42 | 1 | 0.54 |
+| mvt_mix_h2_r50 | 1531 | +20 | 15-0-11 | 45 | 2 | 0.58 |
+| mvt_cal_r50 | 1468 | -43 | 12-1-13 | 37 | 0 | 0.46 |
+| mvt_cal_h1_r50 | 1543 | +32 | 16-0-10 | 48 | 2 | 0.62 |
+| mvt_cal_h2_r50 | 1417 | -94 | 12-0-14 | 36 | 6 | 0.46 |
+
+**Bottom: 696127, 20th** (27 gameweeks; opponents' real points 1793)
+
+| | points | margin | W-D-L | H2H points | hits | win rate |
+|---|---|---|---|---|---|---|
+| real (696127) | 1601 | -192 | 6-1-20 | 19 | | 0.22 |
+| blind | 1634 | -159 | 9-1-17 | 28 | 0 | 0.33 |
+| blind_h1 | 1698 | -95 | 12-1-14 | 37 | 2 | 0.44 |
+| blind_h2 | 1674 | -119 | 12-1-14 | 37 | 3 | 0.44 |
+| mvt_mix_r50 | 1410 | -383 | 6-2-19 | 20 | 0 | 0.22 |
+| mvt_mix_h1_r50 | 1491 | -302 | 5-1-21 | 16 | 2 | 0.19 |
+| mvt_mix_h2_r50 | 1490 | -303 | 6-1-20 | 19 | 3 | 0.22 |
+| mvt_cal_r50 | 1492 | -301 | 6-2-19 | 20 | 0 | 0.22 |
+| mvt_cal_h1_r50 | 1597 | -196 | 9-1-17 | 28 | 2 | 0.33 |
+| mvt_cal_h2_r50 | 1540 | -253 | 8-1-18 | 25 | 3 | 0.30 |
+
+Against the top manager every automated manager is far behind (23-37 H2H points against 49). Against the middle one
+four of the six MVTs score at least his 42 H2H points, mvt_cal_h1_r50 the most (16-0-10, 48). Against the bottom one
+the baselines with hits win clearly (37 against 19) and mvt_cal_h1_r50 gets 28, while the uncalibrated MVTs are no
+better than him. mvt_cal_h1_r50 is never the worst of the automated managers.
+
 ### Transfer margin (without chips)
 
 mvt_mix_h1 and mvt_mix_h1_r50 with the minimum Prob(beat) gain over holding at 0, 0.01, 0.03 (the managers above),
@@ -400,6 +463,7 @@ Team 205 (opponents' real points 2082):
 ## Files and run
 
 ```
+manager_tiers.py  the thesis managers against the league's top, middle and bottom real managers (from the caches)
 baseline.py     the season: the managers (blind with hits and the r variants included), the MIQP decisions, hits, scoring, the summaries,
                 the r table and the block bootstrap (--compare-teams)
 lineups.py      the benchmark: XI and captain enumeration, the temperature fit (LineupModel),
@@ -414,6 +478,8 @@ outputs/
                              transfer-margin table
   compare_teams_league.txt   --compare-teams --league output: the thesis managers over the 20 league teams, in
                              points and in H2H points
+  manager_tiers.txt          manager_tiers.py output: the final league table and the top, middle and bottom
+                             managers' teams against the thesis managers, without chip weeks
   run_*.log                  the runs
 ```
 
@@ -429,6 +495,7 @@ python baseline.py --team 38351                 # another league team, outputs/r
 python baseline.py --team 38351 --methods mvt_mix_h1_r50 --threads 2   # one r variant
 python baseline.py --compare-teams              # every team's results from the caches, no solving
 python baseline.py --compare-teams --league     # the thesis managers over the 20 league teams
+python manager_tiers.py                         # the top, middle and bottom managers (from the caches)
 ```
 
 A full season takes about 10 minutes.

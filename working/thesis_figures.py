@@ -340,7 +340,7 @@ def fig_h2h():
     ax.set_xlim(6, 38)
     ax.set_xlabel("Gameweek")
     ax.set_ylabel(f"Cumulative H2H points − baseline's\n({n_t} teams together)")
-    ax.set_title(f"H2H points against the baseline (no hits), 2024-25, {n_t} teams, every gameweek")
+    ax.set_title(f"Cumulative H2H points against the baseline (no hits), 2024-25, {n_t} teams, every gameweek")
     ax.legend(loc="upper left", ncol=2, fontsize=7)
     fig.tight_layout()
     save(fig, "h2h_cumulative")
@@ -1053,16 +1053,113 @@ def fig_s1_coefs(min_share=0.3, max_features=4):
     save(fig, "s1_selection_coefs")
 
 
+
+# ---------------------------------------------------------------------------- the elite, average and poor managers
+TIERS = {"Elite": 198971, "Average": 2634457, "Poor": 696127}  # 1st, 10th and 20th of the final table (manager_tiers.py)
+
+
+def fig_tiers():
+    """The H2H evaluation on the teams of the elite, average and poor managers: per team, the weeks in which neither
+    the real manager nor his opponent played a chip. Figure 1: cumulative H2H points minus the baseline's; Figure 2:
+    paired differences from the baseline in H2H points per gameweek with block-bootstrap 95% intervals (one series per
+    team, blocks of 4). Prints the W-D-L table and the differences."""
+    data, inp = h2h_frames(list(TIERS.values()))
+    gws = list(range(6, 39))
+    for t, d in data.items():  # also leave out the real manager's own chip weeks (the models play none)
+        own = set(baseline.chip_weeks(inp, {g: t for g in gws}))
+        d["weeks"] = [g for g in d["weeks"] if g not in own]
+    others = ["mvt_mix_r50", "mvt_mix_h1_r50", "mvt_mix_h2_r50", "mvt_cal_r50", "mvt_cal_h1_r50", "mvt_cal_h2_r50",
+              "blind_h1", "blind_h2", "hold", "real"]
+
+    def style(m):
+        if m in ("real", "hold"):
+            return FAMILY_COLOR[m], "-"
+        if m in MANAGERS:
+            fam, hits = MANAGERS[m]
+            return FAMILY_COLOR[fam], HIT_LS[hits]
+        return FAMILY_COLOR["blind"], HIT_LS[int(m[-1])]
+
+    def lab(m):
+        return "Real manager" if m == "real" else LABEL[m]
+
+    # Figure 1: cumulative H2H points minus the baseline's, one panel per team
+    fig, axes = plt.subplots(3, 1, figsize=(8.6, 8.4), sharex=True)
+    for ax, (tier, t) in zip(axes, TIERS.items()):
+        d = data[t]
+        keep = pd.Series(0.0, index=gws)
+        keep.loc[d["weeks"]] = 1.0
+        ref = (_h2h(d, "blind").reindex(gws) * keep).cumsum()
+        ax.axhline(0, color=GREY, lw=0.8)
+        for m in others:
+            y = (_h2h(d, m).reindex(gws) * keep).cumsum() - ref
+            col, ls = style(m)
+            ax.plot(gws, y, color=col, ls=ls, lw=1.9 if m in ("real", "mvt_cal_h1_r50") else 1.2,
+                    label=f"{lab(m)} ({y.iloc[-1]:+.0f})")
+        ax.set_title(f"{tier} manager: team {t}, {len(d['weeks'])} gameweeks without chips", loc="left", fontsize=9)
+        ax.set_ylabel("Cumulative H2H points\n− baseline's")
+        ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), ncol=1, fontsize=7, frameon=False)
+    axes[-1].set_xlim(6, 38)
+    axes[-1].set_xlabel("Gameweek")
+    fig.suptitle("Cumulative H2H points against the baseline (no hits), 2024-25", fontsize=10)
+    fig.tight_layout()
+    save(fig, "h2h_tiers_cumulative")
+
+    # Figure 2: paired differences from the baseline, one panel per team
+    rows = []
+    for tier, t in TIERS.items():
+        d = data[t]
+        for m in others:
+            per = (_h2h(d, m) - _h2h(d, "blind")).loc[d["weeks"]]
+            boot = baseline.block_bootstrap([per])
+            rows.append({"tier": tier, "team": t, "manager": lab(m), "m": m, "mean": per.mean(),
+                         "points": (_pts(d, m) - _pts(d, "blind")).loc[d["weeks"]].mean(), **boot})
+    f = pd.DataFrame(rows)
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 4.2), sharey=True)
+    order = others[::-1]
+    for ax, (tier, t) in zip(axes, TIERS.items()):
+        sub = f[f["tier"] == tier].set_index("m")
+        for y, m in enumerate(order):
+            r = sub.loc[m]
+            col, _ = style(m)
+            ax.plot([r["CI low"], r["CI high"]], [y, y], color=col, lw=2, solid_capstyle="round")
+            ax.plot(r["mean"], y, marker="o", ms=5.5, color=col, markeredgecolor="white", mew=0.8)
+        ax.axvline(0, color=MUTED, lw=0.9)
+        ax.set_title(f"{tier} ({t})", fontsize=9)
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(range(len(order)), [lab(m) for m in order], fontsize=7.5)
+    axes[1].set_xlabel("Difference from the baseline in H2H points per gameweek (block-bootstrap 95% interval)",
+                       fontsize=8)
+    fig.suptitle("Paired comparisons with the baseline (no hits), 2024-25, gameweeks without chips", fontsize=10)
+    fig.tight_layout()
+    save(fig, "h2h_tiers_forest")
+    pd.set_option("display.width", 200)
+    print(f[["tier", "manager", "mean", "CI low", "CI high", "p", "points"]].round(3).to_string(index=False))
+
+    # W-D-L table
+    tab = []
+    for m in ["real", "blind", *others[:-1]]:
+        row = {"manager": lab(m)}
+        for tier, t in TIERS.items():
+            d = data[t]
+            x, o = _pts(d, m).loc[d["weeks"]], d["opp"].loc[d["weeks"]]
+            W, D, L = int((x > o).sum()), int((x == o).sum()), int((x < o).sum())
+            row[f"{tier} W-D-L"] = f"{W}-{D}-{L}"
+            row[f"{tier} H2H/GW"] = (3 * W + D) / len(x)
+            row[f"{tier} pts/GW"] = x.mean()
+        tab.append(row)
+    print(pd.DataFrame(tab).set_index("manager").round(3).to_string())
+
 def main():
     global PNG_DIR
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("figures", nargs="+", choices=["sigma", "h2h", "fantasygo", "opponents", "frontiers", "field", "sigmap", "squads", "fgmethods", "traces", "s1coefs"])
+    parser.add_argument("figures", nargs="+", choices=["sigma", "h2h", "fantasygo", "opponents", "frontiers", "field", "sigmap", "squads", "fgmethods", "traces", "s1coefs", "tiers"])
     parser.add_argument("--png-dir", help="also write a PNG of each figure here")
     args = parser.parse_args()
     PNG_DIR = args.png_dir
     h2h._ENV = h2h.gp.Env(params={"OutputFlag": 0, "Threads": 2})  # the cores are shared
     for f in args.figures:
-        {"sigma": fig_sigma, "h2h": fig_h2h, "fantasygo": fig_fantasygo, "opponents": fig_opponents, "frontiers": fig_frontiers, "field": fig_field, "sigmap": fig_sigma_p, "squads": fig_opponent_squads, "fgmethods": fig_fantasygo_methods, "traces": fig_traces, "s1coefs": fig_s1_coefs}[f]()
+        {"sigma": fig_sigma, "h2h": fig_h2h, "fantasygo": fig_fantasygo, "opponents": fig_opponents, "frontiers": fig_frontiers, "field": fig_field, "sigmap": fig_sigma_p, "squads": fig_opponent_squads, "fgmethods": fig_fantasygo_methods, "traces": fig_traces, "s1coefs": fig_s1_coefs, "tiers": fig_tiers}[f]()
 
 
 if __name__ == "__main__":

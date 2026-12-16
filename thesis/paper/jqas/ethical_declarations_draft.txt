@@ -1,0 +1,39 @@
+Draft statements for the JQAS "Template for Ethical and Legal Declarations"
+(ethical_declarations_template.docx). Copy each into the TEXT column of the template. Items in [brackets]
+need your decision. JQAS is double-anonymized, so author contributions use initials.
+
+Acknowledgments
+  [Optional. For example, anyone who helped with data or proofreading. Delete the row if there is no one.]
+
+Research ethics
+  Not applicable.
+  (The manuscript's Data section says: all data are publicly available game records, managers are
+  identified only by their FPL team numbers, and no human or animal subjects were involved.)
+
+Informed consent
+  Not applicable.
+
+Author contributions
+  All authors have accepted responsibility for the entire content of this manuscript and approved its
+  submission. [Add detail, for example: I.N. conceived the study, collected the data, implemented the methods,
+  ran the experiments and wrote the manuscript; M.K. and G.B. supervised the work and reviewed the
+  manuscript.]
+
+Use of Large Language Models, AI and Machine Learning Tools
+  [Must be declared truthfully. If an AI assistant was used, name the tool and the purpose. For example:
+  "Claude (Anthropic) was used to assist with code development, condensing the dissertation into the
+  manuscript and language editing; the authors reviewed and take responsibility for all content."]
+  Note: machine-learning models that are part of the method itself (gradient boosting and the like) are
+  already described in the Methods.
+
+Conflict of interest
+  The authors state no conflict of interest.
+
+Research funding
+  [None declared. / or the funder and grant number]
+
+Data availability
+  The FPL player data are publicly available (Anand 2022, https://github.com/vaastav/Fantasy-Premier-League;
+  https://fantasy.premierleague.com), as are the match results and odds (https://www.football-data.co.uk). The
+  head-to-head league data, the code and the derived inputs will be made publicly available on publication
+  [repository URL, to be added after review so as not to break anonymity].

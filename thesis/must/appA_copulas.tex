@@ -1,0 +1,112 @@
+	\chapter{Bivariate Copula Families}
+	\label{app:copulas}
+	%\begin{table}[H]
+	%	\begin{center}
+	%		\begin{tabular}{|c|}
+	%			\hline
+	%			Gaussian (or Normal) copula ( $-1 \le \theta \le 1$ ) \\
+	%			\hline
+	%			\(\begin{aligned}
+	%					C\left(u_1,u_2; \theta \right) &= \Phi_2 \left(\Phi^{-1} \left(u_1\right), \Phi^{-1} left(u_2\right)\right) \\
+	%					c\left(u_1,u_2; \theta \right) &= \frac{1}{\sqrt{1-\theta^2}} \exp \left{
+	%					- \frac{\theta^2 \left(w^2_1 + w^2_2\right) - 2\theta w_1 w_2}{2\left(1-\theta^2\right)}
+	%					}, \text{where} w_1 = \Phi^{-1}\left(u_1\right), w_2 = \Phi_{-1}\left(u_2\right)
+	%
+	%				\end{aligned}\)
+	%
+	%			\hline
+	%			dj\\
+	%
+	%
+	%			\hline
+	%			0.143 \\
+	%			\hline
+	%		\end{tabular}
+	%	\end{center}
+	%	\caption{Mean-variance frontier for the game week-38 worked example ($r=80\%$); the starred row is $\lambda^*=\argmax_\lambda \widehat{Prob}(Y_{w(\lambda)}>0)$.}
+	%	\label{tab:copula_definitions}
+	%\end{table}
+	% Bivariate copula families. A longtable, so that it breaks between families across pages.
+	{\renewcommand{\arraystretch}{1.2}
+	\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}
+		\caption{Bivariate copula families, corresponding copula densities, $h$-functions, and inverse
+			$h$-functions.}
+		\label{tab:copula_definitions} \\
+		\hline
+		\endfirsthead
+		\multicolumn{1}{c}{\tablename~\thetable{} (continued)} \\
+		\hline
+		\endhead
+		\hline
+		\endfoot
+
+		\rowcolor{gray!15}\textbf{Gaussian (Normal) copula} $\left(-1 < \theta < 1\right)$ \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v;\theta) &= \Phi_2\left( \Phi^{-1}(u),\Phi^{-1}(v);\theta \right), \\
+			c(u,v;\theta) &= \frac{1}{\sqrt{1-\theta^2}} \exp\left\{ -\frac{ \theta^2(w_1^2+w_2^2)-2\theta w_1w_2 }{ 2(1-\theta^2)} \right\}, \\
+			h(u|v;\theta) &= \Phi\left( \frac{ \Phi^{-1}(u)-\theta\Phi^{-1}(v) }{ \sqrt{1-\theta^2} }\right), \\
+			h^{-1}(u|v;\theta) &= \Phi\left[ \theta\Phi^{-1}(v) + \sqrt{1-\theta^2}\,\Phi^{-1}(u) \right], \\
+			&\qquad w_1=\Phi^{-1}(u),\quad w_2=\Phi^{-1}(v).
+		\end{aligned}\)
+		\smallskip \\
+		\hline
+
+		\rowcolor{gray!15}\textbf{Student-$t$ copula} $\left(-1 < \theta < 1,\;\nu>0\right)$ \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v;\theta,\nu) &= t_{2,\theta,\nu}\left( t_\nu^{-1}(u),t_\nu^{-1}(v) \right), \\
+			c(u,v;\theta,\nu) &=
+			\frac{ \Gamma\left(\frac{\nu+2}{2}\right) \Gamma\left(\frac{\nu}{2}\right) }{ \Gamma\left(\frac{\nu+1}{2}\right)^2 \sqrt{1-\theta^2} }
+			\frac{ \left[ 1+ \frac{ w_1^2-2\theta w_1w_2+w_2^2 }{ \nu(1-\theta^2) } \right]^{-\frac{\nu+2}{2}} }
+			{ \left(1+\frac{w_1^2}{\nu}\right)^{-\frac{\nu+1}{2}} \left(1+\frac{w_2^2}{\nu}\right)^{-\frac{\nu+1}{2}} }, \\
+			h(u|v;\theta,\nu) &= T_{\nu+1}\left( \frac{ w_1-\theta w_2 }{ \sqrt{ (1-\theta^2) \frac{\nu+w_2^2}{\nu+1} } } \right), \\
+			h^{-1}(u|v;\theta,\nu) &= T_\nu\left[ \theta w_2+ \sqrt{ (1-\theta^2) \frac{\nu+w_2^2}{\nu+1} }\, T_{\nu+1}^{-1}(u) \right], \\
+			&\qquad w_1=t_\nu^{-1}(u),\quad w_2=t_\nu^{-1}(v).
+		\end{aligned}\)
+		\smallskip \\
+		\hline
+
+		\rowcolor{gray!15}\textbf{Clayton copula} $\left(\theta>0\right)$ \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v;\theta) &= \max\left\{ \left(u^{-\theta}+v^{-\theta}-1 \right)^{-1/\theta}, 0 \right\}, \\
+			c(u,v;\theta) &= \max\left\{ (1+\theta) (uv)^{-(1+\theta)} \left( u^{-\theta}+v^{-\theta}-1 \right)^{-2-\frac{1}{\theta}}, 0 \right\}, \\
+			h(u|v;\theta) &= \max\left\{ v^{-\theta-1} \left( u^{-\theta}+v^{-\theta}-1 \right)^{-1/\theta-1}, 0 \right\}, \\
+			h^{-1}(u|v;\theta) &= \left[ 1+ v^{-\theta} \left( u^{-\frac{\theta}{1+\theta}}-1 \right) \right]^{-1/\theta}.
+		\end{aligned}\)
+		\smallskip \\
+		\hline
+
+		\rowcolor{gray!15}\textbf{Gumbel copula} $\left(\theta\geq1\right)$ \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v;\theta) &= \exp\left\{ -\left[ (-\ln u)^\theta+ (-\ln v)^\theta \right]^{1/\theta} \right\}, \\
+			c(u,v;\theta) &= \frac{C(u,v;\theta)}{uv} \left[ (-\ln u)^\theta+ (-\ln v)^\theta \right]^{\frac{2}{\theta}-2} (-\ln u)^{\theta-1} (-\ln v)^{\theta-1} \\
+			&\quad\times \left[ 1+ (\theta-1) \left( (-\ln u)^\theta+ (-\ln v)^\theta \right)^{-1/\theta} \right], \\
+			h(u|v;\theta) &= C(u,v;\theta) \frac{ (-\ln v)^{\theta-1} }{ v } \left[ (-\ln u)^\theta+ (-\ln v)^\theta \right]^{\frac{1}{\theta}-1}, \\
+			&\qquad h^{-1}(u|v;\theta) \text{ obtained numerically using Newton's method}.
+		\end{aligned}\)
+		\smallskip \\
+		\hline
+
+		\rowcolor{gray!15}\textbf{Frank copula} $\left(\theta\neq0\right)$ \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v;\theta) &= -\frac{1}{\theta} \ln\left[ 1+ \frac{ (e^{-\theta u}-1) (e^{-\theta v}-1) }{ e^{-\theta}-1 } \right], \\
+			c(u,v;\theta) &= \frac{ \theta(1-e^{-\theta}) e^{-\theta(u+v)} }{ \left[ (1-e^{-\theta}) + (e^{-\theta u}-1) (e^{-\theta v}-1) \right]^2 }, \\
+			h_{1|2}(u|v;\theta) &= \frac{ e^{-\theta v} (e^{-\theta u}-1) }{ (e^{-\theta u}-1) (e^{-\theta v}-1) + e^{-\theta}-1 }, \\
+			h_{2|1}(v|u;\theta) &= \frac{ e^{-\theta u} (e^{-\theta v}-1) }{ (e^{-\theta u}-1) (e^{-\theta v}-1) + e^{-\theta}-1 }.
+		\end{aligned}\)
+		\smallskip \\
+		\hline
+
+		\rowcolor{gray!15}\textbf{Independence copula} \\*
+		\smallskip
+		\(\displaystyle\begin{aligned}
+			C(u,v) &= uv, \qquad c(u,v) = 1, \\
+			h_{1|2}(u|v) &= u, \qquad h_{2|1}(v|u)=v, \\
+			h^{-1}_{1|2}(q|v) &= q, \qquad h^{-1}_{2|1}(q|u)=q.
+		\end{aligned}\)
+		\smallskip \\
+	\end{longtable}}

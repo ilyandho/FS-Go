@@ -1,0 +1,836 @@
+% Journal article drawn from the MSc dissertation (thesis/final/thesis_final.tex).
+% Target: Journal of Quantitative Analysis in Sports (De Gruyter). This is a plain article-class draft with
+% author-year citations; move it into the De Gruyter template before submission.
+% Every number is taken from the final thesis (Chapters 3-5); do not change one here without changing the thesis.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[hmargin=1in,vmargin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{setspace}
+\onehalfspacing
+
+\graphicspath{{../final/figures/}}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\W}{\mathbb{W}}
+
+\title{Beating one opponent: mean-variance optimization for head-to-head fantasy football leagues}
+\author{Ilyas Ndhote$^{1,}$\thanks{Corresponding author: \href{mailto:ilyasndhote@gmail.com}{ilyasndhote@gmail.com}}, Martin Karuhanga$^{1}$ and Gershom Buri$^{2}$\\[1ex]
+	\small $^{1}$Department of Mathematics, Mbarara University of Science and Technology, Uganda\\
+	\small $^{2}$Department of Software Engineering, Mbarara University of Science and Technology, Uganda}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a head-to-head (H2H) league of the Fantasy Premier League (FPL), a manager wins a gameweek by outscoring a single,
+known opponent, and the league is decided by the season's wins. We adapt the mean-variance method that Haugh and
+Singal developed for daily fantasy contests to this setting. The opponent's possible line-ups form a random
+benchmark, and the squad, transfers, transfer hits, starting eleven and captain are chosen by mixed-integer quadratic
+programs that trade expected points against the variance of the margin over that benchmark. The inputs are a
+structural predictor of each player's points, built from models of each scoring event, with a one-factor covariance
+per club; a hierarchical Dirichlet-multinomial model of the opponent's player choices together with a model of their
+starting eleven and captain; and a shift that calibrates the benchmark on the earlier gameweeks. We replay the 2024-25
+season of a 20-team H2H league, managing every team from its real gameweek-5 squad against its real opponents with
+only pre-deadline information. The calibrated optimizer allowed one hit a gameweek won 239 of 568 matches against 202
+for an expected-points baseline, 0.195 league points a gameweek more ($p<0.001$) or about two extra wins a season,
+and was the best automated manager in the league table. Most of the gain comes from the hits, however, and no
+automated manager reached the real managers. Calibration makes the optimizer's win probabilities honest without
+changing which team wins. Simply holding the opponent's previous squad predicts it as well as the Bayesian model,
+so the opponent model is not the limiting factor. The limits are the optimizer's curse, which grows with the
+variance the optimizer seeks, and the late information that real managers have at the deadline.
+\end{abstract}
+
+\noindent\textbf{Keywords:} fantasy sports; head-to-head competition; mean-variance optimization; stochastic
+benchmark; mixed-integer quadratic programming; Dirichlet-multinomial model; optimizer's curse
+
+% ==================================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Fantasy sports turn a fan's knowledge of a sport into a sequence of constrained decisions under uncertainty. In the
+Fantasy Premier League (FPL), played by about eleven million managers, each manager holds a 15-player squad of real
+Premier League players within a budget, names a starting eleven and a captain each gameweek, and scores the points
+those players earn in their real matches. Between gameweeks the squad changes through transfers: one is free each
+week, and each extra transfer costs four points, a \emph{hit}. Besides the overall ranking, FPL offers
+\emph{head-to-head} (H2H) leagues, in which every gameweek pairs each manager with one opponent. The manager who
+scores more points wins the match and receives three league points, a draw gives each one, and the league is decided
+by the season's total, as in the Premier League itself.
+
+The H2H format changes what a good team is. In the overall ranking the goal is to score as many points as possible.
+In an H2H match only the margin over one opponent counts, and that opponent's squad is largely known in advance,
+since managers keep most of their players from one week to the next. When our best team is expected to beat the
+opponent, we should reduce the variance of the margin, which means owning the opponent's players and \emph{covering}
+them. When it is expected to lose, we should increase that variance by \emph{differentiating} from the opponent's
+players. Managers reason this way informally. This paper turns the reasoning into an optimization model and tests it
+on a full real league.
+
+Our starting point is \citet{haugh2021play}, who chose daily fantasy sports entries by maximising the probability
+of beating a random benchmark: an order statistic of the scores of the opponents' teams, whose selections they model
+with Dirichlet regressions. Under a normal approximation this probability is maximised on a mean-variance frontier
+\citep{morton2003optimizing}, which can be traced by mixed-integer quadratic programs (MIQPs). They describe an H2H
+match as a special case of their framework, a contest with a single opponent, but daily fantasy differs from the FPL
+H2H league in three ways. The FPL squad is carried from week to week under a transfer budget. The opponent is one
+named manager whose history we observe. And the objective is a season of matches, not a payout at the top of a field.
+
+This paper makes four contributions.
+\begin{enumerate}
+	\item We formulate the FPL H2H gameweek as the maximisation of the probability of beating a random benchmark built
+	from the opponent's plausible line-ups. The squad, transfers, hits, starting eleven and captain are chosen jointly
+	by MIQPs on both branches of the mean-variance frontier (Section~\ref{sec:problem}).
+	\item We model a single named opponent. A league-wide Dirichlet-multinomial selection model serves as the prior
+	for a manager-level model with a retention term. Plausible squads are sampled within the opponent's free transfers
+	and squad value, and their starting elevens and captains are weighted by a model fitted to the league's real
+	choices (Section~\ref{sec:inputs}).
+	\item We show that the model's benchmark is systematically too low, because the players real managers choose
+	outscore the predictions, and we correct it with a shrunk shift estimated on earlier gameweeks
+	(Section~\ref{sec:calibration}).
+	\item We evaluate the method on a complete real H2H league. Each of its 20 teams is replayed over the 2024-25 season
+	against its real opponents' real scores, using only information available before each deadline
+	(Sections~\ref{sec:design} and~\ref{sec:results}).
+\end{enumerate}
+
+The results are mixed, and we report them as they are. The calibrated optimizer allowed one hit a gameweek won about
+two more matches a season than an expected-points baseline and was the best automated manager in the league table.
+Most of that advantage, however, comes from the hits, which a baseline allowed the same hits also exploits. No
+automated manager matched the league's real managers. The diagnostics point to where the limits lie: they are not in
+the opponent model but in the optimizer's own over-estimated team and in the information real managers have at the
+deadline.
+
+% ==================================================================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Optimization in fantasy sports.} \citet{becker2016analytical} gave the first analytical approach to
+season-long fantasy football line-up management. Their mixed-integer program covers the draft, the weekly play and
+the playoffs, and the opponents draft the highest-ranked remaining player. In their format each real player belongs
+to one fantasy team, and a team is largely fixed for the season, so their tools do not carry over to the FPL, where any
+number of managers may own a player and squads change weekly. \citet{haugh2021play} model daily fantasy sports
+contests, where entries are chosen afresh each day against a field of thousands. They model the field with Dirichlet
+regressions on player features and maximise the probability that an entry beats an order statistic of the field's
+scores, in double-up, quintuple-up and top-heavy contests. With many entries, their portfolios of diversified teams
+earn substantial returns in top-heavy contests. In their double-up and quintuple-up contests, however, their
+strategic model did worse than their benchmark. We follow their formulation closely and adapt it to a single opponent,
+a carried squad and a season-long objective.
+
+\paragraph{Mean-variance optimization against a benchmark.} Maximising the probability that a portfolio beats a
+random benchmark reduces, when the portfolio's excess return is normal, to a family of mean-variance problems: one
+for the case where the portfolio can reach the benchmark in expectation and one for the case where it cannot
+\citep{morton2003optimizing}. In the first case the optimizer cuts variance, and in the second it seeks it. In the H2H
+setting the benchmark is a function of the opponent's players, so its covariance with our players dominates the
+variance of the margin.
+
+\paragraph{Estimation error.} An optimizer fed with estimated means and covariances favours the choices whose value
+is over-estimated, so the chosen portfolio underperforms its own forecast \citep{michaud1989markowitz} and its
+estimated performance is biased upward \citep{kan2007optimal}. The same effect, often called the optimizer's curse,
+arises when a fantasy team is chosen to maximise a predicted probability of winning. It turns out to bound what the
+method can gain (Section~\ref{sec:curse}).
+
+\paragraph{Predicting points and modelling selections.} Our points model predicts each scoring event, using the
+independent Poisson model of football scores \citep{maher1982modelling} for goals conceded. The opponent's squad
+choices are modelled with Dirichlet-multinomial regressions \citep{Minka2012EstimatingAD} sampled by the No-U-Turn
+Sampler \citep{hoffman2014nuts}, and their dependence with a canonical vine copula \citep{aasPaircopulaConstructionsMultiple2009,
+bedfordVinesaNewGraphical2002}.
+
+% ==================================================================================================================
+\section{The head-to-head problem}
+\label{sec:problem}
+
+\subsection{Decisions and constraints}
+\label{sec:constraints}
+
+There are $P$ players. Their points $\delta\in\R^P$ in the coming gameweek are random, with mean $\mu_\delta$ and
+covariance $\Sigma_\delta$ estimated from earlier gameweeks only. We treat $\delta$ as continuous and, where a
+distribution is needed, as multivariate normal. A squad is a vector $\omega\in\{0,1\}^P$ with 15 players: 2
+goalkeepers, 5 defenders, 5 midfielders and 3 forwards. It must cost no more than the budget $B$ (the value of the
+current squad plus the money in the bank), and it may contain at most three players of any club:
+\begin{gather*}
+	\sum_i \omega_i = 15,\qquad \sum_i c_i\omega_i \le B,\\
+	\sum_{i\in P_j}\omega_i = n_j\ (j\in\{g,d,m,f\}),\qquad \sum_{i\in P_k}\omega_i\le 3\ \text{for every club } k,
+\end{gather*}
+where $c_i$ is player $i$'s price, $P_j$ the players of position $j$, $n_j$ its quota and $P_k$ the players of club
+$k$. The starting eleven $x\in\{0,1\}^P$, $x\le\omega$, has one goalkeeper, at least three defenders, at least two
+midfielders and at least one forward. Its captain $c\in\{0,1\}^P$, $c\le x$, $\sum_ic_i=1$, scores double. The
+line-up is the multiplier vector $v=x+c\in\{0,1,2\}^P$, and the gameweek's points are $v^\top\delta$.
+
+The squad carried from the previous gameweek is $\omega^-$. With $f$ free transfers (one is added each gameweek, and
+up to five can be banked), a new squad needs $n(\omega)=\tfrac12\sum_i|\omega_i-\omega_i^-|$ transfers and incurs
+$h(\omega)=\max\{n(\omega)-f,0\}$ hits of four points each. We allow at most $\bar h\in\{0,1,2\}$ hits a gameweek.
+Chips are not used.
+
+\subsection{Objective}
+\label{sec:objective}
+
+The opponent fields one line-up $w_o$ from a set $\W_o$ of plausible line-ups with probabilities $p_o$
+(Section~\ref{sec:opponent}). Following \citet{haugh2021play}, the benchmark $G^{(r)}(\W_o,\delta)$ is the weighted
+$r$-quantile of the scores $\{w_o^\top\delta\}$. At $r=0.5$ it is the score of the opponent's median line-up, which is
+the natural target against one opponent. The gameweek problem is
+\begin{equation}
+	\label{eq:objective}
+	\max_{(\omega,v)}\; P\left\{v^\top\delta-4h(\omega) > G^{(r)}(\W_o,\delta)\right\}
+	\quad\text{s.t.}\quad \omega,v \text{ feasible},\; h(\omega)\le\bar h .
+\end{equation}
+The expected number of wins over a season is the sum of the gameweeks' probabilities of winning, so solving
+\eqref{eq:objective} every gameweek maximises expected season wins. There are two caveats. The decision is myopic,
+since this gameweek's transfers shape next gameweek's squad. And draws, worth one league point, are ignored; they
+occurred in about three per cent of the gameweeks we study. We therefore evaluate managers by their wins and league
+points, not by the points they score.
+
+\subsection{Reduction to mean-variance problems}
+\label{sec:mv}
+
+\begin{thm}[\citealp{morton2003optimizing}; \citealp{haugh2021play}]
+	\label{thm:mv}
+	Let $Y_v=v^\top\delta-4h-G^{(r)}$ be normal for every feasible $v$. Then a solution of \eqref{eq:objective} lies in
+	\[
+		\begin{cases}
+			\{v(\lambda)\in\argmax_{v:\,\mu_{Y_v}\ge0}\ \mu_{Y_v}-\lambda\sigma^2_{Y_v},\ \lambda\ge0\} & \text{if }
+			\max_v\mu_{Y_v}\ge0,\\[0.5ex]
+			\{v(\lambda)\in\argmax_{v}\ \mu_{Y_v}+\lambda\sigma^2_{Y_v},\ \lambda\ge0\} & \text{if } \max_v\mu_{Y_v}<0,
+		\end{cases}
+	\]
+	where
+	\begin{equation}
+		\label{eq:moments}
+		\mu_{Y_v}=v^\top\mu_\delta-4h-\mu_G,\qquad \sigma^2_{Y_v}=v^\top\Sigma_\delta v+\sigma_G^2-2v^\top\sigma_{\delta,G},
+	\end{equation}
+	with $\mu_G=E[G^{(r)}]$, $\sigma_G^2=\operatorname{Var}(G^{(r)})$ and $(\sigma_{\delta,G})_i=\operatorname{Cov}(\delta_i,G^{(r)})$.
+\end{thm}
+
+\begin{proof}[Sketch]
+	$P\{Y_v>0\}=\Phi(\mu_{Y_v}/\sigma_{Y_v})$. If some feasible $v$ has $\mu_{Y_v}\ge0$, it wins with probability at
+	least one half, more than any $v$ with $\mu_{Y_v}<0$. On $\{\mu_{Y_v}\ge0\}$ the ratio increases in the mean and
+	decreases in the variance. If every $\mu_{Y_v}<0$, the ratio increases in both.
+\end{proof}
+
+We call the first branch \emph{risk-averse} and the second \emph{risk-seeking}. The moments of $G^{(r)}$ do not depend
+on our decision and are estimated once per gameweek by Monte Carlo. We draw 2{,}000 line-ups from $\W_o$ with
+probabilities $p_o$, score them on each of 2{,}000 draws of $\delta\sim N(\mu_\delta,\Sigma_\delta)$, and take the
+$r$-quantile of each draw. For each $\lambda$, only $v^\top\mu_\delta$, $v^\top\Sigma_\delta v$ and
+$v^\top\sigma_{\delta,G}$ depend on $v$, so each problem is an MIQP over the binary squad, eleven and captain. With
+the factor form $\Sigma_\delta=BB^\top+D$ of Section~\ref{sec:sigma}, $v^\top\Sigma_\delta v=\|B^\top
+v\|^2+\sum_iD_{ii}(x_i+3c_i)$, since $v_i^2=x_i+3c_i$ for binary $x,c$. The risk-seeking problems are non-convex. We
+solve all of them with Gurobi~\citep{gurobi} under a 30-second limit.
+
+The variance term behaves very differently against one opponent than against a field. In a field of hundreds,
+$G^{(r)}$ is nearly independent of any one team, and $\sigma^2_{Y_v}$ is mostly the team's own variance. Against one
+opponent, $G^{(r)}$ is strongly correlated with the players the opponent owns, so the term $-2v^\top\sigma_{\delta,G}$
+dominates. The risk-seeking branch then becomes a \emph{differentiation} strategy that moves away from the opponent's
+players rather than towards volatile ones. The risk-averse branch becomes a \emph{covering} strategy that buys them.
+
+\subsection{The gameweek algorithm}
+\label{sec:algorithm}
+
+When $Y_v$ is skewed, the sign test on $\max_v\mu_{Y_v}$ can point to the wrong branch, so we follow the variant of
+\citet{haugh2021play} that solves both branches and keeps the better line-up. We extend it with transfers and hits
+(Algorithm~\ref{alg:h2h}). Transfers are made only if they raise the estimated probability of winning by at least
+0.03 over holding the squad, which avoids churning the squad for negligible gains.
+
+\begin{algorithm}[t]
+	\caption{H2H gameweek: both branches of the frontier, with transfers and hits}
+	\label{alg:h2h}
+	\begin{algorithmic}[1]
+		\Require squad $\omega^-$, free transfers $f$, bank; $\mu_\delta$, $\Sigma_\delta$; the opponent's line-ups
+		$\{w_o,p_o\}$; $r$; calibration shift $s_t$; grid $\Lambda=\{0\}\cup\{10$ values geometric in $[0.01,5]\}$; hit
+		cap $\bar h$
+		\State Draw Monte Carlo samples of $(\delta,G^{(r)}+s_t)$; estimate $\mu_G$, $\sigma_{\delta,G}$
+		\For{$h=0,\dots,\bar h$} \Comment{transfer limit $f+h$}
+		\State $v_h(0)\gets\argmax_v v^\top\mu_\delta$
+		\For{$\lambda\in\Lambda\setminus\{0\}$}
+		\State $v_h^-(\lambda)\gets\argmax_{v:\,\mu_{Y_v}\ge0}\ \mu_{Y_v}-\lambda\sigma^2_{Y_v}$ \Comment{covering; may be infeasible}
+		\State $v_h^+(\lambda)\gets\argmax_v\ \mu_{Y_v}+\lambda\sigma^2_{Y_v}$ \Comment{differentiating}
+		\EndFor
+		\EndFor
+		\State $v^*\gets$ the candidate with the largest $\hat P\{Y_v>0\}$ on the Monte Carlo samples, net of its hits
+		\State \Return $v^*$ if $\hat P\{Y_{v^*}>0\}>\hat P\{Y_{\text{hold}}>0\}+0.03$, else hold the squad
+	\end{algorithmic}
+\end{algorithm}
+
+% ==================================================================================================================
+\section{Model inputs}
+\label{sec:inputs}
+
+\subsection{Expected points: a structural predictor}
+\label{sec:mu}
+
+FPL points are a deterministic function of a few match events. A player of position $p$ who plays $m$ minutes scores
+\begin{equation}
+	\label{eq:points}
+	\delta_i=a(m)+g_pG_i+3A_i+B_i+c_p\mathbb{1}\{m\ge60\}\mathrm{CS}_i-k_p\left\lfloor\tfrac{\mathrm{GC}_i}{2}\right\rfloor
+	+s_p\left\lfloor\tfrac{S_i}{3}\right\rfloor+O_i ,
+\end{equation}
+where $a(m)\in\{0,1,2\}$ is the appearance points; $G,A,B,S$ are goals, assists, bonus and saves; $\mathrm{CS}$ and
+$\mathrm{GC}$ are a clean sheet and the goals conceded while on the pitch; $O$ collects the rare events (cards, own
+goals, penalties saved and missed); and the weights $g_p\in\{6,6,5,4\}$, $c_p\in\{4,4,1,0\}$, $k_p$ and $s_p$ depend on
+position. Most player-fixtures are zeros from players who do not play (58\% in 2024-25), and those who play score
+lumpy, skewed totals. We therefore predict each event with a model suited to it and combine the predictions through
+\eqref{eq:points}.
+
+\begin{itemize}
+	\item \emph{Minutes.} The probabilities of playing, $\pi_i$, and of playing 60 minutes or more given that the player
+	plays, $\phi_i$, come from histogram gradient-boosted classifiers trained on recent minutes and starts, price,
+	ownership, transfers and the pre-deadline FPL status. The model is constrained to be monotone in the status
+	features, so an injury or suspension flag can never raise $\pi_i$.
+	\item \emph{Goals conceded.} For each fixture the team's goals conceded are $\mathrm{Poisson}(\lambda)$, with
+	$\log\lambda$ linear in both clubs' Elo ratings, home advantage and recent form \citep{maher1982modelling}. The
+	clean-sheet probability is then $e^{-\lambda}$.
+	\item \emph{Goals, assists, saves and bonus.} Each is a ridge-penalised Poisson GLM per position and per
+	appearance, on the player's recent form, team and opponent strength and set-piece duties. Goals and assists are
+	trained on expected goals and assists (xG, xA), which are less noisy than the realised counts, and rescaled to
+	FPL's counts by position.
+\end{itemize}
+Assuming the minutes state independent of the events given the features,
+\begin{equation}
+	\mu_{\delta,i}=\pi_i(1-\phi_i)\,E[\delta_i\mid 1\text{--}59']+\pi_i\phi_i\,E[\delta_i\mid60'+],
+\end{equation}
+which includes the chance that the player does not play. In a double gameweek the two fixtures are added. Every model
+for gameweek $t$ is refitted on the gameweeks before $t$, with the previous season added to the training data.
+
+\subsection{Covariance: one factor per club}
+\label{sec:sigma}
+
+Player $i$'s standard deviation $\sigma_i$ is that of their past prediction errors per match, times the square root
+of their number of fixtures in the gameweek. Players with fewer than three earlier matches get their position's
+median. Teammates score together: a clean sheet is shared by the goalkeeper and the defence, and a goal earns one
+player a goal and another an assist. Players of different clubs, by contrast, are nearly uncorrelated. We therefore
+use one factor per club. A loading $a_j\in[0,0.95]$ per position $j$ is fitted by weighted least squares to the mean
+correlation $\rho_{jl}$ of teammates' standardised errors, $\rho_{jl}\approx a_ja_l$. Then
+\begin{equation}
+	\label{eq:sigma}
+	\Sigma_\delta=BB^\top+D,\qquad B_{i,k(i)}=\sigma_ia_{j(i)},\qquad D=\operatorname{diag}\left(\sigma_i^2(1-a_{j(i)}^2)\right),
+\end{equation}
+where $k(i)$ and $j(i)$ are player $i$'s club and position. $\Sigma_\delta$ is positive definite by construction, its
+off-diagonal part has rank at most 20, and it enters the MIQP exactly through $B^\top v$.
+
+\subsection{The opponent model}
+\label{sec:opponent}
+
+The opponent's line-up is generated in three steps: the squad's positional margins, the dependence between the
+positions' choices, and the eleven and captain. Details and priors are in Appendix~\ref{app:opponent}.
+
+\paragraph{League baseline.} For position $j$ and week $t$, the league's owner counts $n_{j,t}$ (out of 20 managers'
+squad places) are Dirichlet-multinomial with
+\begin{equation}
+	\label{eq:alpha_league}
+	\alpha^{\text{league}}_{j,t,k}=\exp\left(c_j+\beta_j^{\text{league}}X_{j,t,k}\right),
+\end{equation}
+where $X_{j,t,k}$ are standardised pre-deadline features of player $k$ (form, ownership, price, fixture strength and
+similar) and the intercept $c_j$ sets the concentration. Features are pruned by correlation and then by whether their
+94\% highest-density interval excludes zero.
+
+\paragraph{Manager update.} The opponent $m$'s own selections $x_{j,m,t}\in\{0,1\}^{P_j}$ are Dirichlet-multinomial
+with
+\begin{equation}
+	\label{eq:alpha_m}
+	\alpha_{j,m,t,k}=\exp\left(c_m+(\beta^{\text{league}}_j+\Delta\beta_{j,m})X_{j,t,k}+\gamma_mY_{m,t-1,k}\right),
+\end{equation}
+where $Y_{m,t-1,k}$ indicates that the manager already owned player $k$, $\gamma_m\ge0$ is a retention coefficient
+and $\Delta\beta_{j,m}$ captures the manager's deviations from the league's preferences. The league posterior serves
+as the informative prior. Weeks in which the manager replaced eight or more players (a Wildcard or Free Hit) are left
+out of their history. All models are sampled with the No-U-Turn Sampler in PyMC \citep{pymc} on the NumPyro backend
+\citep{numpyro}, with four chains of 1{,}000 warm-up and 1{,}000 kept draws.
+
+\paragraph{Squads.} We sample 20{,}000 candidate squads. Dependence between choices enters through a truncated
+C-vine copula on augmented latent uniforms, with Gaussian or independence pair-copulas chosen by BIC. Each position's
+$N_j$ players are those with the largest keys $u_k^{1/\alpha_{j,m,t,k}}$, which is weighted sampling without
+replacement when the $u_k$ are independent. A candidate is kept only if it respects the opponent's free transfers and
+squad value. The distinct feasible squads, weighted by their frequency, form the opponent's plausible squads.
+
+\paragraph{Eleven and captain.} For a squad, each of its 550 valid elevens $x$ is chosen with probability
+proportional to $\exp(\mu_\delta^\top x/\tau_{XI})$, and each starter is made captain with probability proportional
+to $\exp(\mu_{\delta,c}/\tau_{\text{cap}})$. The temperatures are fitted by maximum likelihood on the league managers'
+real elevens and captains of earlier gameweeks. The (squad, eleven, captain) combinations, weighted by the product
+of the three probabilities, form $\W_o$.
+
+\subsection{Calibrating the benchmark}
+\label{sec:calibration}
+
+The opponents' real scores tend to exceed the model's benchmark. The players real managers pick outscore their
+predictions, because the managers know things at the deadline, mainly team news, that the predictions do not. Our
+own team also deviates from its prediction, so we shift the benchmark by the \emph{net} gap. Over the earlier
+gameweeks $u<t$ in which the opponent played no chip, let
+\[
+	g_u=(\text{opponent's points}-\mu_{G,u})-(\text{blind team's points}-\text{its prediction}),
+\]
+where the \emph{blind} team is $\argmax_vv^\top\mu_\delta$. With $n$ such gameweeks the benchmark becomes
+\begin{equation}
+	\label{eq:shift}
+	G^{(r)}+s_t,\qquad s_t=\frac{n}{n+5}\cdot\frac1n\sum_{u<t}g_u ,
+\end{equation}
+which moves $\mu_G$ and leaves $\sigma_G$ and $\sigma_{\delta,G}$ unchanged. The factor $n/(n+5)$ shrinks the shift
+towards zero while there are few earlier gameweeks.
+
+% ==================================================================================================================
+\section{Data and evaluation design}
+\label{sec:design}
+
+\paragraph{Data.} Player-fixture records for 2022-23 to 2024-25 come from a public archive of the data the official
+game publishes \citep{vaastav,fpl}. These include points and their components, minutes, prices, ownership,
+transfers, expected goals and assists, and fixtures. Elo ratings are computed from results published by
+Football-Data.co.uk \citep{footballdata}. FPL overwrites each player's pre-deadline status (chance of playing and
+availability flags) and set-piece duties during the season, so we recover them from the archive's version history,
+using the last snapshot committed before each deadline. FPL's own expected points cannot be used. In the archive they
+were recorded after the gameweek's matches, and they correlate with that gameweek's points (0.58) far more than with
+the next gameweek's (0.22).
+
+\paragraph{The league.} We use a real, high-level H2H league, Fantasy Football Scout's H2H League~1, Division~1
+\citep{ffs}, in 2024-25. Its 20 managers play each other twice in a round robin, and the data hold every manager's
+weekly squad, eleven, captain, vice-captain and chips.
+
+\paragraph{Replay.} For each of the 20 teams, every manager below is run from the team's real gameweek-5 squad over
+gameweeks 6--38, giving 33 matches against the team's real opponents and their real scores. Both sides are scored
+by FPL's rules, with automatic substitutions and the vice-captain, and the opponents keep their real chips. This
+gives 660 team-weeks. Because our managers play no chips, comparisons between managers leave out the 92 in which the
+opponent played one, which leaves 568. Every input for gameweek $t$ (predictions, covariances, opponent models and
+the calibration shift) uses only data available before the deadline of gameweek $t$.
+
+\paragraph{Managers.} The \emph{MVT} (mean-variance) manager is Algorithm~\ref{alg:h2h} with $r=0.5$, run with at most 0,
+1 or 2 hits a gameweek, with and without the calibration \eqref{eq:shift}. The \emph{baseline} uses the same
+predictions and constraints but maximises the expected points of its eleven and captain, with no opponent model. It
+transfers when that adds more than 0.01 points over holding and uses its free transfers only. As supporting
+comparisons we also allow the baseline one or two hits, and we report \emph{hold}, which keeps the gameweek-5 squad
+all season and plays its best eleven. Finally, the \emph{real managers} are the league's actual results over the same
+team-weeks.
+
+\paragraph{Inference.} Managers are compared by their league points per gameweek (3 for a win, 1 for a draw), paired
+by team and gameweek. Confidence intervals come from a block bootstrap that resamples gameweeks jointly over the 20
+teams, in blocks of four, to respect the dependence within a gameweek and across neighbouring weeks.
+
+% ==================================================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Player predictions}
+\label{sec:res-pred}
+
+The structural predictor is accurate enough to be a fair input to both managers (Table~\ref{tab:pred}). Over every
+player with a fixture in gameweeks 5--38 of 2024-25, it has an RMSE of 1.87 points, explains about a third of the
+variance ($R^2=0.34$) and ranks players with a Spearman correlation of 0.74. It improves on the player's own
+season-to-date mean in every gameweek. Against a direct predictor that selects among nine machine-learning regressors
+by walk-forward validation, it has the lower squared error in all 33 gameweeks (paired test, $p<10^{-9}$). The 15
+players it ranks highest scored 9.6 points per gameweek more than the direct predictor's top 15 (Wilcoxon $p=0.036$).
+It is also calibrated: the 10\% of players with the highest predictions each gameweek were predicted 3.87 points and
+scored 3.89. Most of the explained variance comes from predicting who plays. Among those who played, $R^2$ is 0.11,
+so a player's points given that they play are largely noise relative to what can be known before the match.
+
+\begin{table}[t]
+	\centering
+	\caption{Walk-forward accuracy of the points predictions, 2024-25, every player with a fixture. Top block:
+		gameweeks 5--38. Bottom block: gameweeks 6--38, with a player's fixtures added per gameweek. Top 15: points per
+		gameweek of the 15 players with the highest predictions (two goalkeepers, five defenders, five midfielders,
+		three forwards).}
+	\label{tab:pred}
+	\begin{tabular}{l rrr r}
+		\toprule
+		Prediction & RMSE & $R^2$ & Spearman & Top 15 \\
+		\midrule
+		Structural model & 1.871 & 0.341 & 0.735 & \\
+		Player's season mean & 2.002 & 0.247 & 0.661 & \\
+		Position mean & 2.301 & 0.004 & 0.104 & \\
+		\midrule
+		Structural model & 1.89 & 0.36 & 0.74 & 78.5 \\
+		Direct predictor & 2.00 & 0.28 & 0.66 & 69.0 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The covariance has the right scale. For the league managers' real elevens, the standardised score
+$z=(\text{points}-v^\top\mu_\delta)/\sqrt{v^\top\Sigma_\delta v}$ has a standard deviation of 0.89. The fitted
+loadings at the end of the season are 0.32 for goalkeepers, 0.29 for defenders, 0.19 for midfielders and 0.17 for
+forwards, and they reproduce the observed teammate correlations with four parameters. The mean of $z$, however, is
+$+0.38$: the real managers' elevens outscore $\mu_\delta$. This gap is what the calibration of
+Section~\ref{sec:calibration} addresses.
+
+\subsection{The opponent model}
+\label{sec:res-opp}
+
+All 132 league fits (gameweeks 6--38, four positions) converged, with maximum $\hat R=1.01$, minimum bulk effective
+sample size 1{,}631 and no divergent transitions. The manager fits are summarised in
+Appendix~\ref{app:diagnostics}. The league follows form more than the market. For defenders, midfielders and forwards
+the exponentially weighted points of the last three gameweeks are selected in every gameweek and have by far the
+largest coefficients (mean 0.62, 0.77 and 0.84), while for goalkeepers FPL ownership dominates (0.75). The retention
+coefficient $\gamma_m$ has a posterior mean between 2.32 and 10.07 (median 5.3). A player the manager already owns
+therefore has their Dirichlet weight multiplied by at least ten, which encodes what the transfer rules and habit
+imply. The line-up model's temperatures are stable over the season, with $\tau_{XI}$ between 0.53 and 0.67 and
+$\tau_{\text{cap}}$ between 0.72 and 1.01. The model gives the real elevens 3.4 nats more log-likelihood than a uniform
+choice among the 550, and the real captains 1.2 nats more than a uniform choice among the eleven: managers start and
+captain largely by expected points.
+
+\begin{table}[t]
+	\centering
+	\caption{Predicting the opponent's squad, 568 opponent-weeks (the league-average manager row: the 26 weeks with a
+		personal fit). Overlap: expected number of the opponent's real 15 players in $\W_o$. Exact: probability of
+		their real squad. Log score: of their realised points under the benchmark.}
+	\label{tab:opponent}
+	\begin{tabular}{l rrr}
+		\toprule
+		$\W_o$ & Overlap (of 15) & Exact squad & Log score \\
+		\midrule
+		Model (C-vine) & 12.87 & 0.155 & $-4.324$ \\
+		Model without the copula & 12.87 & 0.154 & $-4.324$ \\
+		League-average manager (26 weeks) & 12.79 & 0.129 & $-4.321$ \\
+		Hold the previous squad & 13.48 & 0.312 & $-4.320$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Table~\ref{tab:opponent} tests the squad model where the optimizer uses it, before the opponent's squad is known.
+Simply holding the opponent's previous squad predicts it better than the model in every one of the 568
+opponent-weeks: 13.48 of their 15 players against 12.87, and their exact squad with probability 0.31 against 0.16.
+The model under-predicts retention. It also predicts 0.74 transfers a week, but only about 1\% of the players the
+opponents actually bought (1.5 a week) are among them. The copula changes nothing. The sparse C-vine keeps a
+dependent pair in only 12\% of the weeks, never more than two, and independent sampling gives the same squads. A
+full vine with six pair-copula families, which we also fitted, finds as much dependence in data whose columns were
+permuted as in the real data (Appendix~\ref{app:diagnostics}). For the quantity that matters, the opponent's
+\emph{score}, the differences hardly register: the log score of their realised points is $-4.324$ under the model
+and $-4.320$ under holding.
+
+\subsection{Calibration of the benchmark}
+\label{sec:res-cal}
+
+Without calibration the benchmark is too low (Figure~\ref{fig:pit}). In 71\% of the matches the opponents' realised
+points fall above its median, and the mean standardised score is $+0.50$. The gameweek means also vary with a
+standard deviation of 0.83, more than independent errors allow, so in some gameweeks all opponents beat their
+predictions together. Table~\ref{tab:calibration} re-scores the season's decisions under alternative corrections
+without re-running the optimizer. Only the shift \eqref{eq:shift} matters. It moves the opponents' mean position in
+the benchmark from 0.644 to 0.563, cuts the overconfidence of $\hat P(Y>0)$ from about 15 to 3--5 percentage points,
+and lowers every manager's Brier score. A weekly shock common to all players, or a two-part (plays or does not play)
+distribution of each player's points, changes nothing.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{opponent_pit.pdf}
+	\caption{The opponents' realised points under the uncalibrated benchmark, 568 team-weeks: (a) the probability
+		integral transform (uniform for a calibrated model), (b) the mean standardised score by gameweek.}
+	\label{fig:pit}
+\end{figure}
+
+\begin{table}[t]
+	\centering
+	\caption{The season's decisions re-scored under each correction, 568 team-weeks. PIT: mean position of the
+		opponent's realised points in the benchmark (0.5 if calibrated). $\hat P$: mean estimated probability of
+		winning. Won: share of matches won (a draw counts one half).}
+	\label{tab:calibration}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r rrr rrr}
+			\toprule
+			& & \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{MVT, $\le1$ hit} \\
+			\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+			Correction & PIT & $\hat P$ & Won & Brier & $\hat P$ & Won & Brier \\
+			\midrule
+			None & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			Shift \eqref{eq:shift} & 0.563 & 0.416 & 0.368 & 0.228 & 0.447 & 0.422 & 0.230 \\
+			Weekly shock & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			Two-part points & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\subsection{Two worked gameweeks}
+\label{sec:res-worked}
+
+Figure~\ref{fig:worked} (middle and right) shows two gameweeks of one team under the calibrated MVT. In gameweek 10
+the shift is $-2.0$, because early in the season our team outscored its prediction by more than the opponents did,
+and the benchmark's mean is 46.4. The highest-expected-points team reaches it, so the risk-averse branch is feasible.
+The line-up played, at $\lambda^*=0.01$ on that branch, gives up expected points for a lower standard deviation of
+$Y$ and beats the opponent in 65.6\% of the draws, against 61.0\% for holding the squad. In gameweek 20 the shift is
+$+8.5$ and the benchmark's mean 70.2. No squad within the transfer limit reaches it, so only the risk-seeking branch
+remains. Its $\lambda^*=0.01$ raises $\hat P(Y>0)$ from 32.3\% (holding) to 40.6\%. Larger $\lambda$ give up too
+many expected points, and the probability falls to 8\%.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{worked_frontiers.pdf}
+	\caption{Worked gameweeks. Left: a pooled FantasyGo contest (Section~\ref{sec:curse}), the top-heavy frontier and
+		the expected prize along the grid. Middle and right: one H2H team in gameweeks 10 and 20 of 2024-25, the
+		calibrated MVT's two frontiers (expected points against the standard deviation of $Y$) and $\hat P(Y>0)$ along
+		the grid. The star marks the line-up played and the cross holding the squad.}
+	\label{fig:worked}
+\end{figure}
+
+\subsection{The season}
+\label{sec:res-season}
+
+Table~\ref{tab:season} and Figure~\ref{fig:forest} report the season. The calibrated MVT with at most one hit won the
+most matches of the automated managers: 239 of 568, against 202 for the baseline. It collected 0.195 league points per
+gameweek more than the baseline (95\% interval 0.09 to 0.30, $p<0.001$) and was ahead for 14 of the 20 teams. This is
+about six league points, or two wins, over a season, and it came with 3.0 more FPL points per gameweek. With at most
+two hits the gain was 0.139 ($p=0.043$). Without hits neither MVT beat the baseline, and the calibrated one did worse
+than the uncalibrated one ($-0.127$, $p=0.007$).
+
+\begin{table}[t]
+	\centering
+	\caption{2024-25, 20 teams, gameweeks 6--38 without the opponent's chips (568 team-weeks). League points: 3 for a
+		win, 1 for a draw.}
+	\label{tab:season}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r}
+		\toprule
+		Manager & W--D--L & League points / gameweek & FPL points / gameweek \\
+		\midrule
+		Real managers & 284--16--268 & 1.528 & 63.85 \\
+		Calibrated MVT, $\le 1$ hit & 239--14--315 & 1.287 & 58.31 \\
+		MVT, $\le 1$ hit & 234--11--323 & 1.255 & 58.31 \\
+		Calibrated MVT, $\le 2$ hits & 229--12--327 & 1.231 & 57.66 \\
+		MVT, $\le 2$ hits & 223--10--335 & 1.195 & 57.58 \\
+		MVT & 206--12--350 & 1.109 & 56.02 \\
+		Baseline & 202--14--352 & 1.092 & 55.35 \\
+		Hold the squad & 197--11--360 & 1.060 & 56.64 \\
+		Calibrated MVT & 180--18--370 & 0.982 & 55.06 \\
+		\midrule
+		\multicolumn{4}{l}{\emph{Supporting: the baseline allowed hits}} \\
+		Baseline, $\le 1$ hit & 228--16--324 & 1.232 & 59.04 \\
+		Baseline, $\le 2$ hits & 224--11--333 & 1.202 & 58.66 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_forest.pdf}
+	\caption{Paired differences in league points per gameweek, 20 teams, 568 team-weeks, with block-bootstrap 95\%
+		intervals (gameweeks resampled jointly over the teams, blocks of four).}
+	\label{fig:forest}
+\end{figure}
+
+\paragraph{Where the gain comes from.} Most of the gain is the hits. Allowed the same hits, the baseline collects
+0.141 league points per gameweek more than without them, and the calibrated MVT with at most one hit beats that
+baseline by only 0.055 ($p=0.41$). The MVT's own share of the gain is therefore small and not distinguishable from
+zero. Hits were taken in 71 of the calibrated MVT's 568 team-weeks, mostly in the blank and double gameweeks 29--34
+(Figure~\ref{fig:hits}). Calibration does not change the wins of the MVT with hits ($+0.03$, $p=0.66$), but it makes
+its probabilities honest (Figure~\ref{fig:reliability}). With hits, the uncalibrated MVT predicted a mean $\hat
+P(Y>0)$ of 0.565 against 0.412 matches won (Brier score 0.252); the calibrated one predicted 0.433 against 0.423
+(0.226).
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_hits.pdf}
+	\caption{Hits taken per gameweek by the MVT and the calibrated MVT, 20 teams together.}
+	\label{fig:hits}
+\end{figure}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.55\textwidth]{h2h_reliability.pdf}
+	\caption{The MVT's estimated probability of winning against the share of matches won, with and without
+		calibration (at most one and two hits, 1{,}136 team-weeks each), in eight bins with 95\% intervals.}
+	\label{fig:reliability}
+\end{figure}
+
+\paragraph{The league table.} Over the season, with every gameweek included, the calibrated MVT with at most one hit
+ends 129 league points ahead of the baseline over the 20 teams, the uncalibrated one 109 and the real managers 255,
+while holding the squad ends 85 behind (Figure~\ref{fig:cumulative}). Placed in the real league table in place of each
+team's manager (Figure~\ref{fig:rank}), the calibrated MVT with at most one hit finishes 14.3rd on average. That is the
+best of the automated managers (the baseline finishes 16.9th and holding 18.1st), but no automated manager finishes in
+the top seven for any team. The real managers average 10.4th, and four of them finish in the top three.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_cumulative.pdf}
+	\caption{Cumulative league points minus the baseline's, 20 teams together, every gameweek.}
+	\label{fig:cumulative}
+\end{figure}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_league_rank.pdf}
+	\caption{The league position each manager would have reached in place of the team's real manager, 20 teams (bar:
+		mean).}
+	\label{fig:rank}
+\end{figure}
+
+\subsection{Sensitivity to the benchmark rank}
+\label{sec:res-r}
+
+On the six teams on which the method was developed (171 team-weeks), the uncalibrated MVT without hits was run for
+$r\in\{0.5,0.6,0.7,0.8,0.9\}$. It collected between 195 and 204 league points, against the baseline's 206, and the
+values of $r$ differ by no more than the week-to-week noise. We keep $r=0.5$, the opponent's median line-up.
+
+% ==================================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{The optimizer's curse}
+\label{sec:curse}
+
+The MVT optimises estimates, and like any optimizer it favours the choices whose value is over-estimated
+\citep{michaud1989markowitz,kan2007optimal}. The effect grows with the variance the MVT seeks, and we see it most
+clearly in the setting of \citet{haugh2021play}. We applied their top-heavy method with one entry to the 29 FantasyGo
+contests of the 2023-24 FPL season. These are pooled contests of 203 to 342 entries (median 261), each paying the top
+ten places, with an 11-player team chosen afresh every week. The method sought variance in every contest. It scored
+4.2 points per contest less than the expected-points baseline (95\% interval $-11.2$ to $2.2$) and reached the top ten
+once to the baseline's twice, although the model gave it a 0.155 probability of a top-ten finish each week. Each
+team's shortfall from its own prediction grew with the variance it sought: 5.2 points per contest for the baseline,
+7.6 for the top-heavy MVT and 9.3 for a double-up MVT at $r=0.9$. Table~\ref{tab:curse} shows the mechanism. The
+players the MVT swaps in are regular starters, but less popular ones: 13\% of the previous contest's entries picked
+them, against 23\% for the players they replace. The players swapped out beat their predictions by 0.49 points, and
+those swapped in fell short by 0.30. The covariance term $-2w^\top\sigma_{\delta,G}$ rewards differing from the field,
+so the MVT trades popular players, who carry information the predictions lack, for unpopular ones whose upside the
+model overrates. Neither correcting each player's prediction by their past errors nor shrinking $\sigma_i$ removed
+this; a tracking constraint only limited it.
+
+\begin{table}[t]
+	\centering
+	\caption{FantasyGo 2023-24: the players in which the top-heavy MVT's team and the baseline's team differ, 29
+		contests. Pick share: share of the previous contest's entries that picked the player.}
+	\label{tab:curse}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r r r r r r}
+			\toprule
+			Players & Number & Predicted & Realised & Error & $P$(plays) & Pick share \\
+			\midrule
+			In the MVT's team only & 108 & 4.25 & 3.95 & $-0.30$ & 0.950 & 13\% \\
+			In the baseline's team only & 108 & 4.90 & 5.39 & $+0.49$ & 0.966 & 23\% \\
+			In both & 211 & 5.68 & 5.03 & $-0.65$ & 0.966 & 18\% \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+In the H2H league the target is the middle of one opponent's distribution rather than the top of a field, so the MVT
+seeks little variance, and its team scored as far above its prediction as the baseline's did. This explains why the
+H2H setting suits the method better than a single entry in a pooled contest. It also explains why the gain is small:
+the main lever, the covariance with the opponent, is only worth pulling when the MVT is confident about its own team.
+These results do not contradict \citet{haugh2021play}. In their double-up and quintuple-up contests, too, their
+strategic model did worse than their benchmark, and their gains in top-heavy contests came from portfolios of many
+diversified entries, not from a single entry.
+
+\subsection{What limits the method}
+\label{sec:limits}
+
+\paragraph{Not the opponent model.} Against one opponent, the opponent model is where the H2H problem differs from a
+pooled contest. It is not, however, the bottleneck. Holding the opponent's previous squad predicts it better than the
+Bayesian model, the copula is almost always independent, and for the opponent's score the two are equivalent. In a
+league where managers keep 91\% of their squads from week to week, what matters for the benchmark is its
+\emph{level}, which is set by the managers' information about their players, not by the few transfers they make.
+
+\paragraph{Information.} The real managers outscore the predictions. Their elevens beat $\mu_\delta$ by 0.38 standard
+deviations on average, and they won 0.24 league points per gameweek more than the best automated manager. Our
+predictions use the FPL status as of the last snapshot before the deadline, a median of about 40 hours earlier, so
+late team news is missed. Calibration corrects the benchmark for this information gap but cannot give our own team
+the information.
+
+\paragraph{Hits and planning.} That most of the gain comes from hits suggests that the transfer policy, more than the
+mean-variance trade, is where an automated manager gains. Both of our managers decide one gameweek at a time.
+
+\paragraph{Further limitations.} Each team plays one season of 33 matches, and the differences between MVT variants
+come down to the few dozen weeks in which they choose differently. The calibration was chosen after examining the
+2024-25 calibration diagnostics (not its results), and several variants were compared on the same season. The normal
+approximation of Theorem~\ref{thm:mv} is weakest in the tails, and the prediction errors are heavy-tailed: 84\% fall
+within two standard deviations, mostly because players predicted to score did not play. The opponents are assumed
+non-strategic, and their chips are left out of the benchmark. Personal manager fits were estimated for the opponents
+of one team only; the others use the league-average manager, which performed as well in the weeks where both exist.
+
+% ==================================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We adapted the mean-variance stochastic-benchmark method of \citet{haugh2021play} to the head-to-head league of the
+Fantasy Premier League. We modelled one named opponent, carried the squad with transfers and hits, and calibrated the
+benchmark on earlier gameweeks. Replaying all 20 teams of a real league over a season, the calibrated optimizer with
+one hit a gameweek won about two more matches a season than an expected-points baseline and was the best automated
+manager in the league table. Most of that gain, however, came from the hits, and the real managers remained ahead.
+Calibration made the win probabilities honest without changing which team wins, and the opponent model, however
+elaborate, predicted no better than holding the opponent's previous squad.
+
+These findings point to the next steps. A multi-gameweek horizon would plan transfers and hits rather than take them
+week by week. Chips should be part of both our decision and the opponent's benchmark. Predictions closer to the
+deadline would narrow the information gap to the real managers. Optimising the win probability directly on Monte Carlo
+scenarios would remove the normal approximation where it matters most, in the tails. Finally, modelling the opponent
+as strategic would turn the weekly problem into a game.
+
+\section*{Data and code availability}
+The code, input data and notebooks are available at \url{https://github.com/ilyandho/FPL-H2H-Optimizer}. The
+repository's README describes how to reproduce the results, figures and tables.
+
+% ==================================================================================================================
+\appendix
+
+\section{The opponent model in detail}
+\label{app:opponent}
+
+\paragraph{League posterior.} With priors $\beta_j^{\text{league}}\sim N(0,I)$ and $c_j\sim N(0,5^2)$, and owner
+counts $n_{j,t}$ out of $N_{j,t}=\sum_kn_{j,t,k}$ places,
+\[
+	p(\beta_j^{\text{league}},c_j\mid\{n_{j,t}\}_{t<T})\propto p(\beta_j^{\text{league}})p(c_j)\prod_{t<T}
+	\frac{\Gamma(\alpha_{j,t,0})}{\Gamma(N_{j,t}+\alpha_{j,t,0})}\prod_k\frac{\Gamma(n_{j,t,k}+\alpha_{j,t,k})}{\Gamma(\alpha_{j,t,k})},
+\]
+with $\alpha_{j,t,0}=\sum_k\alpha_{j,t,k}$.
+
+\paragraph{Manager posterior.} For a 0/1 selection of $N_j$ players, $\Gamma(1+\alpha)/\Gamma(\alpha)=\alpha$, so the
+Dirichlet-multinomial log-likelihood reduces to $\log\Gamma(\alpha_0)-\log\Gamma(N_j+\alpha_0)+\sum_kx_{j,m,t,k}\log
+\alpha_{j,m,t,k}$ up to a constant. The priors are $\Delta\beta_{j,m}\sim N(0,I)$, $\gamma_m\sim\text{HalfNormal}(5)$
+and $c_m\sim N(c^{\text{league}},5^2)$, and posterior means are used.
+
+\paragraph{Margins of the history weeks.} For the copula, the history weeks need margins that describe how a manager
+changes an existing squad. A player owned in week $t-1$ is kept with probability $\text{logit}^{-1}(a+b\eta_k)$, where
+$\eta_k=\beta^{\text{league}}X_{t,k}$. The places left over are spread over the other players in proportion to
+$\exp(\tau\eta_k)$. The parameters $(a,b,\tau)$ are estimated by maximum likelihood on all managers' earlier weeks.
+
+\paragraph{Augmentation and the vine.} The observed squad $X_t\in\{0,1\}^M$ is mapped to latent uniforms
+$u_{t,k}\in[0,1-p_{t,k})$ if player $k$ is not selected and $[1-p_{t,k},1]$ if selected. Players are ordered by the
+hub score $S_k=\sum_{l\ne k}|\hat\tau_{kl}|$ of Kendall's $\tau$, and the C-vine is truncated after its first tree.
+Pairs with $|\hat\tau|\le0.35$ are set to independence, and the others take a Gaussian or independence copula by
+BIC, fitted with pyvinecopulib.
+
+\section{Diagnostics}
+\label{app:diagnostics}
+
+\paragraph{Sampler.} All 132 league fits converged (maximum $\hat R=1.01$, minimum bulk ESS 1{,}631, no divergences).
+The 132 manager fits, on 2 to 34 weeks of history, had maximum $\hat R=1.01$ and minimum bulk ESS 1{,}718. Of these,
+28 had divergent transitions, 63 in all and at most 6 in one fit, and 17 of the 28 were defender fits. Retention is
+similar for goalkeepers, defenders and midfielders (median $\gamma_m$ 5.58, 5.66 and 5.34) and lower for forwards
+(4.18). It is unrelated to the length of the manager's history (Spearman $-0.10$).
+
+\paragraph{Overhaul weeks and data breaks.} Of 77 manager-weeks flagged as overhauls (eight or more changes), most
+cluster where they cannot be individual decisions: in gameweeks 35 and 36, 19 of the 20 managers are flagged. The
+recorded squads of gameweek 34 share a median of 2 of 15 players with those of gameweek 33, while the gameweek 33 and
+35 squads share 13.5. The gameweek 34 squads are therefore a recording error in the league data. The filter removes
+all such weeks from the histories.
+
+\paragraph{The full vine fits noise.} Table~\ref{tab:vine} compares a full C-vine (120 players, six pair-copula
+families chosen by AIC, truncated at tree 15) with the sparse vine we use. Each is fitted on the opponent's latent
+uniforms and on a copy with each column permuted independently. The permutation destroys dependence between players
+but keeps the marginals. The full vine finds as much dependence in permuted as in real data and scores below
+independence on held-out weeks. The sparse vine reduces to independence: with one season of one manager's squads, the
+copula adds nothing to the margins, and the dependence real squads have enters through the budget, club and transfer
+filter.
+
+\begin{table}[h]
+	\centering
+	\caption{Vine diagnostics over the 33 gameweeks. Held-out log-likelihoods are defined in 27 gameweeks.}
+	\label{tab:vine}
+	\begin{tabular}{lrr}
+		\toprule
+		& Full vine & Sparse vine \\
+		\midrule
+		Dimension & 120 & 11--32 \\
+		Non-independent pairs, real $U$ (mean) & 378.0 & 0.09 \\
+		Non-independent pairs, permuted $U$ (mean) & 383.2 & --- \\
+		Log-likelihood, real $U$ (mean) & 762.7 & 0.20 \\
+		Log-likelihood, permuted $U$ (mean) & 766.9 & 0.21 \\
+		Held-out log-likelihood $<0$ (gameweeks) & 22 of 27 & 4 of 27 \\
+		Held-out log-likelihood, median & $-957.9$ & 0.0 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

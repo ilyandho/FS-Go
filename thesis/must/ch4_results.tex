@@ -1,0 +1,803 @@
+% Chapter 4 (MUST Public format): results, by specific objective.
+\chapter{Numerical Results} \label{ch:results}
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Player performance predictions}
+\label{sec:res-predictions}
+
+\subsection{Accuracy}
+\label{sec:pred-accuracy}
+
+Table~\ref{tab:pred-accuracy} reports the accuracy by position. Over every player the model explained about a third of
+the variance of points in both seasons ($R^2=0.344$ and $0.341$) and ranked players well ($\rho=0.72$--$0.74$). Most of
+that came from separating the players who would play from those who would not: among those who played, $R^2$ was 0.11.
+Given that a player played, his points were mostly noise relative to what could be known before the match. Goalkeepers
+were the extreme case ($R^2$ given playing 0.01--0.02): their points depend on saves and clean sheets, which vary more
+from match to match than between goalkeepers. Forwards and midfielders, whose points depend more on the individual,
+were the most predictable.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Walk-forward accuracy against realised points, gameweeks 5--38. ``Every player'' scores the
+		unconditional prediction $\mu_{\delta,i}$ on every player with a fixture; ``Played'' scores
+		$E[\delta_i\mid Z_i>0]$ on the players who played. Rows are player-fixtures.}
+	\label{tab:pred-accuracy}
+	\small
+	\begin{tabular}{ll rrrr rrrr}
+		\toprule
+		& & \multicolumn{4}{c}{Every player} & \multicolumn{4}{c}{Played} \\
+		\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+		Season & Pos. & Rows & RMSE & $R^2$ & $\rho$ & Rows & RMSE & $R^2$ & $\rho$ \\
+		\midrule
+		\tabinput{tables_ch4/pred_accuracy.tex}
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Table~\ref{tab:pred-baselines} compares the model with the two baselines. The position mean had $R^2\approx0$ by
+construction. The player's own season mean was a strong baseline, since it already separates regulars from reserves,
+but the model improved on it by 0.15 (2023-24) and 0.13 (2024-25) points of RMSE, and did so in every one of the 34
+gameweeks of both seasons (Figure~\ref{fig:pred-rmse-gw}). The week-to-week variation of the RMSE (1.63 to 2.11 in
+2023-24, 1.62 to 2.30 in 2024-25) was shared by the model and the baseline: it reflected how many large scores
+(``hauls'') a gameweek had, not changes in the model's quality.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{The model against two walk-forward baselines, every player with a fixture, gameweeks 5--38.}
+	\label{tab:pred-baselines}
+	\begin{tabular}{l rrr rrr}
+		\toprule
+		& \multicolumn{3}{c}{2023-24} & \multicolumn{3}{c}{2024-25} \\
+		\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+		Prediction & RMSE & $R^2$ & $\rho$ & RMSE & $R^2$ & $\rho$ \\
+		\midrule
+		\tabinput{tables_ch4/pred_baselines.tex}
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_pred_rmse_gw.pdf}
+	\caption{RMSE by gameweek against realised points, every player with a fixture: the structural model and the
+		player's season-to-date mean.}
+	\label{fig:pred-rmse-gw}
+\end{figure}
+
+\subsection{Against a direct predictor}
+\label{sec:pred-direct}
+
+Before the structural model, the points were predicted directly: for each position, nine regression models (ridge,
+decision tree, random forest, histogram gradient boosting, LightGBM, XGBoost, CatBoost, support vector regression and a
+constant) and two ensembles were trained on the player's features to predict his total points, and at each of seven
+selection points the model with the lowest validation RMSE was used for the next five gameweeks. Table
+\ref{tab:pred-direct} compares the two on the same players and gameweeks (6--38, a player's fixtures added up per
+gameweek, which is why the RMSE is slightly higher than in Table~\ref{tab:pred-accuracy}). The structural model was
+more accurate in both seasons and ranked the players better within each gameweek; it had the lower squared error in
+all 33 gameweeks of each season (paired test over gameweeks, $p<10^{-9}$; Figure~\ref{fig:pred-direct-gw}). What
+matters for the optimizers is the top of the ranking: the 15 players with the highest predictions (two goalkeepers,
+five defenders, five midfielders and three forwards, ignoring the budget) scored 7.7 points per gameweek more with the
+structural predictions in 2023-24 and 9.6 more in 2024-25 (Wilcoxon $p=0.006$ and $0.036$), 253 and 315 points over
+the season.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{The structural model against the direct predictor, every player with a fixture, gameweeks 6--38 (per
+		player and gameweek). Top 15: points per gameweek of the 15 players with the highest predictions.}
+	\label{tab:pred-direct}
+	\begin{tabular}{l rr rr}
+		\toprule
+		& \multicolumn{2}{c}{2023-24} & \multicolumn{2}{c}{2024-25} \\
+		\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+		& Direct & Structural & Direct & Structural \\
+		\midrule
+		RMSE & 2.04 & 1.90 & 2.00 & 1.89 \\
+		$R^2$ & 0.26 & 0.36 & 0.28 & 0.36 \\
+		Spearman within gameweek & 0.62 & 0.73 & 0.66 & 0.74 \\
+		Top 15, points per gameweek & 67.3 & 75.0 & 69.0 & 78.5 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{predictor_by_gameweek.pdf}
+	\caption{The structural and the direct predictor by gameweek, every player with a fixture: RMSE (top) and Spearman
+		correlation within the gameweek (bottom).}
+	\label{fig:pred-direct-gw}
+\end{figure}
+
+\subsection{Calibration}
+\label{sec:pred-calibration}
+
+Since $\mu_\delta$ enters the optimizers as a mean, its calibration matters as much as its ranking.
+Figure~\ref{fig:pred-calibration} shows the calibration of the probability of playing and of the expected points. The
+predicted probability of playing was close to the observed frequency in every bin (mean 0.372 against 0.377 observed in
+2023-24, 0.425 against 0.418 in 2024-25), as was that of playing 60 minutes or more (0.259 against 0.260, 0.289 against
+0.283). The expected points were calibrated across their range, the top included: the 10\% of players with the highest
+predictions in each gameweek (72 to 79 players, the group the optimizers choose from) were predicted 3.83 points and
+scored 3.91 on average in 2023-24, and 3.87 against 3.89 in 2024-25. Table~\ref{tab:pred-components} breaks the mean
+prediction down by component: every component was within a few hundredths of a point per player-fixture of what was
+scored. Midfielders' clean sheets were slightly under-predicted (0.057 against 0.068, and 0.068 against 0.079), because
+a midfielder substituted after 70 minutes keeps a clean sheet conceded later, which the full-match probability
+$e^{-\lambda}$ does not credit.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_pred_calibration.pdf}
+	\caption{Calibration, gameweeks 5--38. Left: predicted probability of playing against the share of players who
+		played, in seven bins. Right: predicted against realised points, in 20 bins of equal size. Dotted line:
+		perfect calibration.}
+	\label{fig:pred-calibration}
+\end{figure}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Mean predicted and realised points per player-fixture by component, every player with a fixture,
+		gameweeks 5--38. Appearance points are 1 or 2 per appearance; clean sheets count only for appearances of 60
+		minutes or more. The components shown do not add up to the total, which also includes goals conceded, saves
+		and rare events.}
+	\label{tab:pred-components}
+	\small
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{ll rr rr rr rr rr rr}
+			\toprule
+			& & \multicolumn{2}{c}{Appearance} & \multicolumn{2}{c}{Clean sheet} & \multicolumn{2}{c}{Goals}
+			& \multicolumn{2}{c}{Assists} & \multicolumn{2}{c}{Bonus} & \multicolumn{2}{c}{Total} \\
+			\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+			Season & Pos. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. & Pred. & Real. \\
+			\midrule
+			\tabinput{tables_ch4/pred_components.tex}
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+Figure~\ref{fig:pred-players} follows one 2023-24 player per position, drawn at random (fixed seed) from those who
+played in at least 28 gameweeks. The predictions moved with the fixture and the player's availability, but far less
+than the realised points: the defender's ranged from 0 to 17. The goalkeeper's prediction stayed near three points while
+his points swung with his team's clean sheets and saves, which is the irreducible variation behind the goalkeepers'
+low $R^2$ among those who played.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_pred_players_2324.pdf}
+	\caption{2023-24: predicted points $\mu_{\delta,i}$ (line) and realised points (bars) of one player per
+		position, drawn at random from those who played in at least 28 gameweeks.}
+	\label{fig:pred-players}
+\end{figure}
+
+\paragraph{Correcting $\mu_\delta$ by past errors.} A player whose points have exceeded his predictions might be
+expected to keep doing so. They did not: walk-forward, the correlation between a player's mean past error and his next
+error was $+0.05$ in both seasons, also among the likely picks ($\mu_{\delta,i}\ge4$), and adding even a quarter of the
+shrunk past error to $\mu_\delta$ lowered the RMSE by only 0.15\%; larger corrections raised it. Nor was there a stable
+bias at the top: the players predicted more than eight points were over-predicted by 2.5 points in 2023-24 and by 0.2
+in 2024-25, and the single highest prediction of the week by 1.9 points in 2023-24 but under-predicted by 0.7 in
+2024-25. $\mu_\delta$ was therefore used as it was.
+
+\subsection{The covariance matrix $\Sigma_\delta$}
+\label{sec:res-sigma}
+
+Figure~\ref{fig:sigma-loadings} shows the loadings over each season and the fit. Teammates' errors were positively
+correlated, most of all among the goalkeeper and defenders, who share the clean sheet: by the end of the season the
+loadings were 0.26 (goalkeepers), 0.26 (defenders), 0.11 (midfielders) and 0.10 (forwards) in 2023-24, and 0.32,
+0.29, 0.19 and 0.17 in 2024-25. The factor model reproduced the observed teammates' correlations with four parameters,
+except for two goalkeepers of the same club (implied 0.07--0.10, observed 0.02--0.04), who rarely both play. The
+opposing players' correlations it left out were small, between $-0.02$ and $+0.08$. The standard deviations were large
+relative to the means: among players with at least three appearances before gameweek 20, the median $\sigma_i$ per
+match was 2.1--2.7 points in 2023-24 and 1.8--2.9 in 2024-25 by position, against a mean prediction of about four
+points for the players an optimizer picks. Since the errors were measured against realised points, $\Sigma_\delta$
+contained the full match-to-match variability of points, which is what the MVT trades against $\mu_\delta$.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{sigma_loadings.pdf}
+	\caption{The team factor. Left and middle: the loadings $a_p$ fitted before each gameweek, 2023-24 and 2024-25.
+		Right: the observed correlation of two players' errors by position pair against the factor model's
+		$a_pa_q$; open markers are opposing players, which the model sets to zero.}
+	\label{fig:sigma-loadings}
+\end{figure}
+
+\paragraph{Checks.} Two checks tested $\sigma_i$ and $\Sigma_\delta$ against what happened. First, each player's
+$\sigma_i$ had the right size on average: the root mean squared error divided by the root mean square of $\sigma_i$ was
+0.96--1.03 in every position and season (Figure~\ref{fig:sigma-player}). But $\sigma_i$ was too spread out: players with
+small $\sigma_i$ missed by more than it said (about 1.45 points at $\sigma_i\approx0.75$) and those with the largest by
+less (about 3.4 at $\sigma_i\approx4.2$), and the errors had heavy tails, with 84\% within two standard deviations
+instead of 95\%, mostly players predicted to score who then did not play. Second, for the real teams, the standardised
+score $z=(\text{points}-w^\top\mu_\delta)/\sqrt{w^\top\Sigma_\delta w}$ had a standard deviation of 1.09 for the 7,641
+FantasyGo entries and 0.89 for the 640 league elevens, close to one, so the scale of $\Sigma_\delta$ was right
+(Figure~\ref{fig:sigma-zscores}). Its mean, however, was $+0.23$ and $+0.38$: real teams outscored $\mu_\delta$, because
+the players real managers picked outscored their predictions. And the gameweek means of $z$ varied with a standard
+deviation of 0.74, more than independent errors allow: in some gameweeks all real teams scored above or below their
+prediction together, a common movement that $\Sigma_\delta$ does not contain.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{sigma_player.pdf}
+	\caption{Each player's $\sigma_i$ against his realised errors, both seasons. Left: root mean squared error against
+		the predicted $\sigma_i$, in deciles of $\sigma_i$. Right: root mean squared error over root mean square
+		$\sigma_i$ by position.}
+	\label{fig:sigma-player}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{sigma_zscores.pdf}
+	\caption{Standardised scores $z$ of the real teams under $N(\mu_\delta, \Sigma_\delta)$: the FantasyGo entries of
+		2023-24 and the league managers' elevens of 2024-25, with the standard normal density, and their quantiles
+		against the normal.}
+	\label{fig:sigma-zscores}
+\end{figure}
+
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{The opponent and field models}
+\label{sec:res-opponents}
+
+\subsection{The FantasyGo field}
+\label{sec:s1-field}
+
+\paragraph{The selection model.} All 132 fits, four positions and gameweeks 6 to 38, converged: maximum $\hat R=1.01$, minimum bulk effective sample
+size 1{,}970, and no divergent transitions. Figure~\ref{fig:s1-coefs} shows what drove the picks. FPL's own
+ownership (log\_selected) or its transfers in (log\_transfers\_in, for goalkeepers) had the largest coefficient in
+three positions, the win probability was positive and the fixture difficulty negative in all four, and the
+coefficients were stable from about gameweek 20: the field followed the wider FPL crowd and the fixtures, and recent
+form entered only for midfielders (points\_5\_ewm). Out of sample, the expected pick shares ranked the players well: the median Spearman correlation
+with the real shares over the evaluated gameweeks was 0.81 for goalkeepers, 0.73 for defenders, 0.70 for midfielders and
+0.79 for forwards, and the five most-picked players of a position were expected to take 53.2\% of its picks against
+53.1\% in reality (Figure~\ref{fig:s1-field-model}, left).
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s1_selection_coefs.pdf}
+	\caption{The FantasyGo selection model, 2023-24: posterior mean and 94\% credible interval of the standardised
+		coefficients by target gameweek, for the features retained in at least 30\% of the fits (at most four per
+		position).}
+	\label{fig:s1-coefs}
+\end{figure}
+
+\paragraph{Availability and double gameweeks.} Both tilt exponents were
+clearly positive (Figure~\ref{fig:s1-field-model}, right): $\gamma$ rose to 1.5 by gameweek 9 and settled near 0.9;
+$\kappa$ was about 1 once an earlier contest contained a player with two fixtures, and rose to about 2 from gameweek
+29, once the season's main double gameweeks entered the fit.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{ch4_s1_field_model.pdf}
+	\caption{The field model, 2023-24. Left: each player's expected pick share under the selection model, out of
+		sample, against his real FantasyGo share (one point per player and gameweek). Right: the tilt exponents on the
+		probability of playing ($\gamma$) and on the number of fixtures ($\kappa$), fitted before each gameweek.}
+	\label{fig:s1-field-model}
+\end{figure}
+
+\paragraph{The simulated field against the real one.} Figure~\ref{fig:s1-field} compares ten simulated fields per
+gameweek with the real contest, all scored on the realised points. The simulated field followed the real one from week to
+week: its $0.6$-quantile correlated 0.94 with the real one, and its error (6.1 points on average) was less than half
+that of simply re-using the previous contest's real field (13.4 points). But it sat on average 4.6 points below the
+real one, and the gap was largest in the weeks with the highest scores. How concentrated the picks were was reproduced
+except for the defenders, whose picks the simulated field spread too widely.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_field.pdf}
+	\caption{The simulated FantasyGo field against the real one, 2023-24. Left: the field's 0.6-quantile, scored on the
+		realised points, per contest (simulated: mean and range of ten fields). Right: the share of each position's
+		picks taken by its five most-picked players.}
+	\label{fig:s1-field}
+\end{figure}
+
+
+\subsection{The opponents in the H2H league}
+\label{sec:s2-opponent}
+
+\paragraph{The plausible squads.} Over
+the 20 teams' seasons the opponent's plausible squads numbered a median of 2,528, the most likely one held a median
+weight of 0.45, and no gameweek fell back to the opponent's last squad.
+
+	\paragraph{The league baseline and the manager fits.} The league Dirichlet-multinomial model
+	\eqref{eq:alpha_league}--\eqref{Eq:beta_league} was refitted for every gameweek from 6 to 38 and every position, 132 fits, with the sampler of
+	\S\ref{sec:positional_margins}. All converged: maximum $\hat R=1.01$, minimum bulk effective sample size 1{,}631, and no divergent
+	transitions. The manager-level update \eqref{Eq:alpha_m}--\eqref{Eq:posterior_manager} was fitted for each gameweek's opponent, on
+	between 2 and 34 weeks of that manager's history, again 132 fits (maximum $\hat R=1.01$, minimum
+	bulk effective sample size 1{,}718). Of these, 28 had divergent transitions, 63 in all and at
+	most 6 in one fit; 17 of the 28 were defender fits. With effective sample sizes this high, a
+	handful of divergences does not invalidate the posterior means we used, but it marks the
+	defender fits as the least well-behaved.
+	The retention coefficient $\gamma_m$ was large throughout: its posterior mean ranged from 2.32 to
+	10.07, with median 5.3, so a player the manager already owns has his Dirichlet weight
+	multiplied by $e^{\gamma_m}$, a factor of at least 10. The model learned what transfer rules
+	and habit imply, that managers mostly keep their squads.
+	Appendix~\ref{app:traces} shows the league fits
+	(Figures~\ref{fig:s2-league-traces-gk}--\ref{fig:s2-league-traces-fwd}) and the manager fits
+	(Figures~\ref{fig:s2-manager-traces-gk}--\ref{fig:s2-manager-traces-fwd}) of the last gameweek, 38, for every
+	position: the posterior of each coefficient by chain and its trace. The four chains overlapped for
+	every coefficient and the traces mixed without trends or stuck chains, as $\hat R=1.00$ in all eight fits indicates.
+
+
+
+	\paragraph{What drives selection in the league.} Figure~\ref{fig:s2-coefs} shows the league
+	model's coefficients.
+	Unlike the FantasyGo field, the H2H league followed form more than the market. For defenders, midfielders and forwards, the
+	exponentially weighted points of the last three gameweeks was chosen in every gameweek and had by
+	far the largest coefficient (mean 0.62, 0.77 and 0.84). For goalkeepers, FPL ownership dominated
+	(mean 0.75). The other covariates, such as the Elo difference between the two clubs, goals
+	conceded or yellow cards, had smaller coefficients, and several were chosen only in part of the
+	season. The coefficients are partial effects of correlated covariates and should not be read
+	causally: the negative Elo coefficient for goalkeepers (mean $-0.35$), for example, holds with
+	ownership and goals conceded already in the model.
+
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=\textwidth]{s2_league_coefs.pdf}
+		\caption{Stage 2: standardised coefficients of the league selection model by target gameweek,
+			posterior mean and 94\% HDI, for the covariates chosen in at least 30\% of the gameweeks
+			(at most four per position).}
+		\label{fig:s2-coefs}
+	\end{figure}
+
+	\paragraph{Retention by position.} Figure~\ref{fig:s2-gamma} shows $\gamma_m$ across the 132
+	manager fits. Retention was similar for goalkeepers, defenders and midfielders (median 5.58, 5.66
+	and 5.34) and lower for forwards (4.18), the position managers change most readily. $\gamma_m$ was
+	unrelated to the length of the manager's history (Spearman correlation $-0.10$), so the high
+	retention was not an artefact of short histories.
+
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=\textwidth]{s2_gamma.pdf}
+		\caption{Stage 2: the retention coefficient $\gamma_m$ of the 132 manager fits (posterior
+			means). (a) By position; (b) against the number of weeks of the manager's history.}
+		\label{fig:s2-gamma}
+	\end{figure}
+
+	\paragraph{Overhaul weeks.} A week in which a manager replaced 8 or more of the 15 players was
+	treated as a Wildcard or Free Hit and was excluded from that manager's history. League-wide, 77
+	manager-weeks were detected, involving all 20 managers. Most came in clusters that are
+	implausible as individual decisions: in gameweeks 35 and 36, 19 of the 20 managers were flagged.
+	The league data show why. Every manager's recorded squad of gameweek 34 shared a median of 2 of
+	15 players with his gameweek 33 squad and 3 with his gameweek 35 squad, while the gameweek 33 and
+	35 squads shared a median of 13.5. The gameweek 34 squads were therefore a recording error in
+	the league data, not chips. Similar league-wide breaks occurred between gameweeks 5 and 6 and
+	between 29 and 31, where the median overlap of consecutive squads fell to 4.5 and 3 of 15; we
+	cannot tell from the data whether these were errors or real. The overhaul filter removed all
+	of these weeks from the histories, so the selection model was not trained on them.
+
+	\paragraph{Out-of-sample check.} We tested the opponent model where the optimizer uses it: at the
+	target week, before the opponent's squad is known. For every gameweek's opponent and every
+	position, each player's predicted probability of being in the squad (the inclusion probabilities
+	of the manager model's weights, as in the optimizer) was compared with the squad the opponent
+	actually fielded, 23{,}723 player-gameweeks in all. Five gameweeks (6, 30, 31, 34 and 35) were
+	the league-wide breaks described above, in which the opponent replaced 11 to 13 players. The model
+	was not trained on such weeks, and we report the other 28 separately. Figure~\ref{fig:s2-opponent-check}
+	shows the results for these 28 gameweeks.
+
+	In normal gameweeks the model separated the two groups of players sharply: the players of the
+	opponent's previous squad received a mean probability of 0.81, all other players 0.004. It did,
+	however, under-predict retention, since 91\% of the previous squad were kept. As a result its
+	Brier score (0.00378) was slightly worse than that of the rule ``the opponent fields last week's
+	squad'' (0.00358). The model added information in the transfers. Of the 36 players the opponents
+	bought in normal gameweeks, half were among the five players with the highest predicted
+	probability among those the opponent did not own, and 61\% among the top ten (median rank 5.5).
+	Over all 33 gameweeks, the predicted retention matched the observed rate (0.81 against 0.81) and
+	the Brier score beat the last-week rule (0.00754 against 0.00809), but only because the breaks
+	lowered the observed retention. For the optimizer, the under-predicted retention made the
+	simulated squads in $\mathbb{W}_o$ more varied than the opponent's real choices; the transfer
+	limit in the squad filter of \S\ref{sec:generate_w_o} partly corrected this, since a draw could change
+	only as many players as the opponent has free transfers.
+
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=\textwidth]{s2_opponent_check.pdf}
+		\caption{Stage 2: out-of-sample check of the opponent model over the 28 gameweeks without a
+			league-wide squad break. (a) Predicted probability of a player being in the opponent's
+			squad against the observed share, in bins, for the players of the opponent's previous
+			squad and for all others (log scales; dotted line: perfect calibration). (b) Rank, by
+			predicted probability among the players the opponent did not own, of the 36 players the
+			opponents bought (ranks above 60 shown at 60).}
+		\label{fig:s2-opponent-check}
+	\end{figure}
+
+
+\paragraph{Line-ups and captains.} The temperatures of the line-up model were stable over the season
+(Figure~\ref{fig:s2-tau}): $\tau_{XI}$ between 0.53 and 0.67 and $\tau_{cap}$ between 0.72 and 1.01. The fitted model
+gave the managers' real elevens 3.4 nats more log-likelihood per line-up than a uniform choice among the 550, and their
+captains 1.2 nats more than a uniform choice among the eleven: the league's managers started and captained largely by
+expected points.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{opponent_tau.pdf}
+	\caption{The line-up model, 2024-25: (a) the temperatures fitted before each gameweek on the league managers' real
+		elevens and captains, (b) the log-likelihood per line-up over that of a uniform choice.}
+	\label{fig:s2-tau}
+\end{figure}
+
+\paragraph{Does the model predict the opponent?} We tested the squad model where the optimizer uses it, before the
+opponent's squad is known, against three simpler alternatives: the same margins without the copula, the
+league-average manager instead of the personal fit, and simply holding the opponent's previous squad.
+Table~\ref{tab:s2-opponent} and Figure~\ref{fig:s2-squads} report the 568 opponent-weeks of the 20 teams. Holding the
+previous squad predicted the opponent's real squad better than the model in every one of them: 13.48 of his 15 players
+against 12.87, and his exact squad with probability 0.31 against 0.16. The model predicted 0.74 transfers a week, but
+only about 1\% of the players the opponents actually bought (1.5 a week) were among them. The copula changed nothing:
+the sparse C-vine kept any dependent pair in only 12\% of the weeks, at most two, and the model with independent
+sampling gave the same squads. The personal fit, which only manager 205's opponents had (26 weeks), did no better
+than the league-average manager. For the opponent's score the differences hardly mattered: the log score of his
+realised points under the full benchmark was $-4.324$ for the model and $-4.320$ for holding.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{The opponent's squad, 2024-25, 568 opponent-weeks (the personal-fit comparison: the 26 weeks with a personal
+		fit). Overlap: expected number of the opponent's real squad in $\mathbb{W}_o$; exact: probability of his real
+		squad; log score: of his realised points under the benchmark.}
+	\label{tab:s2-opponent}
+	\begin{tabular}{l r r r}
+		\toprule
+		$\mathbb{W}_o$ & Overlap (of 15) & Exact squad & Log score \\
+		\midrule
+		Model (C-vine) & 12.87 & 0.155 & $-4.324$ \\
+		Model without the copula & 12.87 & 0.154 & $-4.324$ \\
+		League-average manager (26 weeks) & 12.79 & 0.129 & $-4.321$ \\
+		Hold the previous squad & 13.48 & 0.312 & $-4.320$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{opponent_squads.pdf}
+	\caption{The opponent's squad model against holding his previous squad, paired with 95\% intervals: (a) the overlap
+		with his real squad, (b) the log score of his realised points.}
+	\label{fig:s2-squads}
+\end{figure}
+
+\paragraph{The opponent's score.} The benchmark was too low. Figure~\ref{fig:s2-pit} shows where the opponents'
+realised points fell in the model's distribution of $G$: 71\% above its median, with a mean standardised score of
+$+0.50$, and gameweek means that varied with a standard deviation of 0.83. As in FantasyGo, the opponents' players
+outscored $\mu_\delta$. Table~\ref{tab:s2-calibration} re-scores the decisions already made under four corrections, with
+no optimizer run: only the shift of \S\ref{sec:calibration} mattered. It moved the mean of the opponents' position in
+the benchmark from 0.64 to 0.56, cut the overconfidence of $\hat P(Y>0)$ from about 15 to about 3--5 percentage points,
+and lowered the Brier score of every manager; a weekly shock common to all players and a two-part distribution of
+each player's points changed nothing.
+In the season itself, over the 20 teams, the MVT allowed hits (at most one or two, 1,136 team-weeks) and run with the
+shifted benchmark predicted a mean $\hat P(Y>0)$ of 0.433 against 0.423 matches won (Brier score 0.226), against 0.565
+and 0.412 (0.252) without the shift.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{opponent_pit.pdf}
+	\caption{The opponents' realised points under the model's benchmark, 2024-25, 568 team-weeks: (a) the probability
+		integral transform (uniform for a calibrated model), (b) the mean standardised score by gameweek.}
+	\label{fig:s2-pit}
+\end{figure}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{The decisions of the season re-scored under each correction, 568 team-weeks. PIT: mean position of the
+		opponent's realised points in the benchmark (0.5 if calibrated); $\hat P$: mean probability of winning; won:
+		share of matches won (a draw counts one half).}
+	\label{tab:s2-calibration}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r rrr rrr}
+			\toprule
+			& & \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{MVT, $\le1$ hit} \\
+			\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+			Correction & PIT & $\hat P$ & Won & Brier & $\hat P$ & Won & Brier \\
+			\midrule
+			None & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			Shift & 0.563 & 0.416 & 0.368 & 0.228 & 0.447 & 0.422 & 0.230 \\
+			Weekly shock & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			Two-part points & 0.644 & 0.516 & 0.368 & 0.244 & 0.566 & 0.422 & 0.251 \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+	\subsection{The sparse C-vine}
+	\label{sec:s2-vine}
+
+	The full C-vine over the pool of $M$ players (here the 30 most likely players per position, $M=120$),
+	truncated at tree 15, with each pair-copula chosen by AIC from the six families of
+	Appendix~\ref{app:copulas}, was the first specification of \S\ref{sec:generate_w_o}. The implementation used the
+	sparse vine instead: Gaussian pair-copulas only, chosen
+	by BIC, a single tree, pairs with $|\tau|$ below 0.35 set to independence, and only the players
+	who appear in the manager's history (between 11 and 32 per week) entering the vine. To show why,
+	we fitted both vines in every gameweek from 6 to 38, on the opponent's latent uniforms $U$
+	(eqs.~\eqref{Eq:latent_boundaries}--\eqref{Eq:latent_variables}) and on a copy of $U$ with each column permuted independently, which destroys
+	any dependence between players while keeping the marginals. We also recorded the mean held-out
+	log-likelihood of the last 4, 6 and 8 weeks under a vine fitted on the earlier weeks;
+	independence scored exactly 0 on this measure. Table~\ref{tab:s2-vine} summarises the results.
+
+	\begin{table}[!htbp]
+		\centering
+		\caption{Stage 2: vine diagnostics over the 33 gameweeks of the rolling season. Held-out
+			log-likelihoods are available in 27 gameweeks (at least five weeks of history must remain).}
+		\label{tab:s2-vine}
+		\begin{tabular}{lrr}
+			\toprule
+			& Full vine & Sparse vine \\
+			\midrule
+			Dimension                                   & 120 & 11--32 \\
+			Non-independent pairs, real $U$ (mean)      & 378.0 & 0.09 \\
+			Non-independent pairs, permuted $U$ (mean)  & 383.2 & --- \\
+			Gameweeks with more pairs on permuted $U$   & 22 & --- \\
+			Log-likelihood, real $U$ (mean)             & 762.7 & 0.20 \\
+			Log-likelihood, permuted $U$ (mean)         & 766.9 & 0.21 \\
+			Held-out log-likelihood $<0$ (gameweeks)    & 22 of 27 & 4 of 27 \\
+			Held-out log-likelihood, median             & $-957.9$ & 0.0 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\paragraph{The full vine fits noise.} With the six families and AIC over 120 players, the
+	vine found as much dependence in the permuted data as in the real data: on average 378 of its
+	1{,}680 pairs were non-independent on the real $U$ and 383 on the permuted $U$, with more on the
+	permuted data in 22 of the 33 gameweeks, and its in-sample log-likelihood was no higher on the
+	real data (762.7 against 766.9). On held-out weeks it scored below independence in 22 of the 27
+	gameweeks where the measure is defined, with a median of $-957.9$, and the held-out
+	log-likelihood was $-\infty$ in 7 of them: the fitted pair-copulas put zero density where later
+	weeks fell. With a manager history of 4 to 33 weeks and 120 players, AIC had too little data to
+	reject the flexible families, and the fitted dependence was overfitting. In the first seven
+	gameweeks, with 4 to 9 weeks of history, every pair fell back to independence.
+
+	\paragraph{The sparse vine reduces to independence.} The sparse vine fitted no non-independent
+	pair in 30 of the 33 gameweeks and one pair in each of the other three. Its log-likelihood was
+	not distinguishable from its permutation null (mean 0.20 against 0.21), it exceeded the null in
+	only 2 gameweeks, and its held-out log-likelihood was zero in 22 gameweeks, negative in 4 and
+	positive in 1 (0.17). The data therefore contained no dependence between an opponent's player
+	choices that a vine can detect beyond the marginals. This is a finding about the data, not a
+	failure of the software: a manager's history is short, most players are held unchanged for
+	weeks (so their latent uniforms are draws within one interval of \eqref{Eq:latent_variables}), and the transfers that
+	do occur are too few to estimate pairwise dependence among dozens of players. For \S\ref{sec:generate_w_o} this
+	means that, with one season of one manager's squads, the copula step added nothing to the
+	marginals of \S\ref{sec:positional_margins}. The squads in $\mathbb{W}_o$ were, in effect, drawn from independent
+	positional marginals and then filtered by the squad rules, the opponent's free transfers and
+	squad value. The dependence that real squads do have, through the budget, the club limit and
+	the transfer limit, entered through that filter rather than through the copula.
+
+	\paragraph{The size of $\mathbb{W}_o$.} Of the 20{,}000 draws per gameweek, between 7{,}052 and
+	18{,}327 were feasible squads, and these contained between 124 and 10{,}406 distinct squads
+	(median 2{,}751). $\mathbb{W}_o$ was small in weeks when the opponent had a single free transfer,
+	since most feasible draws then repeated the current squad with one change.
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{The weekly decisions}
+\label{sec:res-decisions}
+
+\subsection{A FantasyGo gameweek}
+\label{sec:s1-worked}
+
+Figure~\ref{fig:worked} (left) shows the top-heavy frontier of gameweek 7. The team with the most expected points
+($\lambda=0$, 76.6 points, standard deviation 19.6) had an expected prize of R345 under the model, the share of the
+draws in which it finishes in a paid place times the prize of that place. Along the risk-seeking frontier the team
+gave up expected points for variance, and the expected prize rose to R857 at $\lambda^*=0.05$, a team with 67.2
+expected points and a standard deviation of 22.0; beyond it the loss of expected points outweighed the variance. This is
+the mechanism of \citet{haugh2021play}: an entry that is out of the money gains from variance, and in a top-heavy
+contest the prize depends almost entirely on the chance of the first places.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{worked_frontiers.pdf}
+	\caption{Worked gameweeks. Left: FantasyGo, gameweek 7 of 2023-24, the top-heavy frontier (expected points
+		against the standard deviation of the team's points) and the model's expected prize along the grid. Middle and
+		right: the H2H league, gameweeks 10 and 20 of 2024-25 for manager 205, the calibrated MVT's two frontiers
+		(expected points against the standard deviation of $Y$) and $\hat P(Y>0)$ along the grid; the star is the line-up
+		played, the cross holding the squad.}
+	\label{fig:worked}
+\end{figure}
+
+\subsection{An H2H gameweek}
+\label{sec:s2-worked}
+
+Figure~\ref{fig:worked} (middle and right) shows two gameweeks of manager 205 under the calibrated MVT. In gameweek 10
+the shift was $-2.0$ (early in the season the automated team outscored its prediction more than the opponents did) and the
+benchmark's mean was 46.4: the team with the most expected points reached it, so the risk-averse branch was feasible,
+and its frontier gave up expected points for a lower standard deviation of $Y$. The line-up played, at
+$\lambda^*=0.01$ on that branch, beat the opponent in 65.6\% of the draws, against 61.0\% for holding the squad. In
+gameweek 20 the shift was $+8.5$ and the benchmark's mean 70.2: no squad within the transfer limit reached it, so the
+risk-averse branch was empty and only the risk-seeking one remained. Its $\lambda^*=0.01$ raised $\hat P(Y>0)$ from
+32.3\% (holding) to 40.6\%; larger $\lambda$ gave up too many expected points and the probability fell to 8\%.
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{The framework against the baseline}
+\label{sec:res-assessment}
+
+\subsection{FantasyGo}
+\label{sec:s1-results}
+
+Table~\ref{tab:s1-methods} and Figure~\ref{fig:s1-methods} report the 29 contests with one entry. The baseline (the
+$\lambda=0$ team) scored 1906 points, finished at a mean percentile of 0.580 of its field, reached the top ten twice,
+won one contest (gameweek 9, with 130 points) and earned R9,734 in prizes, almost all of it from that win, against
+R580 in entry fees. The top-heavy MVT played a team with $\lambda^*>0$ in all 29 contests. It
+scored 4.2 points per contest less than the baseline (95\% bootstrap interval $-11.2$ to $2.2$), finished lower in the
+field (0.519), reached the top ten once and earned R443, less than its fees. Figure~\ref{fig:s1-contests} shows where
+the difference came from: a few large gains (gameweeks 28, 31, 33 and 34) and several larger losses (gameweeks 9, 12
+and 20, by about 45 points each).
+
+\begin{table}[!htbp]
+	\centering
+	\caption{2023-24, one entry per contest, 29 contests. Against the baseline: mean difference in points per contest
+		with its 95\% bootstrap interval; percentile: mean share of the field at or below the entry; $\hat P$(top 10):
+		the model's mean probability of a top-ten finish; prizes net of the R20 entry fees.}
+	\label{tab:s1-methods}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{l r c r r r r}
+			\toprule
+			Entry & Against the baseline & 95\% interval & Percentile & $\hat P$(top 10) & Top-10 finishes & Net prizes (R) \\
+			\midrule
+			Baseline & -- & -- & 0.580 & -- & 2 & 9,154 \\
+			Top-heavy MVT, one shift & $-6.3$ & $[-12.6, -0.7]$ & 0.492 & 0.169 & 0 & $-454$ \\
+			Top-heavy MVT, per-place shifts & $-4.2$ & $[-11.2, 2.2]$ & 0.519 & 0.155 & 1 & $-137$ \\
+			\quad + shrunk $\sigma_i$ & $-7.0$ & $[-14.1, 0.0]$ & 0.459 & 0.127 & 0 & $-503$ \\
+			\quad + tracking constraint ($k=3$) & $-3.1$ & $[-8.8, 2.3]$ & 0.545 & 0.154 & 1 & $-135$ \\
+			Double-up MVT, $r=0.6$ & $-1.4$ & $[-3.6, 0.8]$ & 0.555 & -- & 2 & 9,149 \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_methods.pdf}
+	\caption{2023-24, the MVT variants against the baseline over 29 contests: (a) the difference in points per contest
+		with its 95\% bootstrap interval, (b) the mean percentile in the field, (c) the model's probability of a top-ten
+		finish against the share of contests in which it happened.}
+	\label{fig:s1-methods}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_contests.pdf}
+	\caption{2023-24 per contest: the percentile of the top-heavy MVT (per-place shifts) and of the baseline in the
+		real field (top; triangles mark top-ten finishes), and the difference in points (bottom).}
+	\label{fig:s1-contests}
+\end{figure}
+
+\paragraph{Reliability at the top.} The model's top-heavy forecasts were far too optimistic. It gave the MVT an
+average probability of 0.155 of a top-ten finish each week, about five in 29 contests; it had one. For the baseline the
+model's 0.124 against two top-ten finishes was plausible. Re-scoring the same teams on the same simulated fields showed
+that the per-place shifts brought the real field's tenth-best score from the 64th to the 55th percentile of the simulated
+one, and that neither a common weekly shock in $\Sigma_\delta$ nor a two-part (plays or does not play) distribution
+of each player's points changed the forecasts. What remained was the MVT's own team: the baseline's team scored 5.2
+points per contest less than predicted, the top-heavy team 7.6 and the double-up team at $r=0.9$ 9.3. The harder the
+optimizer sought variance, the more it picked players whose upside the model overrated.
+
+\paragraph{Two further variants.} Two remedies from the portfolio literature were tried: shrinking each player's
+$\sigma_i$ towards that of players of his position with similar $\mu_{\delta,i}$, by an empirical Bayes weight that
+depends only on how noisy his own estimate is, and a tracking constraint that keeps at least eight of the baseline's
+eleven players. The shrinkage made $\sigma_i$ calibrated across its range and the forecasts less optimistic (0.127),
+but the team worse ($-7.0$ points per contest); the tracking constraint limited the loss ($-3.1$) without beating the
+baseline, and in the limit of no differences it is the baseline.
+
+\paragraph{The double-up objective.} Figure~\ref{fig:s1-r} reports the MVT that beats a fixed share $r$ of the field.
+No value of $r$ beat the baseline: the difference ranged from $-1.4$ points per contest at $r=0.6$ to $-4.6$ at
+$r=0.9$, the only one whose interval excluded zero. The estimated probability of beating the cut was optimistic at
+every $r$: 0.77 against 0.59 realised at $r=0.5$, 0.32 against 0.10 at $r=0.9$, and above zero at $r\ge0.99$, which no
+team reached.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{fantasygo_r_sweep.pdf}
+	\caption{2023-24, the double-up MVT for each benchmark quantile $r$, 29 contests: (a) the difference from the
+		baseline in points per contest with its 95\% bootstrap interval, (b) the mean percentile in the field, (c) the
+		mean estimated probability of beating the cut against the share of contests in which it was beaten.}
+	\label{fig:s1-r}
+\end{figure}
+
+\subsection{The H2H league}
+\label{sec:s2-season}
+
+The framework was assessed on the teams of three managers chosen by their place in the league's final table
+(Section~\ref{sec:design-measures}): the elite manager, first with 74 H2H points (team 198971); the average manager,
+tenth with 57 (2634457); and the poor manager, last with 28 (696127). On each team every automated manager played
+gameweeks 6--38 from the team's real squad of gameweek 5 against its real opponents, and the gameweeks in which the
+real manager or his opponent played a chip were left out, leaving 29, 26 and 27 matches. Table~\ref{tab:tiers} gives
+each manager's H2H points and record, Figure~\ref{fig:tiers-forest} the paired differences from the baseline and
+Figure~\ref{fig:tiers-cumulative} the H2H points over the season; the full seasons are in Appendix~\ref{app:tiers}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{H2H points (W--D--L) of the real manager and of each automated manager on the teams of the league's
+		elite, average and poor managers, gameweeks 6--38 without the chip weeks of the manager or his opponent (29, 26
+		and 27 matches).}
+	\label{tab:tiers}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r}
+		\toprule
+		Manager & Elite (198971) & Average (2634457) & Poor (696127) \\
+		\midrule
+		\textbf{Real manager} & \textbf{49 (16--1--12)} & \textbf{42 (14--0--12)} & \textbf{19 (6--1--20)} \\
+		Baseline & 24 (8--0--21) & 36 (12--0--14) & 28 (9--1--17) \\
+		MVT & 34 (11--1--17) & 43 (14--1--11) & 20 (6--2--19) \\
+		MVT, $\le 1$ hit & 33 (11--0--18) & 42 (14--0--12) & 16 (5--1--21) \\
+		MVT, $\le 2$ hits & 24 (8--0--21) & 45 (15--0--11) & 19 (6--1--20) \\
+		Calibrated MVT & 23 (7--2--20) & 37 (12--1--13) & 20 (6--2--19) \\
+		Calibrated MVT, $\le 1$ hit & 34 (11--1--17) & 48 (16--0--10) & 28 (9--1--17) \\
+		Calibrated MVT, $\le 2$ hits & 37 (12--1--16) & 36 (12--0--14) & 25 (8--1--18) \\
+		Hold the squad & 33 (10--3--16) & 37 (12--1--13) & 27 (9--0--18) \\
+		\midrule
+		\multicolumn{4}{l}{\emph{Supporting: the baseline allowed hits}} \\
+		Baseline, $\le 1$ hit & 31 (10--1--18) & 39 (13--0--13) & 37 (12--1--14) \\
+		Baseline, $\le 2$ hits & 31 (10--1--18) & 36 (12--0--14) & 37 (12--1--14) \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\paragraph{Against the baseline.} On none of the three teams did an automated manager's difference from the baseline
+have a 95\% interval that excluded zero, so the comparisons are descriptive. On the elite manager's team the baseline
+had a poor season, 8 wins in 29, and four of the six MVTs collected more H2H points: the calibrated MVT with at most
+two hits 0.448 per gameweek more (interval $-0.07$ to $0.97$), the calibrated MVT with at most one hit and the MVT
+without hits 0.345 more. On the average manager's team the calibrated MVT with at most one hit was furthest ahead,
+0.462 H2H points per gameweek ($-0.12$ to $1.04$), followed by the MVT with at most two hits at 0.346. On the poor
+manager's team the MVTs fell behind the baseline, by 0.30 to 0.44 H2H points per gameweek, except the calibrated MVT
+with at most one hit, which matched it, while the baseline allowed hits gained 0.333 ($0.00$ to $0.70$). In points,
+the calibrated MVT with at most one hit scored 6.3, 3.3 and $-1.4$ per gameweek more than the baseline on the elite,
+average and poor managers' teams.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_tiers_forest.pdf}
+	\caption{2024-25, the teams of the elite, average and poor managers, gameweeks without chips: paired differences
+		from the baseline in H2H points per gameweek with block-bootstrap 95\% intervals (blocks of four gameweeks).}
+	\label{fig:tiers-forest}
+\end{figure}
+
+\paragraph{Hits and calibration.} Allowed the same hits as the baseline, the calibrated MVT with at most one hit was
+ahead on two of the three teams, by 0.10 and 0.35 H2H points per gameweek on the elite and average managers' teams,
+and behind by 0.33 on the poor manager's. Calibration helped the MVT allowed one hit on every team, by 0.03, 0.23 and
+0.44 H2H points per gameweek over the uncalibrated one, but without hits the calibrated MVT did no better than the
+uncalibrated ($-0.38$, $-0.23$ and $0.00$).
+
+\paragraph{The season.} Figure~\ref{fig:tiers-cumulative} follows the H2H points over the season. On the elite
+manager's team the real manager ended 25 H2H points ahead of the baseline and the best automated manager, the
+calibrated MVT with at most two hits, 13 ahead. On the average manager's team the calibrated MVT with at most one hit
+ended 12 ahead, more than the real manager's 6, half of it from the last two gameweeks. On the poor manager's team the
+baseline allowed hits ended 9 ahead, the calibrated MVT with at most one hit level with the baseline and the real
+manager 9 behind.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{h2h_tiers_cumulative.pdf}
+	\caption{2024-25, the teams of the elite, average and poor managers, gameweeks without chips: cumulative H2H points
+		minus the baseline's.}
+	\label{fig:tiers-cumulative}
+\end{figure}
+
+\paragraph{Against the real managers.} Against the elite manager every automated manager fell far behind, with 23 to
+37 H2H points against his 49. Against the average manager four of the six MVTs collected at least his 42 H2H points,
+the calibrated MVT with at most one hit the most (48, from 16 wins in 26 matches). Against the poor manager the
+baseline allowed hits won clearly (37 against 19) and the calibrated MVT with at most one hit collected 28, while the
+MVT without calibration did no better than him. The calibrated MVT with at most one hit was never the worst automated
+manager on any of the three teams. Each team is a single season of 26 to 29 matches, so these differences are
+illustrations rather than tests.
+
+\subsection{The effect of $r$}
+\label{sec:s2-r}
+
+Table~\ref{tab:s2-r} varies the benchmark rank for the uncalibrated MVT without hits, on the six teams on which the
+method was developed (171 team-weeks). No value of $r$ beat the baseline, and the values did not differ from each other
+by more than the week-to-week noise: between 195 and 204 H2H points against the baseline's 206. We therefore kept
+$r=0.5$, the opponent's median line-up, which is the natural target against a single opponent.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{2024-25, six teams, 171 team-weeks without the opponent's chips: the uncalibrated MVT without hits for each
+		benchmark rank $r$.}
+	\label{tab:s2-r}
+	\begin{tabular}{l r r r}
+		\toprule
+		Manager & W--D--L & H2H points & Points / gameweek \\
+		\midrule
+		Baseline & 67--5--99 & 206 & 56.74 \\
+		MVT, $r=0.5$ & 65--6--100 & 201 & 55.20 \\
+		MVT, $r=0.6$ & 64--3--104 & 195 & 55.13 \\
+		MVT, $r=0.7$ & 67--3--101 & 204 & 55.40 \\
+		MVT, $r=0.8$ & 65--5--101 & 200 & 55.17 \\
+		MVT, $r=0.9$ & 65--5--101 & 200 & 54.56 \\
+		\bottomrule
+	\end{tabular}
+\end{table}

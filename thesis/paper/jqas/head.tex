@@ -1,0 +1,67 @@
+% JQAS manuscript (anonymized for double-anonymized review). Built from ../paper.tex by build_manuscript.py:
+% edit the body in ../paper.tex and rebuild, or edit this file directly once the draft is frozen.
+% The title page with the authors is a separate file, title_page.tex.
+%
+% This system's babel has no German, which dgruyter.sty tests for; the next line makes those tests false.
+\expandafter\chardef\csname l@ngerman\endcsname=254
+\documentclass[USenglish]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[big,online]{dgruyter}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[round]{natbib}
+\usepackage{amssymb}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\makeatletter\providecommand\plist@algorithm{}\makeatother % caption (loaded by dgruyter.sty) with the algorithm float
+\usepackage{setspace}
+
+\graphicspath{{figures/}{logos/}}
+
+\theoremstyle{dgthm}
+\newtheorem{thm}{Theorem}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\W}{\mathbb{W}}
+
+\begin{document}
+
+\articletype{Research Article}
+\journalname{Journal of Quantitative Analysis in Sports}
+
+\title{Beating one opponent: mean-variance optimization for head-to-head fantasy football leagues}
+\runningtitle{Mean-variance optimization for head-to-head fantasy football}
+
+% Anonymized for review: the authors are on the separate title page (title_page.tex).
+\author{Anonymous}
+\runningauthor{Anonymous}
+\affil{\protect\raggedright Anonymized for review}
+
+\abstract{In a head-to-head league of the Fantasy Premier League, a manager wins a gameweek by outscoring a single,
+known opponent, and the league is decided by the season's wins. We adapt a mean-variance method developed for daily
+fantasy sports contests to this setting. The opponent's possible line-ups form a random benchmark, and the squad,
+transfers, transfer penalties (hits), starting eleven and captain are chosen by mixed-integer quadratic programs that
+trade expected points against the variance of the margin over that benchmark. The inputs are a structural predictor
+of each player's points, a one-factor covariance per club, a hierarchical Dirichlet-multinomial model of the
+opponent's squad with a model of their starting eleven and captain, and a shift that calibrates the benchmark on
+earlier gameweeks. We replay the 2024-25 season of a 20-team head-to-head league, managing every team from its real
+squad against its real opponents with pre-deadline information only. The calibrated optimizer allowed one hit a
+gameweek won 239 of 568 matches against 202 for an expected-points baseline, about two extra wins a season (p <
+0.001), and was the best automated manager in the
+league. Most of the gain comes from the hits, and
+no automated manager matched the real managers. Calibration makes the win probabilities honest without changing which
+team wins, and holding the opponent's previous squad predicts it as well as the Bayesian model. The limits are the
+optimizer's curse, which grows with the variance sought, and the late information real managers have at the
+deadline.}
+
+\keywords{fantasy sports; head-to-head competition; mean-variance optimization; stochastic benchmark; mixed-integer
+quadratic programming; optimizer's curse}
+
+\maketitle
+
+% JQAS asks for double spacing (about 26 lines a page) and line numbers help the reviewers.
+\doublespacing
+\linenumbers
+

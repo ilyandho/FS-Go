@@ -1,0 +1,87 @@
+% Appendix C: the automated managers against the league's elite, average and poor managers (manager_tiers.py)
+\chapter{The Elite, Average and Poor Managers}
+\label{app:tiers}
+
+Tables~\ref{tab:tiers-top}--\ref{tab:tiers-bottom} give the season of each automated manager on the teams of the league's
+elite, average and poor managers in the final table, against the same opponents as the team's real
+manager (Section~\ref{sec:s2-season}). The gameweeks in which the real manager or his opponent played a chip are left
+out. The real managers' points are without hits and the automated managers' net of theirs; hits count only the
+gameweeks kept, and the margin is the manager's points minus the opponents'.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Team 198971, the elite manager (position 1 of 20), gameweeks 6--38 without the chip weeks of the manager or his
+		opponent: 29 gameweeks, opponents' real points 1824.}
+	\label{tab:tiers-top}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r}
+		\toprule
+		Manager & Total FPL Points & Margin & W--D--L & H2H points & Hits & Win rate \\
+		\midrule
+		Real manager & 1864 & $+40$ & 16--1--12 & 49 &  & 0.55 \\
+		\midrule
+		Baseline & 1508 & $-316$ & 8--0--21 & 24 & 0 & 0.28 \\
+		Baseline, $\le 1$ hit & 1673 & $-151$ & 10--1--18 & 31 & 4 & 0.34 \\
+		Baseline, $\le 2$ hits & 1699 & $-125$ & 10--1--18 & 31 & 4 & 0.34 \\
+		MVT & 1643 & $-181$ & 11--1--17 & 34 & 0 & 0.38 \\
+		MVT, $\le 1$ hit & 1696 & $-128$ & 11--0--18 & 33 & 5 & 0.38 \\
+		MVT, $\le 2$ hits & 1531 & $-293$ & 8--0--21 & 24 & 9 & 0.28 \\
+		Calibrated MVT & 1577 & $-247$ & 7--2--20 & 23 & 0 & 0.24 \\
+		Calibrated MVT, $\le 1$ hit & 1692 & $-132$ & 11--1--17 & 34 & 6 & 0.38 \\
+		Calibrated MVT, $\le 2$ hits & 1702 & $-122$ & 12--1--16 & 37 & 7 & 0.41 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Team 2634457, the average manager (position 10 of 20), gameweeks 6--38 without the chip weeks of the manager or his
+		opponent: 26 gameweeks, opponents' real points 1511.}
+	\label{tab:tiers-middle}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r}
+		\toprule
+		Manager & Total FPL Points & Margin & W--D--L & H2H points & Hits & Win rate \\
+		\midrule
+		Real manager & 1623 & $+112$ & 14--0--12 & 42 &  & 0.54 \\
+		\midrule
+		Baseline & 1457 & $-54$ & 12--0--14 & 36 & 0 & 0.46 \\
+		Baseline, $\le 1$ hit & 1462 & $-49$ & 13--0--13 & 39 & 2 & 0.50 \\
+		Baseline, $\le 2$ hits & 1487 & $-24$ & 12--0--14 & 36 & 3 & 0.46 \\
+		MVT & 1523 & $+12$ & 14--1--11 & 43 & 0 & 0.54 \\
+		MVT, $\le 1$ hit & 1529 & $+18$ & 14--0--12 & 42 & 1 & 0.54 \\
+		MVT, $\le 2$ hits & 1531 & $+20$ & 15--0--11 & 45 & 2 & 0.58 \\
+		Calibrated MVT & 1468 & $-43$ & 12--1--13 & 37 & 0 & 0.46 \\
+		Calibrated MVT, $\le 1$ hit & 1543 & $+32$ & 16--0--10 & 48 & 2 & 0.62 \\
+		Calibrated MVT, $\le 2$ hits & 1417 & $-94$ & 12--0--14 & 36 & 6 & 0.46 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Team 696127, the poor manager (position 20 of 20), gameweeks 6--38 without the chip weeks of the manager or his
+		opponent: 27 gameweeks, opponents' real points 1793.}
+	\label{tab:tiers-bottom}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r}
+		\toprule
+		Manager & Total FPL Points & Margin & W--D--L & H2H points & Hits & Win rate \\
+		\midrule
+		Real manager & 1601 & $-192$ & 6--1--20 & 19 &  & 0.22 \\
+		\midrule
+		Baseline & 1634 & $-159$ & 9--1--17 & 28 & 0 & 0.33 \\
+		Baseline, $\le 1$ hit & 1698 & $-95$ & 12--1--14 & 37 & 2 & 0.44 \\
+		Baseline, $\le 2$ hits & 1674 & $-119$ & 12--1--14 & 37 & 3 & 0.44 \\
+		MVT & 1410 & $-383$ & 6--2--19 & 20 & 0 & 0.22 \\
+		MVT, $\le 1$ hit & 1491 & $-302$ & 5--1--21 & 16 & 2 & 0.19 \\
+		MVT, $\le 2$ hits & 1490 & $-303$ & 6--1--20 & 19 & 3 & 0.22 \\
+		Calibrated MVT & 1492 & $-301$ & 6--2--19 & 20 & 0 & 0.22 \\
+		Calibrated MVT, $\le 1$ hit & 1597 & $-196$ & 9--1--17 & 28 & 2 & 0.33 \\
+		Calibrated MVT, $\le 2$ hits & 1540 & $-253$ & 8--1--18 & 25 & 3 & 0.30 \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}

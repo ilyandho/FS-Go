@@ -1,0 +1,81 @@
+% Appendix D: MCMC diagnostics of the H2H selection models (moved from Chapter 4)
+\chapter{MCMC Diagnostics}
+\label{app:traces}
+
+The figures below show the Bayesian selection models of the H2H league (Section~\ref{sec:s2-opponent-method}) fitted
+for the last gameweek, 38: the league baseline for each position
+(Figures~\ref{fig:s2-league-traces-gk}--\ref{fig:s2-league-traces-fwd}) and the manager-level update of the opponent
+of that gameweek (Figures~\ref{fig:s2-manager-traces-gk}--\ref{fig:s2-manager-traces-fwd}). Each was sampled with
+four chains of 1{,}000 draws after 1{,}000 tuning steps.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_league_traces_gk.pdf}
+	\caption{Goalkeeper: league baseline $\beta^{league}$ after feature pruning, gameweek 38. Left: the posterior
+		density of each retained coefficient, one line style per chain; right: the trace of the four chains of
+		1{,}000 draws.}
+	\label{fig:s2-league-traces-gk}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_league_traces_def.pdf}
+	\caption{Defender: league baseline $\beta^{league}$ after feature pruning, gameweek 38. Left: the posterior
+		density of each retained coefficient, one line style per chain; right: the trace of the four chains of
+		1{,}000 draws.}
+	\label{fig:s2-league-traces-def}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_league_traces_mid.pdf}
+	\caption{Midfielder: league baseline $\beta^{league}$ after feature pruning, gameweek 38. Left: the posterior
+		density of each retained coefficient, one line style per chain; right: the trace of the four chains of
+		1{,}000 draws.}
+	\label{fig:s2-league-traces-mid}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_league_traces_fwd.pdf}
+	\caption{Forward: league baseline $\beta^{league}$ after feature pruning, gameweek 38. Left: the posterior
+		density of each retained coefficient, one line style per chain; right: the trace of the four chains of
+		1{,}000 draws.}
+	\label{fig:s2-league-traces-fwd}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_manager_traces_gk.pdf}
+	\caption{Goalkeeper: manager update $(\Delta\beta_m,\gamma_m)$ for opponent 13603, gameweek 38, fitted on 34
+		weeks of his history. Left: the posterior density of each coefficient, one line style per chain; right:
+		the trace of the four chains of 1{,}000 draws.}
+	\label{fig:s2-manager-traces-gk}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_manager_traces_def.pdf}
+	\caption{Defender: manager update $(\Delta\beta_m,\gamma_m)$ for opponent 13603, gameweek 38, fitted on 34
+		weeks of his history. Left: the posterior density of each coefficient, one line style per chain; right:
+		the trace of the four chains of 1{,}000 draws.}
+	\label{fig:s2-manager-traces-def}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_manager_traces_mid.pdf}
+	\caption{Midfielder: manager update $(\Delta\beta_m,\gamma_m)$ for opponent 13603, gameweek 38, fitted on 34
+		weeks of his history. Left: the posterior density of each coefficient, one line style per chain; right:
+		the trace of the four chains of 1{,}000 draws.}
+	\label{fig:s2-manager-traces-mid}
+\end{figure}
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=\textwidth]{s2_manager_traces_fwd.pdf}
+	\caption{Forward: manager update $(\Delta\beta_m,\gamma_m)$ for opponent 13603, gameweek 38, fitted on 34
+		weeks of his history. Left: the posterior density of each coefficient, one line style per chain; right:
+		the trace of the four chains of 1{,}000 draws.}
+	\label{fig:s2-manager-traces-fwd}
+\end{figure}

@@ -1,0 +1,1020 @@
+% Chapter 3 (MUST Public format): materials and methods, by specific objective.
+\chapter{Materials, Methods and Analytical Results} \label{chap:formulation} \label{chap:methods}
+
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Data and study design}
+\label{sec:design}
+
+The study had two stages. Stage~1 implemented the method of \citet{haugh2021play} in the setting it
+was designed for, a pooled contest with a field of entries (FantasyGo, 2023-24). Stage~2 adapted it to the
+head-to-head (H2H) league of the FPL (2024-25), the problem of this dissertation, and applied it to every team of a
+real league. In both stages the mean-variance optimizer (MVT) was compared with a baseline that maximises expected
+points.
+
+\subsection{Data and information set}
+\label{sec:design-data}
+
+\paragraph{Player data.} Player-fixture records of the FPL for 2022-23, 2023-24 and 2024-25 (points and their
+components, minutes, prices, ownership and transfers, FPL's expected goals and assists, and the fixtures) were taken
+from the public archive~\cite{vaastav} of the data the official FPL game~\cite{fpl} publishes.
+Premier League results and Bet365 match odds came from Football-Data.co.uk~\cite{footballdata}: the odds, normalised to
+sum to one, gave each club's win probability, and the results gave the clubs' Elo ratings, which we computed ($K=20$,
+home advantage 65, scaled by the goal difference, starting at 1500 five seasons before). FPL's pre-deadline status of each player (the
+published chance of playing and the injured, doubtful, suspended and unavailable flags) and the set-piece duties are
+overwritten during the season, so they were recovered from the version history of the same archive: for each gameweek
+we used the last snapshot committed before the deadline.
+
+\paragraph{Stage 1 (2023-24): FantasyGo.} FantasyGo runs one contest per FPL gameweek. An entry is a team of 11
+players (one goalkeeper, 3--5 defenders, 2--5 midfielders and 1--3 forwards) costing at most 80 units with at most
+three players from one club, a captain whose points count twice and a vice-captain whose points count 1.5 times, and
+the team is picked afresh every gameweek. The data hold every entry of every contest (its players, captain, vice,
+points, rank and prize). The evaluated contests were gameweeks 6--38 without 22--25: 29 contests of 203 to 342 entries (median 261).
+
+\paragraph{Stage 2 (2024-25): the H2H league.} The league is Fantasy Football Scout's~\cite{ffs} H2H League~1, Division~1: 20
+managers who play each other twice in a round robin. The data hold every manager's weekly squad, line-up, captain,
+vice and chips. For each of the 20 teams, a season was simulated from the team's real squad of gameweek 5 over
+gameweeks 6--38: 33 matches against the team's real opponents, whose real scores were used. This gave 660 team-weeks;
+the checks of the opponent model and of the calibration left out the 92 in which the opponent played a chip, which
+the automated managers do not use, leaving 568. The \emph{automated managers} are the decision rules of this study
+(the baseline, the MVT and hold of Section~\ref{sec:design-measures}), which choose every squad, transfer, line-up and
+captain without human input; they were compared on the teams of three of the league's 20 real managers.
+
+\paragraph{Information set.} Every quantity used for gameweek $t$ (predictions, covariances, opponent models, the
+simulated field and the calibration of the benchmark) was estimated from data available before the deadline of
+gameweek $t$. Scores were always the realised FPL points of gameweek $t$.
+
+\paragraph{Software.} Everything was implemented in Python 3.11 with NumPy~\cite{numpy}, SciPy~\cite{scipy} and
+pandas~\cite{pandas}. The structural predictor's gradient-boosted classifiers and Poisson models, and the logistic model
+of keeping a player, used scikit-learn~\cite{scikit-learn}; the direct predictor also used LightGBM~\cite{lightgbm},
+XGBoost~\cite{xgboost} and CatBoost~\cite{catboost}. The Bayesian selection models were sampled with the No-U-Turn
+Sampler~\cite{hoffman2014nuts} of PyMC~\cite{pymc}, those of the H2H league on the NumPyro backend~\cite{numpyro}; the vine copulas were
+fitted with pyvinecopulib~\cite{pyvinecopulib}; the mixed-integer quadratic programs were solved with Gurobi
+14.0~\cite{gurobi}; and the figures were drawn with Matplotlib~\cite{matplotlib}.
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Formulating the weekly problem}
+\label{sec:formulation}
+
+Using a similar procedure as \citet{haugh2021play}, the goal is to choose a squad $\omega \in \{0,1\}^P$
+and, from it, a line-up.
+
+	\subsection{Assumptions} \label{sec:assumptions}
+		\begin{itemize}
+			\item There is a total of $P$ real-world players whose performance $\delta \in \mathbb{Z}^P$ in a given
+			gameweek is random. We treat $\delta$ as continuous and, where a distribution is needed, as multivariate
+			normal.
+			\item $\delta$ has mean vector $\mu_{\delta}$ and variance-covariance matrix $\Sigma_{\delta}$, both estimated
+			before the gameweek's deadline from earlier gameweeks only.
+			\item Projected player performance determined the available player pool from which we made transfers.
+			\item The selected team is chosen without seeing the other managers' teams in the upcoming gameweek and has no influence on them or on the
+			players' points: the opponents' line-ups and $\delta$ do not depend on the team decision.
+			\item Each gameweek is decided on its own, given the squad, free transfers and bank carried over from the
+			previous one: the decision is myopic.
+		\end{itemize}
+
+	\subsection{Feasibility constraints} \label{sec:feasibility}
+		Typically, there are many constraints on $\omega$. For example, in a typical FPL contest,
+		\begin{itemize}
+			\item We are only allowed to select $C = 15$ players out of $P$ FPL players, each player having a certain
+			cost, and the team may not exceed a given budget $B$: 100 million fantasy dollars at the start of the season,
+			afterwards the value of the current squad plus the money in the bank. These constraints on $\omega$ are
+			formulated as follows:
+			\[
+				\sum_{i=1}^{P}\omega_i = C, \qquad \sum_{i=1}^{P}c_i\omega_{i} \le B,
+			\]
+			where $\omega_{i} \in \{0,1\}, i = 1, \dots, P$, and $c_i$ is the cost of the $i^{th}$ player.
+			\item There are also positional constraints on $\omega$: each squad must have 2 goalkeepers ($g$),
+			5 defenders ($d$), 5 midfielders ($m$) and 3 forwards ($f$). With $P_g, P_d, P_m, P_f$ the players of each
+			position, $P_g+P_d+P_m+P_f=P$, this has the formulation
+			\[
+				\sum_{i\in P_g}\omega_{i} = 2, \qquad \sum_{i\in P_d}\omega_{i} = 5, \qquad \sum_{i\in P_m}\omega_{i} = 5,
+				\qquad \sum_{i\in P_f}\omega_{i} = 3 .
+			\]
+			\item At most three players may come from any one club: $\sum_{i \in P_k}\omega_i \le 3$ for every club $k$,
+			with $P_k$ the players of club $k$.
+			\item Any combination of $c_{in}=11$ players (line-up) can be formed from the squad of 15 players, provided
+			that the combination includes 1 goalkeeper, at least 3 defenders, at least 2 midfielders and at least 1
+			forward. Writing the line-up as $x \in \{0,1\}^P$ with $x \le \omega$, these are formulated as
+			\[
+				\sum_{i=1}^{P} x_i = c_{in}, \qquad \sum_{i\in P_g} x_i = 1, \qquad \sum_{i\in P_d} x_i \ge 3, \qquad
+				\sum_{i\in P_m} x_i \ge 2, \qquad \sum_{i\in P_f} x_i \ge 1 .
+			\]
+			One of the starters is the captain, $c \in \{0,1\}^P$ with $c \le x$ and $\sum_i c_i = 1$, whose points
+			count twice. The line-up's multipliers are therefore $v = x + c \in \{0,1,2\}^P$, and the gameweek's points
+			are $v^T\delta$.
+			\item Between gameweeks the squad changes by transfers. One transfer per gameweek is free, unused free
+			transfers are banked up to five, and every further transfer costs four points (a hit). With $f$ free transfers
+			and the current squad $\omega^-$, a new squad $\omega$ needs $n(\omega) = \tfrac12 \sum_i |\omega_i -
+			\omega_i^-|$ transfers and takes $h(\omega) = \max\{n(\omega) - f, 0\}$ hits; we allowed at most $\bar h \in \{0,
+			1, 2\}$ hits per gameweek. We did not use chips.
+		\end{itemize}
+		The FantasyGo contests of 2023--24, in which we replicated \cite{haugh2021play}, use a different game: a team of
+		eleven, chosen afresh every gameweek with no transfers; a budget of 80; at most three players per club; one
+		goalkeeper, three to five defenders, two to five midfielders and one to three forwards; a captain scoring twice
+		and a vice-captain scoring one and a half times. A team is then a multiplier vector $w \in \{0, 1, 1.5, 2\}^P$ and
+		its points are $w^T\delta$.
+
+	\subsection{The Problem} \label{sec:the_problem}
+		Let $\mathbb{W}$ be the set of feasible decisions: the squads and line-ups $(\omega, v)$ that satisfy the above
+		constraints (in FantasyGo, the teams $w$).
+
+		Following \citet{haugh2021play}, we assume that a particular opponent could field one of $O$ possible line-ups in
+		the upcoming gameweek, and let $\mathbb{W}_o = \{w_i\}^O_{i=1}$ denote these possible line-ups. Making changes to
+		the $c_{in}=11$ starters from the $C=15$ results in a new $w_i$. From any one 15-player squad, given that each
+		combination of 11 players should have 1 goalkeeper, at least 3 defenders, at least 2 midfielders and at least 1
+		forward, we have the following combinations:
+		\begin{table}[!htbp]
+			\begin{center}
+				\begin{tabular}{|l|l|}
+					\hline
+					Allowed Formations (GK, DEF, MID, FWD)& Combinations\\
+					\hline
+					1-3-4-3 & $C_1^2 \cdot C_3^5 \cdot C_4^5 \cdot C_3^3 =30$\\
+					\hline
+					1-3-5-2 & $C_1^2 \cdot C_3^5 \cdot C_5^5 \cdot C_2^3=60$\\
+					\hline
+					1-4-3-3 & $C_1^2 \cdot C_4^5 \cdot C_3^5 \cdot C_3^3=100$\\
+					\hline
+					1-4-4-2 & $C_1^2 \cdot C_4^5 \cdot C_4^5 \cdot C_2^3=150$\\
+					\hline
+					1-4-5-1 & $C_1^2 \cdot C_4^5 \cdot C_5^5 \cdot C_1^3=30$\\
+					\hline
+					1-5-2-3 & $C_1^2 \cdot C_5^5 \cdot C_2^5 \cdot C_3^3=20$\\
+					\hline
+					1-5-3-2 & $C_1^2 \cdot C_5^5 \cdot C_3^5 \cdot C_2^3=60$\\
+					\hline
+					1-5-4-1 & $C_1^2 \cdot C_5^5 \cdot C_4^5 \cdot C_1^3=30$\\
+					\hline
+					Total   & 550\\
+					\hline
+				\end{tabular}
+			\end{center}
+			\caption{A table showing the line-up combinations of a squad}
+			\label{tab:formations}
+		\end{table}
+		% model of Section 3.3, which gives the opponent's plausible squads, line-ups and captains with probabilities p_i
+		Since the opponent may also make transfers and choose his captain, $\mathbb{W}_o$ is generated by the opponent
+		model of Section \ref{sec:benchmark}, which gives his plausible squads, line-ups and captains together with their
+		probabilities $p_i \ge 0$, $\sum_i p_i = 1$.
+
+		At the end of the gameweek, the line-up $v$ realizes a points total of $F = v^T\delta$, and the opponent's
+		possible realized points totals are $G_i = w_i^T\delta$ for $i = 1,\dots,O$. All line-ups $w_i$ are then ranked
+		according to their points total in $\{G_i\}^O_{i=1}$.
+
+		Using the double-up formulation of \citet{haugh2021play}, we would like the selected team to be in the top $r$ teams with
+		$N=1$ entry and $r = \frac{O+1}{k}$, where $k$ is the factor by which the payoff is multiplied. For a double-up
+		$k=2$, for a quintuple-up $k=5$, and so on. The fantasy team optimization problem then is to solve
+		\[
+			\max_{(\omega, v) \in \mathbb{W}} Prob\{v^T\delta > G^{(r')}(\mathbb{W}_o,\delta)\},
+		\]
+		where $G^{(r')}$ is the $r'^{th}$ order statistic of $\{G_i\}_{i=1}^O$ and $r' = O+1-r$.
+		Because the line-ups carry the probabilities $p_i$, we take $G^{(r)}$ to be their weighted $r$-quantile, $r \in
+		(0, 1]$: the score that a share $r$ of the opponent's (weighted) line-ups do not exceed. $r$ is 50\% for a
+		risk-neutral manager who just wants to beat 50\% of the opponent's possible teams, but could rise as high as
+		90\% for a risky manager. We also write $G^{(d)}$ for the $d$-th best of the scores.
+
+\subsection{The objectives} \label{sec:objectives}
+
+	A squad $\omega \in \mathbb{W}$ is not scored as a whole. Each gameweek the manager names a starting eleven and a
+	captain from the squad, and only these score: the starters once, the captain twice. We write the line-up as a vector
+	of multipliers $v \in \{0,1,2\}^P$, with $v_i = 1$ for a starter, $v_i = 2$ for the captain and $v_i = 0$ otherwise,
+	so that $v \le 2\omega$, $\sum_i \mathds{1}\{v_i > 0\} = c_{in} = 11$ and the starters form a valid formation
+	(Section \ref{sec:feasibility}). Here and below, $\mathds{1}\{\cdot\}$ is the indicator function, equal to 1 if the
+	condition in braces holds and 0 otherwise; $\sum_i \mathds{1}\{v_i > 0\}$ thus counts the starters. The squad's points in the gameweek are then $F = v^T\delta$.
+
+	\paragraph{Transfers.} Between gameweeks the squad changes by transfers. A manager receives one free transfer per
+	gameweek, and unused free transfers are banked up to a maximum of five. Every transfer beyond the free ones costs
+	four points (a \emph{hit}). If $f$ free transfers are available and the new squad $\omega$ differs from the current
+	squad $\omega^{-}$ in $n(\omega) = \tfrac{1}{2}\sum_i |\omega_i - \omega_i^{-}|$ players, the hits taken are
+	$h(\omega) = \max\{n(\omega) - f, 0\}$, and we cap them at $h(\omega) \le \bar h$ with $\bar h \in \{0, 1, 2\}$.
+
+	\paragraph{The head-to-head objective.} In the head-to-head league we meet one opponent each gameweek, who fields one
+	line-up $w_o$ from his plausible line-ups $\mathbb{W}_o$. As in Section \ref{sec:the_problem}, the
+	benchmark is the order statistic $G^{(r')}$ of the opponent's line-up scores $\{w_o^T\delta\}$, where we now write
+	$r \in (0, 1]$ for the quantile ($r = 0.5$: the opponent's median line-up). The gameweek problem is
+	\begin{equation} \label{eq:h2h_objective}
+		\begin{gathered}
+			\max_{(\omega, v)} \; P\left\{ v^T\delta - 4\,h(\omega) > G^{(r)}(\mathbb{W}_o, \delta) \right\} \\
+			\text{subject to } \omega \in \mathbb{W},\; v \text{ a valid line-up of } \omega,\; h(\omega) \le \bar h .
+		\end{gathered}
+	\end{equation}
+	The league awards three points for a win and one for a draw, and the competition is decided by the season's total.
+	Because the expected number of wins over a season is the sum of the gameweeks' probabilities of winning, solving
+	(\ref{eq:h2h_objective}) each gameweek maximizes the expected season wins, with two caveats. First, it is myopic:
+	this gameweek's transfers determine next gameweek's squad, which (\ref{eq:h2h_objective}) ignores (multi-week
+	planning is left to future work). Second, it does not count draws, which are worth one point; draws occurred in
+	about three per cent of the gameweeks studied. We therefore evaluated the managers by their wins and head-to-head
+	points over the season, not by their points scored.
+
+	\paragraph{The FantasyGo objective.} The 2023--24 FantasyGo contests, in which we replicated the approach of
+	\citet{haugh2021play}, are different. Each gameweek is a separate contest: an entry is a team of eleven players (budget
+	80, a captain scoring twice and a vice-captain scoring one and a half times), entered against a field of $O$ other
+	teams $\{w_o\}_{o=1}^{O}$, typically 200 to 340. The squad's rank is one more than the number of field teams that score more
+	than us, and the prize depends on the rank: $R_1 \ge R_2 \ge \dots \ge R_D > R_{D+1} := 0$, so that only the top
+	$D$ places are paid. In the contests studied the money is concentrated at the top: early in the season three large
+	prizes are followed by a small flat prize, later ten graded prizes, and first place alone is often worth half of the
+	pool. In the terms of \citet{haugh2021play} this is a \emph{top-heavy} contest. Writing $G^{(d)}$ for the $d$-th best
+	score in the field, we finish in place $d$ or better exactly when $F > G^{(d)}$, so the expected prize is
+	\begin{equation} \label{eq:fg_objective}
+		\mathbb{E}\left[R_{\text{rank}(w)}\right] = \sum_{d=1}^{D} \left(R_d - R_{d+1}\right)
+		P\left\{ w^T\delta > G^{(d)}(\mathbb{W}_o, \delta) \right\},
+	\end{equation}
+	and the FantasyGo problem is to maximize (\ref{eq:fg_objective}) over the feasible teams $w$ (equation (12) of
+	\citet{haugh2021play} with a single entry). Each term is the money that place $d$ adds over place $d+1$, times the
+	probability of reaching it. The double-up objective of Section \ref{sec:the_problem} is the special case in which
+	all $D$ paid places receive the same prize: then only the term $d = D$ remains and (\ref{eq:fg_objective}) reduces to
+	$R_D\,P\{w^T\delta > G^{(r)}\}$. FantasyGo does not pay this way, so beating a fixed fraction of the field, which pays
+	nothing unless it reaches the top places, is not the objective we optimized; we ran the double-up formulation
+	only as a sensitivity analysis.
+
+	The two objectives call for different behaviour. In the head-to-head league the target is the middle of one
+	opponent's distribution, and the best line-up may need more or less variance depending on whether we are expected
+	to win. In FantasyGo the target is the top of a field of hundreds, which a team of expected points reaches only
+	rarely, so the best team seeks variance.
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Predicting player performance} \label{sec:delta} \label{sec:predictions}
+
+The optimizer needs, for every player $i$ with a fixture in gameweek $t$, the mean $\mu_{\delta,i}$ of his points
+$\delta_i$ and the covariance matrix $\Sigma_\delta$ of all players' points. Both were estimated before the deadline
+from the gameweeks before $t$ (walk-forward), with the previous season added to the training data. The same
+predictor, with the same features and settings, was used in both seasons. It is \emph{structural}: instead of
+learning a player's points directly from a feature vector, it predicts each event the FPL awards points for, with a
+model suited to that event, and combines the predictions through the scoring rules.
+
+\subsection{The scoring rules}
+\label{sec:pred-why}
+
+FPL points are a deterministic function of a few match events. For a player of position $p$ who plays $m$ minutes,
+\begin{equation}
+	\delta_i = a(m) + g_p\, G_i + 3A_i + B_i + c_p\, \mathds{1}\{m\ge 60\}\,\mathrm{CS}_i
+	- k_p \left\lfloor \tfrac{\mathrm{GC}_i}{2}\right\rfloor + s_p \left\lfloor \tfrac{S_i}{3}\right\rfloor + O_i,
+	\label{eq:fpl-points}
+\end{equation}
+where $a(m)=0,1,2$ for $m=0$, $1\le m\le 59$ and $m\ge 60$; $G_i$, $A_i$, $B_i$ and $S_i$ are the player's goals,
+assists, bonus points and saves; $\mathrm{CS}_i$ and $\mathrm{GC}_i$ are a clean sheet and the goals conceded while he
+is on the pitch; and $O_i$ collects the rare events (penalty saved $+5$, yellow card $-1$, red card $-3$, own goal
+$-2$, penalty missed $-2$). The position weights are in Table~\ref{tab:fpl-weights}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Position weights in Equation~\eqref{eq:fpl-points} (FPL rules, unchanged from 2022-23 to 2024-25).}
+	\label{tab:fpl-weights}
+	\begin{tabular}{lcccc}
+		\toprule
+		Position & Goal $g_p$ & Clean sheet $c_p$ & Per 2 conceded $k_p$ & Per 3 saves $s_p$ \\
+		\midrule
+		GK  & 6 & 4 & 1 & 1 \\
+		DEF & 6 & 4 & 1 & 0 \\
+		MID & 5 & 1 & 0 & 0 \\
+		FWD & 4 & 0 & 0 & 0 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Three properties of $\delta_i$ make it hard to learn directly. First, most player-fixtures are zeros from players who
+do not play (62\% in 2023-24, 58\% in 2024-25), and whether a player plays is driven by information (injuries,
+suspensions, rotation) that an average of past points reflects slowly. Second, the points of those who play are skewed
+and lumpy: a defender's points are dominated by a team event, the clean sheet, worth four points. Third, the signal is
+small relative to the noise. Each event, on the other hand, has a natural model: playing time is a classification
+problem, team goals conceded are approximately Poisson, and goals, assists, bonus and saves are counts. Decomposing
+the target lets each model use the features relevant to its event, and every intermediate prediction (the probability
+of playing, the clean-sheet probability) can be checked against what happened.
+
+FPL's own expected points (xP) could not be used in place of $\mu_\delta$: in the source data the xP of gameweek $t$ was
+recorded after the matches of $t$, and among players who played in both gameweeks it correlates with the realised
+points of $t$ far more than with those of $t+1$ (0.58 against 0.20 in 2023-24, 0.58 against 0.22 in 2024-25).
+
+\subsection{The model}
+\label{sec:pred-model}
+
+\paragraph{Minutes.} Let $Z_i\in\{0,1,2\}$ be the player's minutes state ($0$, $1$--$59$, $60{+}$). Its probabilities
+were predicted in two stages, $P(Z_i>0)=\pi_i$ and $P(Z_i=2\mid Z_i>0)=\phi_i$, so that $P(Z_i=1)=\pi_i(1-\phi_i)$ and
+$P(Z_i=2)=\pi_i\phi_i$. Both were histogram gradient-boosted classifiers (200 iterations, learning rate 0.05, at most 15
+leaves of at least 40 rows, $L_2$ penalty 1) on the player's recent minutes and starts (rolling and exponentially
+weighted means), price, ownership and transfers, and his pre-deadline FPL status. The first stage was constrained to be
+monotone in the status features: a lower published chance of playing, or any of the four flags, could never raise
+$\pi_i$. Without the constraint a regular starter's minutes history could outweigh an absence flag, as happened in
+gameweek 21 of 2023-24, when FPL listed 39 players as away at the Africa Cup of Nations or the Asian Cup. The minutes
+model was fitted on all positions at once, with position indicators.
+
+\paragraph{Goals conceded.} For each fixture, the goals conceded by the player's team were modelled as $\mathrm{GA}\sim
+\mathrm{Poisson}(\lambda)$, with $\log\lambda$ linear in the Elo ratings of both clubs, home advantage, and the team's
+recent defensive and the opponent's recent attacking form: the independent Poisson model of football
+scores~\cite{maher1982modelling}, one team at a time. The clean-sheet probability is $e^{-\lambda}$ and
+$E\lfloor\mathrm{GA}/2\rfloor=\sum_{x\ge0}\lfloor x/2\rfloor e^{-\lambda}\lambda^x/x!$. A player on for 60 minutes or
+more was taken to be on for the whole match; a substitute was exposed to a share $\kappa$ of it (the mean minutes of
+substitute appearances over 90), so his goals conceded were $\mathrm{Poisson}(\kappa\lambda)$.
+
+\paragraph{Goals, assists, saves and bonus.} Per appearance, each count was modelled by a Poisson GLM with a log link and a small
+ridge penalty, fitted per position on the appearances of earlier gameweeks with $\mathds{1}\{Z=2\}$ as a feature, so
+that each count was predicted for a full and for a partial appearance. The features were the player's recent form in the
+relevant statistic (expected goals, shots and threat for goals; expected assists, key passes and creativity for
+assists; saves; the bonus points system score), his recent minutes, the attacking form of his team and the defensive
+form of the opponent, the Elo difference, home advantage, and his set-piece duties (penalties, direct free kicks,
+corners). The goal and assist models were trained on the expected counts (xG, xA), which are less noisy than the
+realised ones, and were rescaled to FPL's counts by the factor $\gamma_p=\sum_j y_j/\sum_j\hat y_j$ of realised to
+predicted counts over the training appearances of position $p$: FPL also awards assists that xA does not measure (a
+rebound or deflection, a won penalty), and realised FPL assists were 2.1--2.2 times the xA of forwards over 2022-23 to
+2024-25. The predicted bonus was capped at 3, the most a player can receive in a match. Goalkeepers' goals and assists,
+and the rare events $O_i$, were predicted by their mean rate per appearance.
+
+\paragraph{Combining the components.} Assuming the minutes state independent of the events given the features,
+\begin{equation}
+	\mu_{\delta,i} = P(Z_i=1)\, E[\delta_i\mid Z_i=1] + P(Z_i=2)\, E[\delta_i\mid Z_i=2],
+	\label{eq:pred-combine}
+\end{equation}
+where each conditional expectation applies \eqref{eq:fpl-points} to the predicted counts (the clean sheet only in
+state 2). The prediction is unconditional: it includes the probability that the player does not play, which is what a
+manager faces before the deadline, so no separate filter of injured or inactive players was needed. The conditional
+prediction $E[\delta_i\mid Z_i>0]=\mu_{\delta,i}/\pi_i$ was used only to score the model on the players who played. In a
+double gameweek the two fixtures' predictions were added.
+
+\subsection{Training and evaluation}
+\label{sec:pred-protocol}
+
+Every model for gameweek $t$ was refitted on gameweeks before $t$ only (walk-forward), with the previous season in the
+training set (2022-23 for 2023-24, 2023-24 for 2024-25) so that the first gameweeks were not predicted from nothing.
+The model predicted every player with a fixture, on average 768 per gameweek in 2023-24 and 717 in 2024-25, because the
+optimizers choose from the whole pool. Accuracy was measured on gameweeks 5--38 by the root mean squared error (RMSE),
+$R^2$ and Spearman's $\rho$ against the realised points. Squared error is minimised by the conditional mean, which is
+the quantity $\mu_\delta$ the optimizers need. Two walk-forward baselines set what a prediction had to beat: the mean
+points of the player's position in the earlier gameweeks of the season, and the player's own mean points per fixture
+so far in the season (zero if none).
+
+\subsection{Each player's uncertainty} \label{sec:sigma_p}
+
+	A player's standard deviation $\sigma_i$ was the standard deviation of his own past errors (points minus
+	prediction) per match, times the square root of his number of fixtures in the gameweek. A player with fewer than
+	three earlier matches was given the median of his position.
+
+\subsection{The covariance: a one-factor team model} \label{sec:Sigma}
+
+	Players of the same club score together (a clean sheet is shared by the defence and goalkeeper, a goal earns one
+	player a goal and another an assist), while players of different clubs are nearly independent. We modelled this with
+	one factor per club. Standardising each player's past errors by his own mean and standard deviation, let
+	$\rho_{jl}$ be the average correlation of the standardised errors of two players of the same club in positions $j$
+	and $l$, over all such pairs of the earlier gameweeks. A loading $a_j \in [0, 0.95]$ per position was fitted by
+	weighted least squares to
+	\begin{equation} \label{eq:loadings}
+		\rho_{jl} \approx a_j a_l, \qquad j, l \in \{g, d, m, f\},
+	\end{equation}
+	each pair of positions weighted by its number of player pairs. With $B \in \R^{P \times K}$ ($K$ clubs) having the
+	single non-zero entry $B_{i,k(i)} = \sigma_i a_{j(i)}$ in row $i$ (player $i$'s club $k(i)$ and position $j(i)$)
+	and $D = \text{diag}\left(\sigma_i^2 (1 - a_{j(i)}^2)\right)$,
+	\begin{equation} \label{eq:Sigma}
+		\Sigma_\delta = B B^T + D .
+	\end{equation}
+	Each player's variance is $\sigma_i^2$, two players of the same club have correlation $a_{j(i)} a_{j(l)}$ and
+	players of different clubs are uncorrelated. $\Sigma_\delta$ is positive definite by construction, and it has $K + P$
+	rather than $P(P-1)/2$ free terms. Correlations between opposing players were left out.
+
+\paragraph{In practice.} \label{sec:pred-use} The errors were measured per match (a double gameweek's error divided by
+$\sqrt2$), the loadings were refitted before every gameweek in both seasons, and $\Sigma_\delta$ therefore had rank at
+most 20 off the diagonal, one term per club.
+
+
+% ----------------------------------------------------------------------------------------------------------------
+% ----------------------------------------------------------------------------------------------------------------
+\section{Modelling the opponents} \label{sec:benchmark}
+	Each team has $C=15$ positions which must consist of 2 goalkeepers ($g$), 5 defenders ($d$), 5 midfielders ($m$)
+	and 3 forwards ($f$).
+
+	Let $w_o = (w^g,w^d,w^m,w^f)$; $w^g$ denotes the goalkeeper component of $w_o$, $w^d$ denotes the defender component
+	of $w_o$, etc., and we refer to them as the positional marginals of $w_o$. If there are $P_g$ goalkeepers available
+	for selection, then $w_o^g \in \{0,1\}^{P_g}$ and exactly 2 components of $w_o^g$ will be 1 for any feasible $w_o$.
+	Hence $P_g+P_d+P_m+P_f=P$ since there are $P$ athletes in total available for selection.
+
+	Using Sklar's theorem \ref{thm:sklar}, we can model the distribution of $w_o$. We can then write
+	\begin{equation}\label{Eq:sklarapp}
+		F_{w_o}(w^g_o,w^d_o,w^m_o,w^f_o) = C(F_g(w^g_o),F_d(w^d_o),F_m(w^m_o),F_f(w^f_o)),
+	\end{equation}
+	where $F_{w_o}$ denotes the CDF of $w_o$, $F_g, F_d, F_m$ and $F_f$ represent the margin CDFs of $w_o^g, w_o^d,
+	w_o^m$ and $w_o^f$ respectively, and $C$ is the copula of $w_o^g,w_o^d,w_o^m,w_o^f$. $C$, which is only defined on
+	$Range(F_g)\times \dots \times Range(F_f)$, models the dependence structure of the positional marginals.
+
+	Using Sklar's theorem in (\ref{Eq:sklarapp}), in order to determine the distribution of $w_o$, we now only need to
+	deal with 2 separate sub-problems:
+	\begin{enumerate}
+		\item[(i).] Modeling and estimating the positional marginals $F_g, F_d, F_m$ and $F_f$.
+		\item[(ii).] Modeling and estimating the copula of $w_o^g,w_o^d,w_o^m,w_o^f$.
+	\end{enumerate}
+	A squad is not yet a score: the opponent also chooses which eleven to start and whom to captain, a third step that
+	we model after the squad.
+
+	\subsection{Estimating positional margins} \label{sec:positional_margins} \label{sec:selection}
+		Modelling the positional margins for the opponent means we are tracking the opponent's squad transition through
+		the gameweeks. To do this, we employed a two-stage Bayesian hierarchical model. First, we estimated the
+		cross-sectional parameters for the league. These parameters then served as the league baseline, or prior, for the
+		longitudinal parameter estimation of the opponent's team selection.
+
+		\subsubsection{The Cross-sectional League Baseline (Prior)}
+		Here, we pooled the team selection data of all the league managers for a specific gameweek $t$. Let $j \in
+		\{g,d,m,f\}$ be the positions in the squad, $N_j$ be the number of players in position $j$, and $p_j =
+		\{p_j^k\}_{k=1}^{P_j}$ lie on the simplex in $\mathbb{R}^{P_j}$.
+
+		If $p_{j,t} \sim Dir(\alpha^{league}_{j,t})$, where $Dir (\alpha^{league}_j)$ denotes the Dirichlet distribution
+		with parameter vector $\alpha^{league}_j$, a random opponent selects a player $k_j$ with probability $p_j^{k_j}$
+		for $k_j = 1, \dots, P_j$. The chosen players follow a $Multinomial(N_j, p_j)$.
+
+		Using Bayesian Dirichlet-Multinomial modelling, we estimated the league population parameters $\beta^{league}$
+		across the market covariates $X_t$ so that
+		\begin{equation}\label{eq:alpha_league}
+			\alpha_{j,t}^{league} = \exp\left(c_j + \beta_{j}^{league} X_{j,t} \right),
+		\end{equation}
+		where $X_{j,t}$ is a matrix of observable independent variables about the features specific to the players in
+		position $j$, standardised, and the intercept $c_j$ sets the concentration $\alpha_{j,t,0} = \sum_k
+		\alpha_{j,t,k}$, i.e. how much the managers' selections disperse around the mean shares. This parameter
+		$\alpha_{j,t}^{league}$ is completely memoryless.
+
+		For player $k$, $$ \alpha_{j,t, k}^{league} = \exp\left(c_j + \beta_{j}^{league} X_{j,t, k} \right).$$
+
+		% integrated out, not observed), and the priors are the weakly informative normals of the fitted model (the
+		% original stated a U[0,1] prior and a Dirichlet density of the shares)
+		The data of week $t$ are the owner counts $n_{j,t} = (n_{j,t,k})_k$: the number of the league's managers who own
+		player $k$, out of $N_{j,t} = \sum_k n_{j,t,k}$ squad places of position $j$ (with 20 managers and 15 places,
+		300 places in all). Given $\alpha^{league}_{j,t}$, the counts follow the Dirichlet-Multinomial distribution
+		(Section~\ref{sec:theory}), the multinomial with the shares $p_{j,t}$ integrated out.
+
+		\begin{thm}
+			Given the weakly informative priors $\beta^{league}_{j} \sim N(0, I)$ and $c_j \sim N(0, 5^2)$, and the
+			owner counts of weeks $t=1$ to $t=T-1$, where $T$ is the week for which we are estimating the $p_j$, the
+			posterior distribution of $(\beta_j^{league}, c_j)$ satisfies
+			\begin{equation}\label{Eq:beta_league}
+				p(\beta_j^{league}, c_j \mid \{ n_{j,t}\}_{t=1}^{T-1}) \propto p(\beta_j^{league})\, p(c_j)
+				\prod_{t=1}^{T-1} \frac{\Gamma(\alpha_{j,t,0})}{\Gamma(N_{j,t} + \alpha_{j,t,0})}
+				\prod_{k=1}^{P_j}\frac{\Gamma(n_{j,t,k} + \alpha_{j,t,k})}{\Gamma(\alpha_{j,t,k})} .
+			\end{equation}
+		\end{thm}
+
+		\begin{proof}
+			By Bayes' theorem, from \eqref{eqn:baye_4},
+			\[
+				p\left(\beta_j^{\text{league}}, c_j \middle| \{ n_{j,t}\}_{t=1}^{T-1}\right)
+				\propto p\left(\beta_j^{\text{league}}\right) p(c_j)\, p\left(\{ n_{j,t} \}_{t=1}^{T-1} \middle|
+				\beta^{\text{league}}_j, c_j\right).
+			\]
+			The weeks are independent given the parameters, and each week's counts are Dirichlet-Multinomial with
+			parameter $\alpha^{league}_{j,t} = \exp\left(c_j + X_{j,t}\beta_{j}\right)$, whose mass is
+			\[
+				\frac{N_{j,t}!}{\prod_k n_{j,t,k}!}\,\frac{\Gamma(\alpha_{j,t,0})}{\Gamma(N_{j,t} + \alpha_{j,t,0})}
+				\prod_{k=1}^{P_j}\frac{\Gamma(n_{j,t,k} + \alpha_{j,t,k})}{\Gamma(\alpha_{j,t,k})} .
+			\]
+			The multinomial coefficient does not depend on the parameters and drops out of the proportionality.
+			\qedhere
+		\end{proof}
+
+		The covariates were chosen in three steps: features that were highly correlated with another were screened out; the
+		model was fitted and only the features whose 94\% highest-density interval excluded zero were kept (of two features
+		with near-identical intervals, only the stronger); and the model was refitted on those. All the Bayesian models
+		of this section, league and manager alike, were sampled with the No-U-Turn Sampler (Section~\ref{sec:theory}) of
+		PyMC~\cite{pymc} on the NumPyro backend~\cite{numpyro}: four chains of 1{,}000 warm-up and 1{,}000 kept draws
+		each, a target acceptance rate of 0.9 and a maximum tree depth of 10. Convergence was checked by $\hat R$, the
+		bulk effective sample size and the number of divergent transitions.
+
+		\subsubsection{The Longitudinal individual update (The posterior)}
+		Let $Y_{m,t-1,k}$ be a binary indicator showing whether the manager $m$ already owned player $k$ in the previous
+		week $t-1$, let $\gamma_m$ be the manager's individual transfer friction coefficient, and let
+		$\Delta\beta_{j,t,m}$ be a vector of individual deviations. If the manager hates taking point hits, $\gamma_m$ will
+		scale upward, heavily inflating the utility of players they already own to mimic roster retention. If the manager
+		$m$ favors a particular underlying feature, say $xG$, over clean sheets compared to the league average,
+		$\Delta\beta_{j,t,m}$ adjusts the baseline weights accordingly. So a secondary Bayesian Dirichlet-Multinomial
+		model was run using only the target manager's history $(t=1, \dots, T-1)$, so that the personalised Dirichlet
+		parameter $\alpha_{j,m,t}$ was modelled as a conditional update to the league baseline, and
+		$\alpha_{j,t}^{\text{league}}$ was treated as the informative prior.
+
+		\begin{thm}
+			Given the league baseline parameter $\alpha^{\text{league}}_{j,t,k}$, the individual manager Dirichlet
+			parameter is given by
+			\begin{equation}\label{Eq:alpha_m}
+				\alpha_{j,m,t,k} = \exp\left( c_m + \left(\beta^{league} + \Delta\beta_m\right)X_{t,k} +
+				\gamma_mY_{m,t-1,k}\right),
+			\end{equation}
+			where $c_m$ is the manager's intercept.
+		\end{thm}
+		\begin{proof}
+			From \eqref{eq:alpha_league} we have
+			\[
+				\begin{aligned}
+					\alpha_{j,m,t,k} &= \exp\left( \beta^{\text{league}}_{j,t} X_{t,k} \right) \cdot \exp\left(c_m + \gamma_m
+					Y_{m,t-1,k} + \Delta\beta_{j,t,m}X_{t,k} \right),\\
+					\ln\alpha_{j,m,t,k} &= c_m + \left( \beta^{league}_{j,t} + \Delta\beta_{j,t,m}\right)X_{j,t,k} +
+					\gamma_mY_{m,t-1,k},\\
+					\alpha_{j,m,t,k} &= \exp\left( c_m + \left( \beta^{league}_{j,t} + \Delta\beta_{j,t,m}\right)X_{j,t,k} +
+					\gamma_mY_{m,t-1,k} \right).
+				\end{aligned}
+			\]
+		\end{proof}
+
+		% Dirichlet-Multinomial, not the Dirichlet density of observed shares; the priors are those of the fitted model
+		Unlike the league's ownership shares, the manager's history is a sequence of selections: in each week a 0/1 vector
+		$x_{j,m,t}$ choosing $N_j$ players of position $j$. Its likelihood is therefore the Dirichlet-Multinomial
+		(Section~\ref{sec:theory}). Since $\Gamma(1 + \alpha)/\Gamma(\alpha) = \alpha$, for a 0/1 selection it reduces, with $\alpha_0 =
+		\sum_{k} \alpha_{j,m,t,k}$, to
+		\[
+			\log p\left(x_{j,m,t} \mid \alpha_{j,m,t}\right) = \log\Gamma(\alpha_{0}) - \log\Gamma(N_j + \alpha_{0}) +
+			\sum_{k=1}^{P_j} x_{j,m,t,k}\log \alpha_{j,m,t,k} + \text{const},
+		\]
+		and the joint posterior density for the individual parameter vector $\boldsymbol{\theta}_{j,m} =
+		\{c_m, \boldsymbol{\Delta\beta}_{j,m}, \gamma_m\}$ given the manager $m$'s selection history
+		$\{x_{j,m,t}\}_{t=1}^{T-1}$ is
+		\begin{equation}\label{Eq:posterior_manager}
+			p\left(\boldsymbol{\theta}_{j,m} \middle| \{x_{j,m,t}\}_{t=1}^{T-1}, \beta_{j}^{\text{league}}\right)
+			\propto p(\boldsymbol{\theta}_{j,m}) \prod_{t=1}^{T-1} \frac{\Gamma(\alpha_{0,t})}{\Gamma(N_j +
+			\alpha_{0,t})} \prod_{k=1}^{P_j} \alpha_{j,m,t,k}^{\,x_{j,m,t,k}},
+		\end{equation}
+		where $p(\boldsymbol{\theta}_{j,m})$ represents regularizing priors placed on the manager's behavioral parameters:
+		a zero-mean Gaussian prior on the feature preferences, $\boldsymbol{\Delta\beta}_{j,m} \sim N(0, I)$, a
+		non-negative half-normal prior on the transfer friction, $\gamma_m \sim \text{HalfNormal}(5)$, and $c_m \sim
+		N(c^{league}, 5^2)$. The posterior was sampled in the same way, and its means were used.
+		Personal fits were estimated for the opponents of the managed team; for any other manager we used the
+		league-average manager, whose $c$, $\Delta\beta$ and $\gamma$ are the means of the fitted managers'.
+
+		When the Dirichlet regression model has been fit for each of the positional margins, we are ready to estimate the
+		copula for these marginals, so that we get the manager's joint squad selection distribution.
+
+	\subsection{Copula Estimation for the positional marginals}\label{sec:generate_w_o} \label{sec:squads}
+		To model the dependence structure of the opponent's squad, we used C-vine copulae, fitted with
+		pyvinecopulib~\cite{pyvinecopulib}. However, given the structure of
+		a C-vine, we need to limit the pool of players available for selection to reduce redundancy in the modelling.
+		First, the players are ranked by their marginal probabilities $p_{j,k}$ so that we limit the number of players
+		available for the opponent to select from per position to the top $n_j$. Considering there are already 15
+		players in the squad, we add the limited pool to get an overall pool of $M$ out of the $P$ players available in
+		the whole league.
+
+		Therefore, we have $p_t = \left( p_{k,t}\right)_{k=1}^M$ as the vector of selection marginal probabilities for
+		the players available for selection in gameweek $t$.
+
+		\paragraph{The marginal probabilities of the history weeks.} For the augmentation below, $p_{k,t}$ must describe
+		how a manager changes an existing squad. For a player he owned in week $t-1$, $p_{k,t}$ is the probability of
+		keeping him, $\text{logit}^{-1}(a + b\,\eta_k)$ with $\eta_k = \beta^{league}X_{t,k}$; the places left over in the
+		position, $N_j$ minus the expected number kept, are spread over the other players in proportion to
+		$\exp(\tau \eta_k)$. The parameters $(a, b, \tau)$ were estimated by maximum likelihood on all league managers'
+		earlier weeks.
+
+		\subsubsection{Data Augmentation}
+		In order to construct copulas for the marginal distributions, the data should be continuous. However, the squads
+		we are dealing with are discrete vectors of binary selections. To convert this discrete data to the continuous
+		case, we proceed as follows.
+
+		Let $X_t = \left( X_{1,t}, \cdots, X_{M,t} \right) \in \{0,1\}^M$ be the observed squad for the manager in
+		gameweek $t$. For every player $k \in \{1, \cdots, M\}$, the lower and upper boundaries are respectively given by
+		\begin{equation}\label{Eq:latent_boundaries}
+			\begin{aligned}
+				a_{t,k} &= \left(1-X_{t,k}\right) \left(1-p_{t,k}\right),\\
+				b_{t,k} &= X_{t,k} + \left(1-X_{t,k}\right) \left(1-p_{t,k}\right).
+			\end{aligned}
+		\end{equation}
+		The latent variables are then given by
+		\begin{equation}\label{Eq:latent_variables}
+			u_{t,k} \in
+			\begin{cases}
+				\left[0,1-p_{t,k}\right) & \text{if player is not selected or sold},\\
+				\left[1-p_{t,k}, 1\right] &\text{if player is selected or retained}.
+			\end{cases}
+		\end{equation}
+		This maps the discrete vector $X_t$ to a continuous vector of uniform latent variables $u_{t} = \left(u_{t,1},
+		\cdots, u_{t,M}\right)$. The conditional support of each $u_{t,k}$ is bounded by $\left[a_{t,k},b_{t,k}\right)$.
+
+		\subsubsection{Permutation vector for the C-Vine}
+		With the latent variables $u_t$ calculated, we can then proceed to rank the players so that we get the roots of
+		the C-Vine copula trees. We use the non-parametric Kendall's $\tau$ to rank the players $k \in \{1, \dots, M\}$.
+		This measures the strength of monotonic rank dependence between every pair of players without requiring any prior
+		parametric fitting.
+
+		Let $U\in \left[0,1\right]^{T \times M}$, where $T$ is the current gameweek, be the augmented continuous latent
+		uniform matrix. For any $i$ and $j$, their respective column vectors are $u_i$ and $u_j$. Kendall's rank
+		correlation coefficient $\hat{\tau}_{i,j}$ between the players is given by
+		\begin{equation}\label{Eq:kendall_tau}
+			\hat{\tau}_{i,j} = \frac{2}{T\left(T-1\right)}\sum_{1\leqslant t < s \leqslant T}sgn\left(u_{t,i} -
+			u_{s,i}\right)\cdot sgn\left(u_{t,j} - u_{s,j}\right)
+		\end{equation}
+
+		To determine the root node player of the C-vine, a ``hub score'' is computed for every player $k$:
+		\begin{equation}\label{Eq:hub_score}
+			S_{k} = \sum_{j \neq k}^{M} \left|\hat{\tau}_{k,j} \right|.
+		\end{equation}
+		A player permutation vector $\pi = \left(\pi_1, \cdots, \pi_{M}\right)$ is constructed by sorting the index $k$
+		in descending order of $S_k$. The player with the highest $S_k$ is the root node player of Tree 1, the second
+		highest player is the root node player of Tree 2, and so on.
+
+		\subsubsection{Truncated C-Vine}
+		If we fit the C-Vine copula for all the $M$ players, the process remains computationally expensive because we
+		would need to estimate $\frac{M\left(M-1\right)}{2}$ copulas; moreover, a manager has only a few weeks of history,
+		too few to estimate many pair copulas. We therefore truncated the vine after its first tree: only the pairs of the
+		root player $\pi_1$ with each other player are modelled, and all pairs of higher trees are taken as conditionally
+		independent. This leaves $M-1$ pair copulas, and the C-vine density \eqref{Eq:c_vine_density} becomes
+		\begin{equation}\label{Eq:c_vine_pi}
+			f\left(u_{\pi_1}, \cdots, u_{\pi_M} ; \theta \right) = \prod_{k=1}^{M}f\left(u_{\pi_k}\right)
+			\prod_{i=2}^{M} c_{\pi_1, \pi_i}\left( u_{\pi_1}, u_{\pi_i}; \theta_{i}\right).
+		\end{equation}
+		In addition, a pair whose estimated Kendall's $\tau$ satisfied $|\hat\tau| \le 0.35$ was set to the independence
+		copula, so that the copula only describes clear dependence.
+
+		\subsubsection{Choice of Pair-Copula Types}
+		Given the pair-copula decomposition in \eqref{Eq:c_vine_pi}, we determine the copula family for each pair of
+		observations, i.e. specify the parametric shape of each pair-copula. For each pair we considered the Gaussian
+		copula and the independence copula; with the few weeks of history available, richer families (Student-$t$,
+		Clayton, Gumbel, Frank) cannot be told apart reliably. For each of these copulae, the log-likelihood of the
+		bivariate copula with parameter $\theta$ given data vectors $u$ and $v$ is evaluated using
+		\begin{equation}\label{log_likelihood}
+			L\left(u, v,\Theta \right) = \sum_{t=1}^{T} \log \{c\left( u_t, v_t, \Theta \right)\},
+		\end{equation}
+		where $c\left(u,v,\theta \right)$ is the density of the bivariate copula with parameters $\Theta$. The goal here
+		is to maximize \eqref{log_likelihood}, so that
+		\begin{equation}
+			\hat{\theta} = \arg\max_{\theta} \sum_{t=1}^{T} \log \{c \left(u_t,v_t,\Theta \right) \}.
+		\end{equation}
+		For each pair $\left(u,v\right)$ the family was chosen by the Bayesian Information Criterion (Theorem \ref{Thm:BIC}),
+		\begin{equation}
+			BIC = z \log T - 2L\left(u,v, \hat{\Theta}\right),
+		\end{equation}
+		where $z$ is the number of parameters in the copula family; BIC penalises the extra parameter more than AIC
+		\eqref{Eq:AIC} when $T \ge 8$, which suits the short histories. The family with the lowest BIC and its optimized
+		parameters $\hat{\Theta}$ is the choice of the pair-copula type.
+
+		\subsubsection{Sampling the C-Vine}
+		We sampled $u^* = (u_{1}^*, \cdots, u_{M}^*)$ from the truncated C-Vine, 20{,}000 times. Each $u^*$ is a vector of
+		continuous uniform variables, which we turn into a squad with exactly $N_j$ players in each position $j$: in each
+		position we select the $N_j$ players with the largest keys
+		\[
+			\kappa_k = \left(u^*_k\right)^{1/\alpha_{j,m,T,k}},
+		\]
+		where $\alpha_{j,m,T,k}$ is the manager's Dirichlet parameter \eqref{Eq:alpha_m} for the target week. When the
+		$u^*_k$ are independent this is weighted sampling without replacement with weights $\alpha_{j,m,T}$; the C-vine
+		makes the choices dependent. The selected players form $w^*$, a simulated permutation of the opponent's upcoming
+		squad in gameweek $T$.
+
+		At this point we have a candidate $w_o = w^*$, but it may not be feasible. We accepted a candidate $w_o$ only if
+		it adheres to the maximum transfer limit $T'$, the opponent's free transfers,
+		$$
+			\frac{1}{2} \sum_{k=1}^{M}\left| w^*_{k}-w^{current}_{k} \right| \leqslant T^{'},
+		$$
+		and costs no more than his current squad. The collection of all feasible distinct $w_o$ makes up the opponent's
+		plausible squads, each with probability $p_s$ equal to its share of the feasible samples. If the manager had too
+		little history, his current squad was used.
+
+	\subsection{The opponent's line-up and captain} \label{sec:lineups}
+		For a squad $s$, each of its 550 valid starting elevens $x$ (Table~\ref{tab:formations}) is chosen with probability proportional
+		to $\exp(\mu_\delta^T x / \tau_{XI})$ and, given the eleven, each starter is made captain with probability
+		proportional to $\exp(\mu_{\delta,c} / \tau_{cap})$. The temperatures $\tau_{XI}$ and $\tau_{cap}$ were fitted by
+		maximum likelihood on the league managers' real elevens and captains of the gameweeks before $T$ (Bench Boost
+		weeks left out), with the structural model's $\mu_\delta$ of those gameweeks. A small temperature means managers
+		start the players with the most expected points; a large one, that they choose almost at random. The opponent's
+		line-ups are the (squad, eleven, captain) combinations $w_k$, with weights $p_k = p_s\, p(x \mid s)\, p(c \mid x)$;
+		for each squad only its most likely combinations were kept and renormalised. These weighted line-ups form
+		$\mathbb{W}_o$.
+
+	\subsection{The benchmark $G^{(r)}$} \label{sec:G}
+		The optimizer needs $\mu_G = \mathbb{E}[G^{(r)}]$, $\sigma_G^2 = \text{Var}(G^{(r)})$ and the vector
+		$\sigma_{\delta,G}$ with components $\text{Cov}(\delta_i, G^{(r)})$, estimated by Monte Carlo: draw 2{,}000
+		line-ups from $\mathbb{W}_o$ with probabilities $p_k$; then for each of 2{,}000 draws of $\delta$ score them all and
+		take the $r$-quantile of their scores. In the head-to-head league we used $r = 0.5$, the opponent's median line-up.
+
+	\subsection{The FantasyGo field} \label{sec:field}
+		The FantasyGo field was simulated as in \citet{haugh2021play}: a Bayesian model of the field's picks, a correction of
+		the pick shares for availability and double gameweeks, and a generator that built the simulated entries.
+
+\paragraph{The selection model.} For player $j$ of a position in gameweek $t$, the numbers of entries $c_t$ that pick
+each player follow a Dirichlet-multinomial distribution,
+\[
+	c_t \sim \mathrm{DirMult}(n_t, \alpha_t), \qquad \alpha_{jt}=\exp(b_0 + x_{jt}^\top\beta),
+\]
+with $n_t$ the picks of the position, $x_{jt}$ the player's standardised features known before the deadline (price,
+FPL ownership and transfers, last round's FantasyGo pick share, win probability and Elo difference, home advantage,
+and rolling means of points, minutes, starts and FPL's underlying statistics), and priors $\beta\sim N(0,0.5^2)$,
+$b_0\sim N(0,1)$. This is the cross-sectional league model of \S\ref{sec:positional_margins} (Equations
+\eqref{eq:alpha_league}--\eqref{Eq:beta_league}) applied to a whole contest field. It was fitted per position and
+gameweek on the earlier contests by NUTS in PyMC (four chains of 1{,}000 warm-up and 1{,}000 draws, target
+acceptance rate 0.9), keeping 500 of the posterior draws, after selecting the features whose 94\% credible
+interval excludes zero.
+
+\paragraph{The team generator.} Each simulated entry was built as in the team generator of \citet{haugh2021play}: draw
+one posterior draw of $\alpha$ and a selection vector $p\sim\mathrm{Dirichlet}(\alpha)$ per position (one per field,
+shared by its entries); draw a formation from the real entries' formations in the earlier contests; draw the players of
+each position without replacement with probabilities $p$; with probability 0.35 ``stack'' the team, replacing its worst
+midfielder by a teammate of its best forward and its goalkeeper by a teammate of its best defender, if those are
+predicted above the 75th percentile; accept the team if it respects the club rule and costs between the lower quartile
+of the real entries' cost in the earlier contests and the budget of 80; and make the two players with the highest
+$\mu_{\delta,i}$ captain and vice. The field had as many entries as the latest earlier contest.
+
+\paragraph{Availability and double gameweeks.} The selection model knows nothing of availability or of the number of
+fixtures. The real entries pick players who play, and in double gameweeks they load up on players with two fixtures:
+without a correction the simulated field held 11\% of its places in such players in gameweek 28 against 32\% in the real
+field, and its top-20\% cut fell 11 to 36 points short of the real one in those weeks. The pick shares were therefore
+tilted to $\alpha_j^{\,k}\,\pi_j^{\,\gamma}\,n_j^{\,\kappa}$, where $k$ sharpens the shares, $\pi_j$ is the
+structural model's probability of playing and $n_j$ the player's fixtures in the gameweek; $(\gamma,\kappa)$ were
+fitted each gameweek by multinomial maximum likelihood on the real picks of the earlier contests.
+
+\subsection{The opponent model in the league} \label{sec:s2-opponent-method}
+
+In the league, $\mathbb{W}_o$ was built by the model of this section for the opponent of the week. Each position's
+selection probabilities come from the cross-sectional league baseline
+(\eqref{eq:alpha_league}--\eqref{Eq:beta_league}), fitted on all managers of the league, updated by the manager's own
+longitudinal posterior (\eqref{Eq:alpha_m}--\eqref{Eq:posterior_manager}), with the probabilities of keeping a player
+already owned and of buying a new one calibrated on the league's past transfers. The dependence between the
+manager's choices is a C-vine on the latent variables of \eqref{Eq:latent_boundaries}--\eqref{Eq:latent_variables},
+fitted on the weeks in which he did not overhaul his squad (a Wildcard or Free Hit: eight or more changes); the weeks of
+an overhaul were left out of his history. From the vine, 20,000 squads were sampled; those that respected his free
+transfers and squad value were kept, and each was weighted by the line-up and captain model of \S\ref{sec:lineups}.
+Personal manager fits were estimated for the opponents of manager 205; the others used the league-average manager.
+
+	\subsection{Calibrating the benchmark} \label{sec:calibration}
+		The opponents' and the field's real scores tend to exceed the model's benchmark: the players real managers pick
+		outscore their predictions, because the managers know things at the deadline (team news, mainly) that the
+		predictions do not. The selected team's score also differs from its prediction, so we shifted the benchmark by the
+		\emph{net} gap of the earlier gameweeks, shrunk toward zero while there are few of them.
+
+		\paragraph{Head-to-head.} For gameweek $t$, over the earlier gameweeks $u < t$ in which the opponent played no
+		chip, let $g_u = (\text{opponent's points} - \mu_{G,u}) - (\text{blind team's points} - \text{its prediction})$,
+		where $\mu_{G,u}$ is the mean of the opponent's line-up mixture (Section \ref{sec:lineups}) and the \emph{blind}
+		team is the line-up with the most expected points, $\arg\max_v v^T\mu_\delta$, which ignores risk and the
+		opponent. With $n$ such gameweeks the benchmark becomes
+		\begin{equation} \label{eq:shift}
+			G^{(r)} + s_t, \qquad s_t = \frac{n}{n + 5}\, \frac1n \sum_{u < t} g_u .
+		\end{equation}
+		The shift moved $\mu_G$ only; $\sigma_G$ and $\sigma_{\delta,G}$ were unchanged.
+
+		\paragraph{FantasyGo.} The same correction was made separately for each paid place $d = 1, \dots, 10$: the gap
+		between the real contest's $d$-th best score and the mean simulated one, minus the blind team's gap, averaged over
+		the earlier contests with one fixture per club and shrunk by $n/(n+5)$; places beyond the tenth used the tenth
+		place's shift. The shifts grew over the season, to about 10 points at the first place. As in the league, they did
+		not change $\sigma_{\delta,G}$; they changed the estimated probabilities and expected prizes, and hence
+		$\lambda^*$.
+
+% ----------------------------------------------------------------------------------------------------------------
+\section[Solving the problem]{Solving the problem: weekly transfers and team selection} \label{sec:solution}
+	With $\mathbb{W}_o$ generated, we then found a solution to the double-up optimization problem, i.e.
+	\begin{equation}\label{Eq:maxProb}
+		\max_{(\omega, v)\in\mathbb{W}} Prob\{v^T\delta - 4h(\omega) > G^{(r)}(\mathbb{W}_o, \delta)\},
+	\end{equation}
+	where $G^{(r)}$ is the weighted $r$-quantile of $\{G_i\}_{i=1}^O$ (Section \ref{sec:the_problem}). Following
+	equations \eqref{Eq:utilfunc} and \eqref{Eq:maxProb2}, the optimization problem \eqref{Eq:maxProb} essentially
+	reduces to a mean-variance problem. Following \citet{morton2003optimizing}, we have the following results on the
+	mean-variance optimizations.
+
+	\subsection{The mean-variance solution}
+		\begin{thm} \label{thm:solution_to_opt_prob} \label{thm:mv}
+			% feasible line-up reaches the benchmark's mean), and the first problem is restricted to mu_Y >= 0
+			Let $Y_v = v^T\delta - 4h - G^{(r)}$ such that $Y_v \sim N(\mu_{Y_v}, \sigma^2_{Y_v})$ for every feasible $v$.
+			Then the solution to the optimization problem \eqref{Eq:maxProb} is in the set given by
+			\begin{equation}\label{Eq:mean_var_problem}
+				v^* \in
+				\begin{cases}
+					\left\{ v(\lambda):v(\lambda) \in \arg\max_{v\in \mathbb{W},\, \mu_{Y_v} \ge 0} \mu_{Y_v} - \lambda
+					\sigma^2_{Y_v}, \lambda \ge 0 \right\}, & \text{if } \max_{v \in \mathbb{W}} \mu_{Y_v} \ge 0,\\[1ex]
+					\left\{ v(\lambda):v(\lambda) \in \arg\max_{v\in \mathbb{W}} \mu_{Y_v} + \lambda \sigma^2_{Y_v}, \lambda
+					\ge 0 \right\}, & \text{if } \max_{v \in \mathbb{W}} \mu_{Y_v} < 0.
+				\end{cases}
+			\end{equation}
+		\end{thm}
+
+		\begin{proof}
+			It follows from elementary statistics that
+			\[
+				\mu_{Y_v} = v^T\mu_{\delta} - 4h - \mu_{G^{(r)}} \quad \text{and} \quad \sigma^2_{Y_v} = v^T\Sigma_{\delta}v +
+				\sigma^2_{G^{(r)}} - 2v^T\sigma_{\delta, G^{(r)}},
+			\]
+			where
+			\[
+				\mu_{G^{(r)}} = E[G^{(r)}], \quad \sigma^2_{G^{(r)}} = Var(G^{(r)}),
+			\]
+			and $\sigma_{\delta, G^{(r)}}$ is a $P\times 1$ vector with $p^{th}$ component equal to $Cov(\delta_p,
+			G^{(r)})$. Since $\mu_{G^{(r)}}, \sigma^2_{G^{(r)}}$ and $\sigma_{\delta, G^{(r)}}$ do not depend on the
+			portfolio $v$, they can be estimated from samples of $(\delta, G^{(r)})$ generated by Monte Carlo simulation.
+			Under normality, $Prob\{Y_v > 0\} = \Phi(\mu_{Y_v}/\sigma_{Y_v})$. If some feasible $v$ has $\mu_{Y_v} \ge 0$,
+			it wins with probability at least one half and every $v$ with $\mu_{Y_v} < 0$ with less, so $v^*$ has
+			$\mu_{Y_v} \ge 0$; there $\Phi(\mu/\sigma)$ increases in $\mu$ and decreases in $\sigma$, so $v^*$ solves the
+			first problem for some $\lambda$. If every $\mu_{Y_v} < 0$, $\Phi(\mu/\sigma)$ increases in both $\mu$ and
+			$\sigma$, and $v^*$ solves the second problem for some $\lambda$.
+		\end{proof}
+
+		\begin{lem} \label{alg:gen_ind} \label{lem:mc} \cite{morton2003optimizing}
+			The algorithm for generating independent samples of $(\delta, G^{(r)})$ is as follows:
+			\begin{enumerate}
+				\item Generate $\delta \sim N(\mu_\delta, \Sigma_\delta)$ and, from $\mathbb{W}_o = \{ w_i\}_{i=1}^O$
+				(\S \ref{sec:generate_w_o} and \S \ref{sec:lineups}), a sample of line-ups drawn with probabilities $p_i$.
+				\item Compute $G_i = w_i^T\delta$ for the sampled line-ups.
+				\item Order the $G_i$'s.
+				\item Return $(\delta, G^{(r)})$, with $G^{(r)}$ their $r$-quantile plus the shift $s_t$ of
+				\S \ref{sec:calibration}.
+			\end{enumerate}
+		\end{lem}
+		The solution to equation \eqref{Eq:maxProb} is then generated as discussed in \S \ref{sec:sol_to_mean_var}.
+		For each $\lambda$, only $v^T\mu_\delta$, $v^T\Sigma_\delta v$ and $v^T\sigma_{\delta,G}$ depend on $v$, so each
+		problem in \eqref{Eq:mean_var_problem} is a mixed-integer quadratic program (MIQP) over the binary squad, line-up
+		and captain. With the factor form of $\Sigma_\delta$ (\S \ref{sec:Sigma}), $v^T\Sigma_\delta v = \|B^T v\|^2 +
+		\sum_i D_{ii}(x_i + 3c_i)$, since $v_i^2 = x_i + 3c_i$ for binary $x$ and $c$; the problems are solved with Gurobi~\cite{gurobi}.
+
+		Algorithm \ref{alg:optmization} summarizes the process above.
+
+		% the second problem is not restricted to mu_Y >= 0 (the original line 7 repeated that restriction)
+		\begin{algorithm}[ht]
+			\caption{Optimization for the Problem}
+			\label{alg:optmization}
+			\begin{algorithmic}[1]
+				\Require $\mathbb{W}, \Lambda, \mu_\delta, \Sigma_{\delta}, \mu_{G^{(r)}}, \sigma^2_{G^{(r)}}, \sigma_{\delta,
+				G^{(r)}}$ and Monte Carlo samples of $(\delta, G^{(r)})$
+				\If{$\max_{v \in \mathbb{W}} \mu_{Y_v} \ge 0$} \Comment{the $\lambda = 0$ line-up reaches $\mu_G$}
+					\ForAll{$\lambda \in \Lambda$}
+						\State $v_\lambda = \arg\max_{v \in \mathbb{W}, \mu_{Y_v} \ge 0 } \{\mu_{Y_v} - \lambda\sigma^2_{Y_v}\}$
+					\EndFor
+				\Else
+					\ForAll{$\lambda \in \Lambda$}
+						\State $v_\lambda = \arg\max_{v \in \mathbb{W}} \{\mu_{Y_v} + \lambda\sigma^2_{Y_v}\}$
+					\EndFor
+				\EndIf
+				\State $\lambda^* = \arg\max_{ \lambda \in \Lambda } Prob\{Y_{v_\lambda} > 0 \}$
+				\State \Return $v_{\lambda^*}$
+			\end{algorithmic}
+		\end{algorithm}
+		Using Theorem \ref{thm:solution_to_opt_prob}, it follows that $v^*$ is the solution to the optimization problem
+		\eqref{Eq:maxProb}.
+
+
+
+\subsection{Implementation} \label{sec:design-method}
+
+Both stages solved problem~\eqref{Eq:maxProb} by the procedure of \citet{haugh2021play}: $\delta\sim
+N(\mu_\delta,\Sigma_\delta)$; $\mathbb{W}_o$ is a set of opponent teams; Lemma~\ref{alg:gen_ind} draws $n_{MC}=2000$
+samples of $(\delta, G^{(r)})$ and estimates $\mu_{G^{(r)}}$, $\sigma^2_{G^{(r)}}$ and the vector
+$\sigma_{\delta,G^{(r)}}$; by Theorem~\ref{thm:solution_to_opt_prob} the solution lies on the frontier
+\begin{equation}
+	w(\lambda) \in \arg\max_{w\in\mathbb{W}}\; w^\top\mu_\delta \mp \lambda\left(w^\top\Sigma_\delta w
+	- 2 w^\top\sigma_{\delta,G^{(r)}}\right),\qquad \lambda\in\Lambda,
+	\label{eq:frontier}
+\end{equation}
+with the minus sign when $\mu_{Y_w}\ge 0$ and the plus sign when $\mu_{Y_w}<0$ (the terms of $\sigma^2_{Y_w}$ that do
+not depend on $w$ are dropped); and $w(\lambda^*)$ was played with $\lambda^*=\arg\max_{\lambda\in\Lambda}\hat
+P(Y_{w(\lambda)}>0)$, the share of the Monte Carlo draws in which $w(\lambda)$ beats the benchmark. We call the branch
+with the plus sign \emph{risk-seeking}, since it rewards variance of $Y_w$, and the other \emph{risk-averse}.
+The two stages used the variants described next: in FantasyGo the top-heavy method, which always takes the
+risk-seeking branch and chooses $\lambda^*$ by the expected prize; in the H2H league a method that solves both
+branches every gameweek, with transfers and hits, against the calibrated benchmark of \S\ref{sec:calibration}.
+
+Each $w(\lambda)$ is a mixed-integer quadratic program (MIQP), and was solved with Gurobi. In the risk-seeking branch
+the objective is not concave and Gurobi solved it as a nonconvex MIQP. $\Sigma_\delta$ entered the model exactly: with
+$\Sigma_\delta = BB^\top + D$ (Section~\ref{sec:pred-use}), an auxiliary vector $y=B^\top w$ gives $w^\top\Sigma_\delta
+w = y^\top y + \sum_i D_{ii}w_i^2$. Each solve had a time limit of 30 seconds; in Stage~1 a solution stopped at the
+limit was improved by single-player swaps.
+
+The benchmark rank $r$ sets the target. In Stage~1, $G^{(r)}$ is the score at rank $\lceil(1-r)O\rceil$ from the top
+of the $O$ simulated entries: $r=0.8$ is the top 20\% of the field, $r=0.99$ the top 1\% (about third place in a field
+of 260) and $r=1$ the winner; the top-heavy method uses the paid places $G^{(1)}, \dots, G^{(D)}$ instead. In Stage~2,
+$G^{(r)}$ is the weighted $r$-quantile of the scores of the opponent's plausible line-ups: $r=0.5$ is their median (the
+double-up of \citet{haugh2021play}) and $r=1$ the best of them (winner-takes-all).
+
+	\subsection{The head-to-head league}
+		When $Y_v$ is skewed, its mean and median differ, and the test in Algorithm \ref{alg:optmization} can point to the
+		wrong problem; \cite{haugh2021play} therefore also propose solving both problems and keeping the better line-up
+		(their Algorithm 3), which we used for the head-to-head league, together with the transfers and hits. Each
+		gameweek the manager either held his squad (and played its best eleven) or made transfers; transfers were made only
+		if they raised the probability of beating the opponent by at least $0.03$ over holding, which avoids churning the
+		squad for negligible gains. Algorithm \ref{alg:h2h} gives the decision.
+
+		\begin{algorithm}[ht]
+			\caption{Head-to-head gameweek (Algorithm 3 of \citet{haugh2021play}, with transfers and hits)}
+			\label{alg:h2h}
+			\begin{algorithmic}[1]
+				\Require current squad $\omega^-$, free transfers $f$, bank; $\mu_\delta$, $\Sigma_\delta$; the opponent's
+				line-ups $\{w_i, p_i\}$; $r$; the shift $s_t$; the grid $\Lambda = \{0\} \cup \{0.01, \dots, 5\}$ (10 values,
+				geometric); the hit cap $\bar h$
+				\State Draw Monte Carlo samples of $(\delta, G^{(r)} + s_t)$ (Lemma \ref{lem:mc}); estimate $\mu_G$,
+				$\sigma_{\delta,G}$
+				\For{$h = 0, \dots, \bar h$} \Comment{transfer limit $f + h$}
+					\State $v_{h}(0) \gets \arg\max_{v} v^T\mu_\delta$ \Comment{the line-up with the most expected points}
+					\For{$\lambda \in \Lambda \setminus \{0\}$}
+						\State $v^-_h(\lambda) \gets \arg\max_{v:\, \mu_{Y_v} \ge 0} \left(\mu_{Y_v} - \lambda
+						\sigma_{Y_v}^2\right)$ \Comment{cut variance; may be infeasible}
+						\State $v^+_h(\lambda) \gets \arg\max_{v} \left(\mu_{Y_v} + \lambda \sigma_{Y_v}^2\right)$
+						\Comment{seek variance}
+					\EndFor
+				\EndFor
+				\State $v^* \gets$ the candidate with the largest $Prob\{Y_v > 0\}$, estimated on the Monte Carlo samples,
+				net of the hits it takes
+				\State \Return $v^*$ if $Prob\{Y_{v^*} > 0\} > Prob\{Y_{\text{hold}} > 0\} + 0.03$, else hold the squad
+			\end{algorithmic}
+		\end{algorithm}
+
+In the H2H league the decision is the FPL's: a 15-player squad within the budget (the squad's value plus the money in
+the bank) with at most three players per club, a starting XI in a valid formation and a captain
+(\S\ref{sec:feasibility}). The squad is carried from week to week: one free transfer is added each gameweek, unused ones
+are banked up to five, and each transfer beyond the free ones costs four points; the MVT was run with at most 0, 1 or 2
+such hits a gameweek, and chips were not used. The decision vector of \eqref{eq:frontier} is the XI's multipliers $v$
+(1 for a starter, 2 for the captain), so $v^\top \delta$ is the score; the MIQP chose the squad, the XI and the
+captain together under the transfer limit. The bench and the vice-captain followed the predicted points. Both teams of a
+match were scored by the same FPL rules as the real managers: automatic substitutions, the vice-captain if the captain
+does not play, and the opponents' real chips. The grid $\Lambda$ was 0 and ten values spaced geometrically from 0.01 to
+5. The MVT followed Algorithm~\ref{alg:h2h}: it solved both branches every gameweek against the benchmark $G^{(0.5)}$,
+the opponent's median line-up, and transferred to the best team only when it raised $\hat P(Y_w>0)$ by more than 0.03
+over holding the current squad. We ran the MVT both with the calibration of \S\ref{sec:calibration}
+(\emph{calibrated}) and without it.
+
+The baseline transferred to the squad with the highest expected points of its XI and captain when that added more
+than 0.01 points over holding, using its free transfers only.
+
+	\subsection{FantasyGo}
+		In FantasyGo the team is, in expectation, out of the money for every paid place ($\mu_{Y} < 0$ against the
+		$d$-th best score for every paid $d$), and \citet{haugh2021play} observe that $Cov(\delta_i, G^{(d)})$ hardly
+		varies with $d$ among the top places. Under these two assumptions each term of the expected prize
+		\eqref{eq:fg_objective} is maximised on the variance-seeking problem of Theorem \ref{thm:solution_to_opt_prob},
+		with a common covariance term (their Algorithm 4). Algorithm \ref{alg:fg} gives the team; the decision was
+		restricted to the 30 players of each position with the most expected points, and each MIQP solution was polished by
+		a local search over single-player swaps.
+
+		\begin{algorithm}[ht]
+			\caption{FantasyGo gameweek (Algorithm 4 of \citet{haugh2021play}, one entry)}
+			\label{alg:fg}
+			\begin{algorithmic}[1]
+				\Require $\mu_\delta$, $\Sigma_\delta$; a simulated field $\{w_o\}_{o=1}^{O}$; the previous contest's prizes
+				$R_1 \ge \dots \ge R_D$; the place shifts $s_{t,d}$; the grid $\Lambda = \{0, 0.005, 0.01, 0.02, 0.05,
+				0.1, 0.2, 0.5\}$
+				\State Draw 2{,}000 samples of $\delta$; for each, the field's best scores $G^{(1)} \ge \dots \ge G^{(D)}$,
+				plus the place shifts $s_{t,d}$
+				\State $\bar\sigma_{\delta,G} \gets$ the mean over $d \le 10$ of the estimated $Cov(\delta, G^{(d)})$
+				\For{$\lambda \in \Lambda$}
+					\State $w(\lambda) \gets \arg\max_{w} \left(w^T\mu_\delta + \lambda\left(w^T\Sigma_\delta w - 2
+					w^T\bar\sigma_{\delta,G}\right)\right)$ \Comment{$\lambda = 0$: the most expected points}
+				\EndFor
+				\State $\lambda^* \gets \arg\max_\lambda \frac{1}{2000}\sum_{\text{samples}} R_{\text{rank}(w(\lambda))}$
+				\Comment{rank $= 1 + \#\{o: G_o > w^T\delta\}$}
+				\State \Return $w(\lambda^*)$
+			\end{algorithmic}
+		\end{algorithm}
+
+A FantasyGo contest is the setting of \citet{haugh2021play}: a pool of a few hundred entries, ranked by their points in
+one gameweek, with prizes for the top of the ranking. Stage~1 implemented their method there with one entry per
+contest, before it was carried to the H2H league. The multiple entries on which their published results rest are
+reported in Appendix~\ref{app:portfolio}.
+
+The decision $w\in\mathbb{W}$ is an 11-player FantasyGo team with captain and vice-captain
+(\S\ref{sec:design-data}). It differs from the 15-player squad of \S\ref{sec:feasibility} in three ways: there is no
+bench, the multipliers enter $w$ ($w_i\in\{0,1,1.5,2\}$, so that $w^\top\delta$ is the team's score), and the team is
+chosen afresh each gameweek, so there are no transfers. In the MIQP, $w=x+c+\tfrac12 v$ with binary vectors $x$
+(selected), $c$ (captain) and $v$ (vice), $c+v\le x$, $\sum_i c_i=\sum_i v_i=1$, the formation, budget and club
+constraints on $x$, and the decision restricted to the 30 players with the highest $\mu_{\delta,i}$ in each position.
+The grid is $\Lambda=\{0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5\}$.
+
+FantasyGo pays only the top ten places of a field of about 260, most of the pool to the first three, so the contest is
+\emph{top-heavy} in the terms of \citet{haugh2021play}, and the main method was their top-heavy Algorithm~\ref{alg:fg},
+which maximises the expected prize \eqref{eq:fg_objective}. The double-up objective, beating a fixed share $r$ of the
+field, was run as a sensitivity analysis. The main departures from \citet{haugh2021play} were three. First, their
+opponents' model is fitted on the ownership of each player across a contest; we observed every entry of every contest,
+so $\mathbb{W}_o$ was simulated from a selection model fitted on the entries of the earlier contests. Second, the
+simulated top of the field was corrected by the gap between the real and the simulated scores of the earlier contests.
+Third, we evaluated on real contests after the fact, with the field's real scores, instead of entering them.
+
+
+% ----------------------------------------------------------------------------------------------------------------
+\section{Assessing the framework}
+\label{sec:assessment}
+
+\subsection{The baseline}
+\label{sec:design-baseline}
+
+In each season the baseline applied the same optimizer to the expected points alone: $\lambda=0$ in
+\eqref{eq:frontier}, i.e.\ the team with the highest $w^\top\mu_\delta$ under that season's rules, with no opponent
+model, no $\mathbb{W}_o$ and no Monte Carlo. Because the MVT's frontier also starts at $\lambda=0$, the baseline is the
+MVT with $\Lambda=\{0\}$, and the two coincided in any week in which $\lambda^*=0$. Both were scored on the realised
+points against the same real field (Stage~1) or the same real opponents (Stage~2).
+In the H2H league the baseline used its free transfers only, without hits, while the MVT was run with at most 0, 1 or
+2 hits a gameweek. As a naive reference we also ran \emph{hold}, an automated manager that kept the team's gameweek-5 squad all season
+and played its best eleven.
+
+\subsection{Non-strategic opponents}
+\label{sec:design-nonstrategic}
+
+As in \citet{haugh2021play}, the opponents were assumed not to react to the choice: $\mathbb{W}_o$ was built only from
+their own past selection behaviour (the FantasyGo field's in Stage~1, the opponent manager's in Stage~2), and automated team did not enter it.
+
+\subsection{Managers, measures and tests}
+\label{sec:design-measures}
+
+In the H2H league the framework was assessed on the teams of three managers chosen by their place in the league's
+final table: the elite manager (first), the average manager (tenth of 20) and the poor manager (last). The table was
+rebuilt from the managers' real scores of gameweeks 1--38, each match decided on points net of hits; the picks do not
+record hits, so they were inferred from the week-to-week changes of each squad with the free-transfer rule of
+Section~\ref{sec:feasibility}. On each of the three teams every automated manager was run from the team's own
+gameweek-5 squad against its own opponents over gameweeks 6--38. The automated managers were the baseline; the MVT
+without the calibration of the benchmark and the calibrated MVT, each allowed at most 0, 1 or 2 hits a gameweek; and
+hold. They were compared with each other and with the team's real manager. As a supporting comparison the baseline
+was also run with at most 1 or 2 hits. The comparisons
+left out the gameweeks in which the real manager or his opponent played a chip, which the automated managers do not
+use, leaving 29, 26 and 27 matches. Each manager, automated or real, was measured by its wins, draws and losses, its H2H points
+(three for a win, one for a draw) and its points per gameweek. On each team two managers were compared by their paired
+difference in H2H points per gameweek, with a 95\% interval from a circular block bootstrap with 10{,}000 draws that
+resampled blocks of four consecutive gameweeks, so that the dependence between neighbouring gameweeks of the rolling
+squad was kept. The estimated probabilities of winning were checked over all 20 teams by comparing the mean $\hat
+P(Y>0)$ with the share of matches won and by the Brier score.
+
+In FantasyGo each method entered one team in each of the 29 contests, scored on the realised points against the
+real field. The measures were the difference from the baseline in points per contest, with a 95\% bootstrap interval
+over the contests, the mean percentile in the field, the number of top-ten finishes, and the prizes net of the R20
+entry fee; the model's mean probability of a top-ten finish was compared with the share of contests in which it
+happened.
+
+The hypotheses of Section~\ref{sec:hypotheses} were examined descriptively: for each version of the MVT and each of
+the three teams, by the size of its paired difference from the baseline in H2H points per gameweek and by whether its
+95\% interval excluded zero. With a single season of 26 to 29 matches per team, no overall test was made.

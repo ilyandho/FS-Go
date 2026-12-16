@@ -1,0 +1,154 @@
+% Chapter 5 (MUST Public format): discussion, by specific objective.
+\chapter{Discussion} \label{chap:discussion} \label{sec:discussion}
+
+
+
+\section{Player performance predictions}
+\label{sec:disc-predictions}
+
+The structural predictor was more accurate than both the player's own season mean and the direct machine-learning predictor in every gameweek of both seasons, and it was calibrated across its range, the top included. Its errors were, however, largely irreducible: given that a player played, his points were mostly noise relative to what could be known before the match. Two shortcomings mattered for the optimizers. The players real managers picked outscored their predictions and the errors had heavier tails than the normal model assumes.
+
+\section{The opponent and field models}
+\label{sec:disc-opponents}
+
+\paragraph{Calibration.} The benchmark was too low in both seasons: the field's top scores and the opponents' scores
+exceeded the model's, because the players real managers picked outscored $\mu_\delta$. Shifting the benchmark by the net
+gap of the earlier gameweeks made the H2H probabilities nearly honest and improved every manager's Brier score, but it
+did not change which team won. It corrects the level of the benchmark, not the MVT's own over-estimated team.
+
+\paragraph{The opponent model.} Against a single opponent the opponent model is where the H2H problem differs from the
+pooled contest, but it is not the limit. Holding the opponent's previous squad predicted his squad better than the
+Bayesian model with its copula, the copula was almost always independent, and for the opponent's score the squad model
+and holding were equivalent. What matters for the benchmark is its level, which the opponents' information about their
+players sets, not the few transfers he makes.
+
+\paragraph{Non-strategic opponents.} $\mathbb{W}_o$ assumes that the opponents do not react to our team. In a
+FantasyGo field this is harmless: no entrant knows our team. In the H2H league the opponent does not see our team
+before the deadline either, but a strategic opponent could play the same game: if he differentiates from our likely
+squad, his $\mathbb{W}_o$ depends on ours, and our $G$ should be computed against a $\mathbb{W}_o$ that moves away from
+our players, which would raise the value of covering him. The present model also leaves out the opponent's chips (a
+Triple Captain or Bench Boost adds a large, predictable amount to $G$ in the weeks he plays them).
+
+
+\section{The weekly decisions}
+\label{sec:disc-decisions}
+
+\paragraph{Covering and differentiation.} The worked gameweeks show what the variance term does in H2H. In a field of hundreds of entries, $\sigma_{\delta,G}$ is
+small and the variance of $Y_w$ is mostly our own team's variance; against one opponent, $G$ is strongly correlated
+with the players the opponent owns, and the term $-2w^\top\sigma_{\delta,G}$ dominates. The risk-seeking MVT is then a
+\emph{differentiation} strategy: it moves away from the opponent's players rather than towards volatile ones; the
+risk-averse MVT is a \emph{covering} strategy that buys them.
+
+\paragraph{Winner-takes-all against lower $r$.} The benchmark rank behaves differently in the two settings. In a
+contest field, $G$ is nearly independent of any one team, $\sigma_{Y_w}^2$ is mostly the team's own variance, and a high
+target turns the MVT into a variance seeker that gives up points for a wider distribution of its own score. Against one
+opponent, $G$ is a function of the opponent's players, the covariance term dominates, and the MVT trades in overlap with
+the opponent. In FantasyGo the higher targets did worse; in the H2H league the value of $r$ made no difference that the
+data can detect.
+
+\paragraph{The optimizer's curse.} The MVT optimises on estimates, and like any optimizer it favours the choices whose
+value is over-estimated~\cite{michaud1989markowitz}: the team it picks underperforms its own prediction, and its
+estimated probability of success is optimistic~\cite{kan2007optimal}. The effect grows with the variance the MVT seeks.
+In FantasyGo the baseline's team scored 5.2 points per contest less than predicted, the top-heavy MVT's 7.6 and the
+double-up MVT's at $r=0.9$ 9.3, and the top-heavy MVT's estimated probability of a top-ten finish was 0.155 against
+0.034 realised. Table~\ref{tab:curse} shows the mechanism. The players the top-heavy MVT swapped in for the baseline's were
+regular starters (they played with probability 0.95), but less popular ones: 13\% of the previous contest's entries
+picked them, against 23\% for the players they replaced. The players swapped out beat their predictions by 0.49 points,
+those swapped in fell short by 0.30. The term $-2w^\top\sigma_{\delta,G}$ rewards differing from the field, so the MVT
+traded popular players, who carry information the predictions lack, for unpopular ones. Neither a correction of each
+player's $\mu_{\delta,i}$ by his past errors (\S\ref{sec:pred-calibration}) nor a shrinkage of $\sigma_i$ removed this;
+a tracking constraint only limited it. In the H2H league, where the target is the middle of one opponent's
+distribution rather than the top of a field, the MVT sought little variance, and its team scored as far above its
+prediction as the baseline's.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{FantasyGo 2023-24: the players in which the top-heavy MVT's team (one shift) and the baseline's team differ,
+		29 contests. Pick share: share of the previous contest's entries that picked the player.}
+	\label{tab:curse}
+	\begin{adjustbox}{max width=\textwidth}
+	\begin{tabular}{l r r r r r r}
+		\toprule
+		Players & Number & Predicted & Realised & Error & $P$(plays) & Pick share \\
+		\midrule
+		In the MVT's team only & 108 & 4.25 & 3.95 & $-0.30$ & 0.950 & 13\% \\
+		In the baseline's team only & 108 & 4.90 & 5.39 & $+0.49$ & 0.966 & 23\% \\
+		In both & 211 & 5.68 & 5.03 & $-0.65$ & 0.966 & 18\% \\
+		\bottomrule
+	\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+
+\section{The framework against the baseline}
+\label{sec:disc-assessment}
+
+\paragraph{MVT against the baseline.} In FantasyGo no variant of the MVT beat the expected-points baseline with one
+entry: the top-heavy method, the main one, scored 4.2 points per contest less and reached the top ten once to the
+baseline's twice. In the H2H league the calibrated MVT with at most one hit collected more H2H points than the
+baseline on the elite and average managers' teams and as many on the poor manager's, but no difference was larger than
+one season's noise, the baseline allowed hits did best on the poor manager's team, and against a baseline allowed the
+same hits the MVT's advantage changed sign between the teams. These
+results do not contradict \citet{haugh2021play}: in their double-up and quintuple-up contests their
+strategic model did worse than their benchmark, and their gains in top-heavy contests came from 50 diversified
+entries (Appendix~\ref{app:portfolio}).
+
+\paragraph{Against managers of different strength.} The automated managers stood between the league's poor and
+elite managers. None came close to the elite manager; the MVTs with hits matched or beat the average manager, and the
+baseline allowed hits beat the poor one. The framework therefore played at the level of an average manager of a strong
+league, not of its best. On the elite manager's team the baseline itself had a poor season, so the MVTs' lead over it
+there says more about the baseline than about the MVT.
+
+\paragraph{The hypotheses.} On none of the three teams did a version of the MVT differ from the baseline by more than
+its 95\% interval allowed, so the data neither supported $H_1$ of Section~\ref{sec:hypotheses} nor ruled it out. The
+direction was mixed: the calibrated MVT with at most one hit was ahead of the baseline on the elite and average
+managers' teams ($+0.345$ and $+0.462$ H2H points per gameweek) and level on the poor manager's, the MVTs without
+calibration were behind on the poor manager's team, and against a baseline allowed the same hits the calibrated MVT's
+advantage changed sign between the teams. Three seasons of 26 to 29 matches cannot separate differences of this size
+from noise.
+
+\paragraph{Stage~1 in brief.} The implementation behaved as the theory says it should: when the team was out of the
+money the frontier moved to the risk-seeking branch and $\lambda^*$ bought variance. With one entry this lowered the
+points and did not produce more finishes at the top: the top-heavy MVT reached the top ten once in 29 contests, the baseline twice, and no variant beat
+the baseline. The model's forecasts for the top of the field were far too optimistic, partly because the real field
+scored more than the simulated one, which the shifts corrected, and mainly because the variance-seeking team
+underperformed its own prediction, which no correction of the benchmark can fix.
+
+\section{Achievement of the objectives}
+\label{sec:disc-objectives}
+
+Objective~(\ref{obj:formulate}) was met by the formulation of Section~\ref{sec:formulation}
+solved as a parametric MIQP with Gurobi, for an 11-player contest team and for a 15-player squad with transfers and
+hits. Objective~(\ref{obj:opponents}) was met by the Bayesian selection models: a Dirichlet-multinomial model of the
+FantasyGo field, whose expected pick shares ranked the real picks with median Spearman correlations of 0.70--0.81, and the
+hierarchical manager model with a C-vine for the H2H opponent, together with the line-up and captain model.
+Objective~(\ref{obj:predict}) was met by the structural predictor (gradient-boosted minutes model and Poisson event
+models), which beat the player's own season mean and a direct predictor in every gameweek of both seasons and was
+calibrated. Objective~(\ref{obj:transfers}) was met by the weekly squad, XI, captain, transfer and hit decisions of both
+optimizers. Objective~(\ref{obj:assess}) was answered by the comparisons of Chapter~\ref{ch:results}: on the teams of the league's
+elite, average and poor managers, the framework with one hit and a calibrated benchmark collected more H2H points than
+the expected-points baseline on two teams and as many on the third, without a difference one season can separate
+from noise, and the calibration made its probabilities of winning honest; it matched the average manager but stayed
+far behind the elite one.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+	\item \emph{One season per stage, three teams.} Each stage was one season, of 29 contests in FantasyGo and of 26 to
+		29 matches on each of the three H2H teams; the differences between the managers came down to the few weeks in
+		which they chose differently, and FantasyGo's gameweek 9 decided the prize totals. Three teams cannot show how
+		the framework fares on teams in general.
+	\item \emph{In-sample choices.} The calibration of the H2H benchmark was chosen after examining the calibration of
+		2024-25 (not its results), and several variants were compared on the same seasons.
+	\item \emph{The predictions.} $\mu_\delta$ used information up to about 40 hours before the deadline, and the real
+		managers' picks outscored it; $\Sigma_\delta$ is a one-factor model per club, and the errors have heavier tails
+		than the normal.
+	\item \emph{The normal approximation.} Theorem~\ref{thm:solution_to_opt_prob} treats $Y_w$ as normal. Points are
+		skewed, and the top of a contest is decided by the tails, so the frontier \eqref{eq:frontier} need not contain
+		the team that maximizes the true probability.
+	\item \emph{One week at a time, no chips.} Both optimizers decided one gameweek at a time, without planning
+		transfers over several weeks, and without chips; the real managers used both.
+	\item \emph{The opponent model.} $\mathbb{W}_o$ left out the opponent's chips and assumed non-strategic
+		behaviour; the personal manager fits existed only for manager 205's opponents.
+\end{itemize}

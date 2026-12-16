@@ -1,0 +1,173 @@
+% Chapter 1 (MUST Public format): background, problem, conceptual framework, objectives, research questions,
+% hypotheses, justification and significance, scope. The theory of the old Section 1.6 is in Chapter 2.
+	\chapter{Introduction}
+		\section{Background}
+			In fantasy games, a sports fan manages a virtual team assembled from real players in a given sport. The manager’s score depends on how well the real players perform in actual games. Different restrictions are usually deployed to make fantasy games fair and engaging. To succeed, a manager needs to consider a myriad of factors that influence the performance of their fantasy team. This problem is readily suited for the mathematical frameworks of statistics and optimization. A mathematician might study this problem to develop a framework for systematic decision-making, explore new mathematical concepts, or create new applications for existing ones, e.g., using game theory to analyze an opponent’s strategy.
+
+			Since its inception, the Fantasy Football Leagues (FFL) has grown 150-fold from 76,284 managers in the first season (2002/03) to approximately 11.4 million managers by the 2022/23 season~\cite{allaboutfpl2022}. This remarkable growth trajectory is poised to continue, fueled by the increasing affordability of the internet and the widespread adoption of smartphones in the world’s most underprivileged regions. Traditionally, these regions tend to have the biggest football fan bases and are mostly youthful - the majority demographic in fantasy sports~\cite{statistaFantasy}.
+
+			Regarding the Fantasy Premier League (FPL), a fantasy variant based on weekly player performances in the English Premier League, success requires domain knowledge, strategic planning, and predictive insights. Notably, for its head-to-head (H2H) competition, one aims to outscore a new opponent each week. Akin to a Premier League match, a manager scores 3 points for a win, 1 for a draw, and 0 for a loss. These weekly points are summed up at the end of the regular English Premier League season to determine the winner of the H2H league.
+
+			Fantasy football is also played in pooled contests, such as the daily fantasy contests studied by \citet{haugh2021play} and the FantasyGo contests used in this study, in which every entry competes against
+			all the others at once. The \emph{field} of such a contest is the set of all the other entries: each entry is one
+			manager's team, the size of the field is the number of entries (a few hundred in the FantasyGo contests), and an
+			entry's prize depends only on its rank in the field, for example a payout to the top ten. In an H2H match the
+			field reduces to a single opponent, whose team is the only one that has to be beaten.
+
+		\section{Statement of the problem}
+			For FFL managers, making optimal decisions is one of the biggest challenges due to the complexity involved in decision-making. One has to analyze various variables such player form, cost, etc and consider multiple constraints before selecting a competing team. Moreover, focus is not limited to just one game week but the entire season of the league. This complexity escalates in H2H competitions with the additional objective of outperforming a changing opponent per week. As a result, many casual managers often make sub-optimal decisions based on gut feelings and under-perform overall. This research aims to develop the mathematical models of forecasting and optimization in the H2H competition of a FFL. The focus will be on developing a comprehensive mathematical framework capable of analyzing player performances, predicting future trends, modeling opponent behavior, and suggesting optimal team selections. The framework aims to offer FFL managers a systematic tool for decision-making in the H2H setting, providing a quantifiable edge against their opponents.
+
+
+
+		\section{Conceptual framework} \label{sec:conceptual}
+			Figure~\ref{fig:conceptual} shows how the parts of the framework relate. Two kinds of data enter: the players'
+			match data, from which their points are predicted, and the selection history of the opponents (in a pooled
+			contest, of the field), from which their plausible teams are simulated. The predictions give each player's
+			expected points and the covariance of all players' points; the opponent model gives the opponent's plausible
+			line-ups with their probabilities. Together they define the benchmark our team must beat, a random score
+			whose level is calibrated on the earlier gameweeks. The optimizer then chooses the squad, transfers, hits,
+			starting eleven and captain that maximise the probability of beating the benchmark, within the rules of the
+			game. The outcome of each gameweek is a win, draw or loss, and the framework is judged by the wins it
+			collects over the season against a manager who simply maximises expected points.
+
+			\begin{figure}[!htbp]
+				\centering
+				\begin{tikzpicture}[
+						box/.style={draw, rounded corners=2pt, align=center, font=\small, text width=3.9cm,
+							minimum height=1.25cm, inner sep=3pt},
+						arr/.style={-{Stealth[length=2.2mm]}, thick}]
+					% data (left), models (middle), benchmark and decision (right)
+					\node[box] (pdata) at (0,0) {Player match data\\(FPL, results, odds)};
+					\node[box] (odata) at (0,-2.2) {Opponents' selection\\history (league, field)};
+					\node[box] (pred) at (4.95,0) {Structural predictor\\$\mu_\delta$, $\Sigma_\delta$};
+					\node[box] (opp) at (4.95,-2.2) {Bayesian opponent\\model: line-ups $\mathbb{W}_o$};
+					\node[box] (bench) at (9.9,-1.1) {Benchmark $G^{(r)}$,\\calibrated on past weeks};
+					\node[box] (opt) at (9.9,-3.6) {Mean-variance MIQP:\\squad, transfers, hits,\\XI and captain};
+					\node[box] (out) at (4.95,-4.9) {Gameweek result:\\win, draw or loss};
+					\node[box] (eval) at (0,-4.9) {Season: wins and H2H\\points against the baseline};
+					\draw[arr] (pdata) -- (pred);
+					\draw[arr] (odata) -- (opp);
+					\draw[arr] (pred) -- (opp);
+					\draw[arr] (pred.east) -- (bench.north west);
+					\draw[arr] (opp.east) -- (bench.south west);
+					\draw[arr] (bench) -- (opt);
+					\draw[arr] (opt.south) |- (out.east);
+					\draw[arr] (out) -- (eval);
+				\end{tikzpicture}
+				\caption{The conceptual framework of the study: the data, the two models they feed, the benchmark, the
+					weekly optimization (which also uses $\mu_\delta$ and $\Sigma_\delta$) and the outcome by which it is assessed.}
+				\label{fig:conceptual}
+			\end{figure}
+
+		\section{Objectives}
+			\subsection{Main Objective}
+				To develop a mathematical framework for managing the weekly line-ups in a season-long FFL H2H tournament.
+
+			\subsection{Specific Objectives} \label{sec:specific_objectives}
+				The specific objectives of this study were:
+				\begin{enumerate}
+					\renewcommand{\labelenumi}{(\roman{enumi})}  % how the label prints: (i), (ii), ...
+					\renewcommand{\theenumi}{\roman{enumi}}      % what \ref prints: i, ii, ...
+					\item To formulate and solve an optimization problem for H2H contests. \label{obj:formulate}
+					\item To model opponent line-ups using Bayesian modeling. \label{obj:opponents}
+					\item To predict player fantasy points using machine learning. \label{obj:predict}
+					\item To suggest optimal transfers and team selections. \label{obj:transfers}
+					\item To assess the extent of our framework's advantage using real FPL data. \label{obj:assess}
+				\end{enumerate}
+
+
+		\section{Research questions} \label{sec:questions}
+			The specific objectives lead to the following research questions:
+			\begin{enumerate}
+				\renewcommand{\labelenumi}{(\roman{enumi})}
+				\item How can the weekly decision of an H2H manager be formulated as the maximisation of the probability of
+				beating a random benchmark, and solved within the rules of the FPL?
+				\item How well can an opponent's squad, starting eleven and captain be predicted from his selection history
+				with Bayesian models and copulas?
+				\item How accurately, and how well calibrated, can the players' points and their covariance be predicted
+				before the deadline?
+				\item How should the squad, transfers, hits, starting eleven and captain be chosen each gameweek to beat a
+				known opponent?
+				\item Does the framework win more H2H matches over a season than a manager who maximises expected points, on
+				the teams of an elite, an average and a poor manager?
+			\end{enumerate}
+
+		\section{Hypotheses} \label{sec:hypotheses}
+			Research question~(v) was examined as the following hypotheses, for each version of the mean-variance manager
+			on the teams of the league's elite, average and poor managers:
+			\begin{description}
+				\item[$H_0$:] over a season, the mean-variance manager collects no more H2H points per gameweek than the
+				manager who maximises expected points;
+				\item[$H_1$:] the mean-variance manager collects more H2H points per gameweek than that manager.
+			\end{description}
+			Because each team gives a single season of fewer than 30 matches, the hypotheses were examined
+			descriptively, by the size of the difference and its bootstrap interval on each team, rather than accepted
+			or rejected by a formal test.
+
+
+		\section{Justification and significance of the study} \label{sec:significance}
+			The methods that exist for choosing fantasy teams against a random benchmark were built for daily contests,
+			in which a manager picks a new team every round against a large field of entries~\cite{haugh2021play}. The
+			H2H competition of the FPL differs in three ways that these methods do not address: the manager carries a
+			squad from week to week and pays for extra transfers, he faces one known opponent instead of a field, and
+			the opponent's past choices are observed. A framework that handles these features, and an assessment of it on
+			real seasons, was therefore needed.
+
+			The dissertation aims to contribute significantly to the area of sports analytics by bridging advanced machine learning techniques with practical fantasy sports management.
+			The research outcomes are expected to offer actionable insights for FFL managers, enhancing their decision-making process through data-driven strategies.
+			While the initial focus is theoretical and analytical, developing the web app will transition the research into a practical tool for widespread use among the 11 million FPL enthusiasts.
+
+			My decision to work on this topic stems from my passion for sports and the desire to apply mathematics in the real world. FPL, with its intricate optimization challenges, presents an ideal platform for learning and applying some cutting-edge mathematical and analytical techniques. In this project, I employed different topics in Bayesian modeling and machine learning while consolidating my existing knowledge in mathematical optimization. Additionally, the skills and insights gained from this study have far-reaching applications beyond the fantasy sports realm, extending to sectors like financial portfolio management, healthcare resource allocation, and supply chain optimization. Ultimately, this project aligns perfectly with my academic and personal interests, providing a unique opportunity to develop a comprehensive skill set applicable to diverse real-world challenges.
+
+
+		\section{Scope} \label{sec:scope}
+			\begin{enumerate}
+				% weekly horizon); the opponent classification ('sharks', 'minnows') and the 'sword' and 'shield' strategies
+				% were not pursued
+				\item[(i)] Data Analysis and Model Development
+				\begin{enumerate}
+					\item \textbf{Model Selection:} Player points are predicted by a structural model, which predicts each
+					scoring event (playing time by gradient-boosted classifiers; goals conceded, goals, assists, saves and
+					bonus by Poisson models) and combines them through the scoring rules. It is compared with a direct
+					predictor that selects among machine learning models, including Random Forest and XGBoost, by
+					walk-forward validation.
+					\item \textbf{Data Coverage:} The thesis uses the FPL player statistics and fixtures (with the clubs' Elo
+					ratings) of the 2022/23 to 2024/25 seasons, every entry of the 2023/24 FantasyGo contests, and the
+					archived 2024/25 H2H league, whose 20 teams are all simulated; the framework is assessed on the teams of
+					its elite, average and poor managers.
+				\end{enumerate}
+
+				\item[(ii)] Optimization Techniques:
+				\begin{enumerate}
+					\item \textbf{Optimization tasks:} The results of \citet{haugh2021play} were first replicated on the
+					2023/24 FantasyGo contests and then adapted to the 2024/25 FPL H2H league, with squad, line-up, captain,
+					transfer and hit decisions made one gameweek at a time towards a season-long objective. Chips are not
+					used.
+					\item \textbf{H2H match-ups:} Flexibility in risk preferences is modelled beyond a merely risk-neutral
+					decision maker, through the benchmark rank $r$ and the risk parameter $\lambda$.
+				\end{enumerate}
+
+				\item[(iii)] Strategy Formulation
+				\begin{enumerate}
+					\item \textbf{Opponent Modelling:} Each opponent is modelled individually, from his current squad and his
+					own selection history within the league's selection behaviour, including his likely line-up and captain.
+					\item \textbf{Strategic Adaptation:} The strategy adapts to the new changing opponent each gameweek: when our best team
+					is expected to beat him, the optimizer reduces the variance of the margin, covering the opponent's
+					players (a defensive strategy); when it is expected to lose, it increases that variance, differentiating
+					from the opponent's players (an offensive strategy).
+				\end{enumerate}
+
+				%\item[(iv)] Optimization Timeframe Analysis
+				%\begin{enumerate}
+				%	\item \textbf{Future Game Week Optimization:} A vital aspect of the research will involve determining the optimal number of weeks ahead to consider, for example, two versus three weeks.
+				%\end{enumerate}
+
+				\item[(iv)] User Interface and Application Development (Post-Dissertation)
+				\begin{enumerate}
+					\item \textbf{Development Plans:} Post-thesis, we intend to develop a user-friendly web application that allows FPL managers to input data and receive optimized decisions based on the research findings.
+
+					\item \textbf{Implications on Optimization Framework:} We anticipate this future development to influence the practical applicability and efficiency of the optimization frameworks developed in the dissertation.
+				\end{enumerate}
+			\end{enumerate}
+
+

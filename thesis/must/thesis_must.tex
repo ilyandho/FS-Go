@@ -1,0 +1,318 @@
+\documentclass[12pt,oneside,a4paper]{book}
+\usepackage{amsfonts,amsthm,latexsym,amsmath,amssymb,amscd,epsfig,psfrag}
+\usepackage{graphics,graphicx, bezier, float, color}
+\usepackage{multicol,multirow}
+\usepackage{multienum}
+\usepackage{url}
+\usepackage{xurl}  % lets long URLs break anywhere
+\usepackage[hmargin=1in,vmargin=1in]{geometry}
+\usepackage{appendix}
+\usepackage{fancyhdr}
+\usepackage[table]{xcolor}
+\usepackage{rotating}
+%\usepackage{apacite}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage[round,authoryear]{natbib}  % citations as (Author, year)
+\renewcommand{\cite}{\citep}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[nottoc,notlof,notlot]{tocbibind}  % the references in the contents; the preliminary pages are not
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{dsfont}  % \mathds{1}: the indicator function
+% floats: kept within their section and subsection, near their first reference
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\let\origsubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\origsubsection}
+\graphicspath{ {./images/} {./figures/} }  % figures/: Chapter 4 (working/thesis_figures.py and the original ch4_* figures)
+
+\setlength\parskip{0.1in}
+\setlength{\parindent}{0pt}
+\newtheorem{Definition}{defn}
+\newtheorem{Theorem}{Theorem}
+\newtheorem{Example}{Exam}
+\newtheorem{Lemma}{Lemma}
+\newtheorem{Cor}{Corollary}
+\newtheorem{Prop}{Proposition}
+\newtheorem{Alg}{Algorithm}
+\newtheorem{Not}{Notation}
+\newtheorem{Conj}{Conjecture}
+\newtheorem{theo+}           {Theorem}
+\newtheorem{prop+}           {Proposition}
+\newtheorem{coro+}           {Corollary}
+\newtheorem{lemm+}           {Lemma}
+\newtheorem{conjecture}      {Conjecture}
+\theoremstyle{definition}
+\newtheorem{problem}         {Problem}
+\newtheorem{not+}            {Notation}
+\newtheorem{Ex}              {Example}[subsection]
+\newtheorem{Prob}            {Problem}
+\newtheorem*{ack}            {Acknowledgements}
+\theoremstyle{remark}
+\newtheorem{rema+}           {Remark}
+
+%\newenvironment{theorem}{\begin{theo+}}{\end{theo+}}
+\newenvironment{proposition}{\begin{prop+}}{\end{prop+}}
+\newenvironment{corollary}{\begin{coro+}}{\end{coro+}}
+\newenvironment{lemma}{\begin{lemm+}}{\end{lemm+}}
+\newenvironment{remark}{\begin{rema+}}{\end{rema+}}
+\newenvironment{notation}{\begin{not+}}{\end{not+}}
+\newenvironment{example}{\begin{ex+}}{\end{ex+}}
+
+
+\newenvironment{prf}[0]{\textbf{Proof:}}{\hfill$\Box$}
+\newenvironment{soln}[0]{\textbf{Solution:}}{\hfill$\Box$}
+
+
+%\newenvironment{prf}{\noindent{\bf{Proof:}}~~}{\hfill\rule{1ex}{1ex}\vskip1.5ex}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\M}{\mathbb M}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}
+\newcommand{\s}{\mathbb S}
+\newcommand{\T}{\mathbb T}
+\newcommand{\G}{\bar{G}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\ud}{\underline}
+\newcommand{\ov}{\overline}
+\newcommand{\da}{\downarrow}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\Ra}{\Rightarrow}
+\newcommand{\na}{\nearrow}
+\newcommand{\sa}{\swarrow}
+\newcommand{\ev}{\equiv}
+\newcommand{\bq}{\begin{eqnarray}}
+	\newcommand{\eq}{\end{eqnarray}}
+\newcommand{\beq}{\begin{eqnarray*}}
+	\newcommand{\eeq}{\end{eqnarray*}}
+\newcommand{\lra}{\leftrightarrow}
+
+%\newcommand{\soln}{{\bf{Solution:}}}
+%\newtheorem{inv}{INVESTIGATION}[chapter]
+\newtheorem{rem}{\bf Remark}[section]
+\newtheorem{cor}{\bf Corollary}[section]
+\newtheorem{pf}{proof}[section]
+\newtheorem{propn}{\bf Proposition}[section]
+\newtheorem{defn}{\bf Definition}[subsection]
+\newtheorem{exam}{{\bf Example}}[section]
+\newtheorem{thm}{\bf Theorem}[subsection]
+\newtheorem{com}{\bf Comment}[section]
+\newtheorem{lem}{\bf Lemma}[section]
+\newtheorem{claim}{\bf Claim}[section]
+
+%\newtheorem{exer}{\bf Exercise}[chapter]
+\newtheorem{note}{Note}[section]
+\newtheorem{ntn}{Notation}[section]
+\newcommand{\q}{\qquad\qquad\qquad}
+\newcommand{\vsp}{\vspace{0.5cm}}
+\newcommand{\vo}{\vspace{-.4cm}}
+\newcommand{\noi}{\noindent}
+\newcommand{\al}{\alpha}
+\newcommand{\be}{\beta}
+\newcommand{\la}{\lambda}
+\newcommand{\si}{\sigma}
+\newcommand {\bC} {\mathbb C}
+\newcommand {\bR} {\mathbb R}
+\newcommand {\bZ} {\mathbb Z}
+\newcommand{\bN}{\mathbb N}
+\newcommand {\D} {\mathcal D}
+\newcommand {\K} {\mathcal K}
+%\newcommand {\Z} {\mathcal Z}
+\newcommand {\Ga} {\Gamma}
+\newcommand {\De}{\Delta}
+\newcommand {\Om}{\Omega}
+\newcommand {\ga} {\gamma}
+%\newcommand {\eps} {\epsilon}
+\newcommand {\de} {\delta}
+\newcommand{\ze}{\zeta}
+%\newcommand {\na}{\nabla}
+\newcommand{\vf}{\varphi}
+\date{}
+\newcommand{\monthname}{\ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi}
+
+
+
+\DeclareMathOperator*{\argmax}{argmax}
+
+\begin{document}
+
+	\frontmatter
+	% preliminary pages: no page numbers (chapter openings use the plain style, so blank it too)
+	\makeatletter\let\origpsplain\ps@plain\let\ps@plain\ps@empty\makeatother
+	\pagestyle{empty}
+
+	% ---------------------------------------------------------------- title page
+	\begin{titlepage}
+		\centering
+		\vspace*{1cm}
+		{\LARGE\bfseries AN OPTIMIZATION PROBLEM FOR A HEAD-TO-HEAD COMPETITION OF THE FANTASY FOOTBALL LEAGUE\par}
+		\vfill
+		{\large NDHOTE ILYAS\\
+			2022/MSc/066/PS\par}
+		\vspace{1cm}
+		{\large A dissertation submitted to the Directorate of Research and Graduate Training in partial
+			fulfilment of the requirements for the award of the degree of Master of Science in Mathematics of
+			Mbarara University of Science and Technology\par}
+		\vfill
+		{\large \the\day\ \monthname\ \the\year\par}
+	\end{titlepage}
+
+	% ---------------------------------------------------------------- declaration
+	\chapter*{Declaration}
+	\markboth{Declaration}{Declaration}
+	I, Ndhote Ilyas, declare that the research work in this dissertation, entitled
+	``\textbf{An Optimization Problem for a Head-to-Head Competition of the Fantasy Football League}'',
+	is my original work; where I have used the works of other persons, due acknowledgement is
+	clearly stated, and it has never been submitted to any university or college for any award.
+
+	\vspace{1.5cm}
+	\begin{tabular}{@{}l@{}}
+		Ndhote Ilyas\\[1.2em]
+		Sign: \makebox[6cm]{\dotfill}\\[1.2em]
+		Date: \makebox[6cm]{\dotfill}
+	\end{tabular}
+
+	% ---------------------------------------------------------------- approval
+	\chapter*{Approval}
+	\markboth{Approval}{Approval}
+	The research work in this dissertation was conducted under our supervision and guidance, and we
+	hereby approve that it is submitted to the Department of Mathematics of Mbarara University of
+	Science and Technology for consideration.
+
+	\vspace{1.5cm}
+	\begin{tabular}{@{}l@{}}
+		Dr.\ Martin Karuhanga \\
+		Department of Mathematics\\
+		Mbarara University of Science and Technology\\
+		P.O.\ Box 1414, Mbarara, Uganda\\[1.2em]
+		Sign: \makebox[6cm]{\dotfill}\\[1.2em]
+		Date: \makebox[6cm]{\dotfill}
+	\end{tabular}
+
+	\vspace{1.5cm}
+	\begin{tabular}{@{}l@{}}
+		Mr.\ Buri Gershom\\
+		Department of Software Engineering\\
+		Mbarara University of Science and Technology\\
+		P.O.\ Box 1414, Mbarara, Uganda\\[1.2em]
+		Sign: \makebox[6cm]{\dotfill}\\[1.2em]
+		Date: \makebox[6cm]{\dotfill}
+	\end{tabular}
+
+	% ---------------------------------------------------------------- acknowledgements
+	\chapter*{Acknowledgements}
+	\markboth{Acknowledgements}{Acknowledgements}
+	I am grateful to God and those who have been patient with me on this journey.
+
+	% The earlier proposal text, kept for reference:
+	%I wish to express my sincere appreciation to the following persons for their contribution to the development of this research proposal. This was through their suggestions, guidance, and encouragement. Dr.  Martin Karuhanga and Mr. Micheal Byamukama advised me during the process of developing this proposal, Dr.Ronald Mwesigwa and Dr.Mary Nanfuka taught and gave me the background knowledge that I have used to develop this proposal and my classmates exhibited team spirit and shared useful information, especially in typesetting with LaTeX.
+
+
+	% ---------------------------------------------------------------- contents, lists and abbreviations
+	\clearpage
+	\tableofcontents
+	\clearpage
+	\listoffigures
+	\clearpage
+	\listoftables
+
+	\chapter*{List of Abbreviations}
+	\markboth{List of Abbreviations}{List of Abbreviations}
+	\begin{tabular}{@{}p{0.18\textwidth}p{0.75\textwidth}@{}}
+		AIC & Akaike Information Criterion \\
+		BIC & Bayesian Information Criterion \\
+		ESS & Effective sample size \\
+		FFL & Fantasy Football League \\
+		FFS & Fantasy Football Scout \\
+		FPL & Fantasy Premier League \\
+		GLM & Generalised linear model \\
+		H2H & Head-to-head \\
+		HDI & Highest-density interval \\
+		HMC & Hamiltonian Monte Carlo \\
+		MCMC & Markov chain Monte Carlo \\
+		MIQP & Mixed-integer quadratic program \\
+		MVT & Mean-variance (optimizer) of Haugh and Singal \\
+		NUTS & No-U-Turn Sampler \\
+		PIT & Probability integral transform \\
+		RMSE & Root mean squared error \\
+		XI & Starting eleven \\
+		xA, xG & Expected assists, expected goals \\
+		xP & FPL's expected points \\
+	\end{tabular}
+
+	% ---------------------------------------------------------------- abstract
+	\chapter*{Abstract}
+	\markboth{Abstract}{Abstract}
+	% NEW: rewritten for the final results
+	In a head-to-head (H2H) league of the Fantasy Premier League, a manager wins a gameweek by
+	scoring more points than a single opponent. We adapt the mean-variance method of Haugh and Singal
+	to this setting: the opponent's possible line-ups form a random benchmark, and our squad,
+	transfers, hits, starting XI and captain are chosen by mixed-integer quadratic programs that trade
+	predicted points against the variance of the margin over that benchmark. The method has three
+	components: a structural predictor of each player's points, built from models of each scoring
+	event, with a one-factor covariance per club; a model of the opponent, combining a two-stage
+	Bayesian Dirichlet model of his player choices, a C-vine copula and a model of his starting XI and
+	captain; and the optimization, which solves both branches of the mean-variance frontier every
+	gameweek against a benchmark calibrated on the earlier gameweeks. We evaluate it in two stages
+	against a baseline that maximises predicted points. Stage~1 replicates Haugh and Singal on the
+	2023-24 FantasyGo contests, pooled contests in which each entry is ranked against a field of a
+	few hundred other entries; there a single entry, whether it targets the paid places or a share of
+	the field, does not beat the baseline. Stage~2 applies the method to an H2H league over the
+	2024-25 season, on the teams of its elite, average and poor managers. The calibrated optimizer allowed one transfer hit a gameweek collects more H2H points than the baseline on the elite and 	average managers' teams and as many on the poor manager's, though no difference exceeds one
+	season's noise; it outscores the average manager but stays far behind the elite one, and much of
+	its gain comes from the hits. Calibration makes the optimizer's probabilities of winning honest
+	without changing which team wins; the remaining limits are the optimizer's own over-estimated
+	team. %, which grows with the variance it seeks, and the information real managers have at the	deadline.
+	 Holding the opponent's previous squad predicts it better than the Bayesian model, so
+	the opponent model is not the main limitation.
+
+	% ---------------------------------------------------------------- code availability
+	\chapter*{Code and Data Availability}
+	\markboth{Code and Data Availability}{Code and Data Availability}
+	The code, input data and notebooks behind this thesis are publicly available at
+	\begin{center}
+		\url{https://github.com/ilyandho/FPL-H2H-Optimizer}
+	\end{center}
+	The repository's \texttt{README.md} describes its layout, the software set-up and the commands
+	that reproduce the results, figures and tables reported here.
+
+
+	\mainmatter
+	\makeatletter\let\ps@plain\origpsplain\makeatother
+	\pagestyle{headings}
+	\input{ch1_introduction}
+	\input{ch2_literature}
+	% \tabinput: the primitive \input, expandable inside a tabular (LaTeX's \input is not)
+	\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+	\input{ch3_methods}
+	\input{ch4_results}
+	\input{ch5_discussion}
+	\input{ch6_conclusion}
+
+	% References after Chapter 6 and before the appendices (MUST Public format)
+	\renewcommand{\bibname}{References}
+	\bibliographystyle{plainnat}
+	\bibliography{references,ch4_structural}
+
+	\appendix
+	\input{appA_copulas}
+	\input{appB_portfolio}
+	\input{appC_tiers}
+	\input{appD_traces}
+
+\end{document}

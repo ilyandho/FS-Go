@@ -18,3 +18,7 @@ thesis/**/*.synctex.gz
 
 # Third-party paper (Haugh & Singal), not ours to redistribute
 How to Play Fantasy Sports Strategically (and Win).pdf
+
+# Signatures and signed admin documents (personal, not for the repo)
+signature*.png
+thesis/submission_letter/

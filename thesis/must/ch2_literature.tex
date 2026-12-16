@@ -1,0 +1,671 @@
+% Chapter 2 (MUST Public format): the literature review, then the theory the methods rest on (moved from
+% the old Section 1.6, unchanged).
+	\chapter{Literature Review and Theoretical Background} \label{chap:literature}
+		\section{Fantasy sports and team selection} \label{sec:lit}
+			Fantasy games can be traced back to Wilfred ‘Bill’ Winkenbach. He created fantasy golf and football rules in the late 1950s and early 1960s. In 1984, Charpentier and Tom Kane Jr. Co-authored "The Fantasy Football Digest '', explaining fantasy football rules. The game was later popularized, first through magazines and then through newspapers.  Back then, putting together a lineup and getting results was an uphill task accomplished by posting through the mail. With the arrival of the internet, information and online fantasy games became readily available to fantasy managers worldwide, simplifying the process of managing fantasy teams. Since then, interest in fantasy sports has grown to include 62.5 million players in the USA and Canada~\cite{IndustryResearch}, 160 million in India, and 9.1 million globally in the Fantasy Premier League (FPL) by 2022~\cite{HowManyPeople2022}.
+
+			With such popularity and its disposition as an interesting intellectual challenge, it wasn’t long before the mathematicians came knocking. Much work has since been published on fantasy games from various perspectives. For example, \cite{Kaplan_Garstka_2001}  and \citet{Clair_Letscher_2007} modeled tournaments to predict the maximum number of game winners in an upcoming elimination tournament. Regarding head-to-head contests, \cite{becker2016analytical} attempted the first analytical approach to line-up management in the context of an entire NFL season, i.e., encompassing the draft, weekly play, and playoff phases. They develop a mixed integer programming model that caters to all phases but is biased towards the draft phase. They also modeled opponents' behaviors based on expert player rankings before the draft, i.e., when it is their turn, the opponent is expected to draft the most highly ranked remaining player to their team. However, this game format diverges significantly from the FPL Head-to-Head game in many aspects: Firstly, it is structured so that each player belongs to only one team in the competition; Secondly, you keep the same team for the entire season. Therefore, we cannot directly apply the tools developed in this work to H2H in FPL.
+
+			More closely related to the problem is the work by \citet{haugh2021play} who devised a framework for assembling daily fantasy teams to compete in pool-style competitions. In these competitions, a manager typically competes against thousands of opponents for a monetary cash prize. For each round of games, managers can freely select any player into their team despite their opponents’ choices. They model opponents’ choices using Dirichlet regression and use these to determine the stochastic benchmark to beat for a win. This approach is well suited for the H2H competition in FPL since we know the opponents in advance and can extract information about their player selection patterns from their previous match-ups. The probability of outperforming the stochastic benchmark is optimized by subjecting it to game constraints. A H2H match-up in FPL can be considered a special case of pool-style competitions with only two players.
+			However, adjustments were made before the framework of \citet{haugh2021play} was utilized for our
+			problem. These include accommodations for
+			\begin{enumerate}
+				\item[-] A squad carried from week to week, with transfers limited by the free transfers and the four-point
+				hits for extra ones. The decisions are made one gameweek at a time; planning over several gameweeks, as in
+				\citet{becker2016analytical}, is left to future work.
+				\item[-] A single opponent to beat. Instead of a field of thousands, the benchmark is the distribution of the
+				one opponent's score: his plausible squads are sampled from a Bayesian model of his selections with a copula
+				for their dependence, and each squad's starting eleven and captain are weighted by a model of how managers
+				choose them.
+				\item[-] Free Hit and Wildcard chips, with which a manager may freely overhaul his team. Weeks of an overhaul
+				are left out of an opponent's selection history, and the weeks in which the opponent played a chip are left
+				out of the comparisons between managers.
+			\end{enumerate}
+
+			The method rests on mean-variance optimization against a stochastic benchmark \cite{morton2003optimizing},
+			solved with estimates of the players' means and covariances. In portfolio theory it is well known that an
+			optimizer fed with estimates favours the choices whose value is over-estimated, so that the chosen portfolio
+			underperforms its own forecast \cite{michaud1989markowitz} and its estimated performance is biased upward
+			\cite{kan2007optimal}. The same effect arises when a fantasy team is chosen to maximise a predicted
+			probability of winning, and it bears on how much the framework can gain.
+
+
+		\section{Theoretical background} \label{sec:theory}
+			\subsection{Copular Theory}
+				%Consider a vector $X = \left( X_1, \cdots, X_n \right)$ or random variables with joint density function $f\left(x_1, \cdots, x_n \right)$.
+				%Let $\mathbf{X}=(X_1,\ldots,X_n)$ denote a collection of random variables whose joint probability density is represented by $f(x_1,\ldots,x_n)$. Then the factorization of $f$ is given by
+				%\begin{equation}\label{Eq:joint_pdf}
+				%	f\left(x_1, \cdots, x_n \right) = f_n\left(x_n\right)\cdot f\left(x_{n-1}|x_n\right) \cdot f\left(x_{n-2}|x_{n-1}, x_n\right) \cdots f\left(x_{1}|x_2, \cdots, x_n \right).
+				%\end{equation}
+				Let $\mathbf{X}=(X_1,\ldots,X_n)$ be an $n$-dimensional random vector with joint density $f(x_1,\ldots,x_n)$. By successive application of the conditional density formula, the joint density can be decomposed as
+				\begin{equation}\label{Eq:joint_pdf}
+					f(x_1,\ldots,x_n)
+					=
+					f(x_n)
+					f(x_{n-1}\mid x_n)
+					f(x_{n-2}\mid x_{n-1},x_n)
+					\cdots
+					f(x_1\mid x_2,\ldots,x_n).
+				\end{equation}
+
+				\begin{defn}[\citealp{jaworski2010copula}]
+					\label{dfn:copula}
+					For $d\geq 2$, a $d$-dimensional copula, or simply a $d$-copula, is a $d$-variate distribution function defined on $[0,1]^d$ whose marginal distribution functions are all uniform on $[0,1]$.
+				\end{defn}
+
+				The following characterization gives the necessary and sufficient conditions for a function to be a copula.
+
+				\begin{thm}[\citealp{jaworski2010copula}]
+					\label{thm:copula_characterization}
+					A function $C:[0,1]^d\rightarrow[0,1]$ is a $d$-copula if and only if it satisfies the following conditions:
+					\begin{enumerate}
+						\item For each $j\in\{1,2,\ldots,d\}$,
+						\[
+						C(1,\ldots,1,u_j,1,\ldots,1)=u_j,
+						\qquad u_j\in[0,1],
+						\]
+						where $u_j$ occupies the $j$-th position.
+
+						\item $C$ is isotonic; that is,
+						\[
+						C(\mathbf{u})\leq C(\mathbf{v})
+						\]
+						whenever $\mathbf{u},\mathbf{v}\in[0,1]^d$ and $\mathbf{u}\leq\mathbf{v}$ componentwise.
+
+						\item $C$ is $d$-increasing.
+					\end{enumerate}
+				\end{thm}
+				According to \textit{Theorem 1.3.1} of \citet{jaworski2010copula}, as a consequence, we have that $C(u)=0$ for each $u \in [0,1]$ such that $C(u_1,\dots,u_{i-1},0,u_{i+1},\dots,u_n)=0$, that is, at least one of its components equal to 0.
+
+
+
+				%\begin{defn}[] \label{dfn:copula}
+				%	For every $d \ge 2$, a $d-$dimensional copula (shortly, $d-$copula) is a
+				%	$d-$variate distribution function on $[0,1]$ whose univariate marginals are uniformly distributed on $[0,1]$ \cite{jaworski2010copula}.
+				%\end{defn}
+
+				%\begin{thm}
+				%	Consider a function $C: [0,1]^d \rightarrow [0,1]$. $C$  is a copula if, and only if, the following properties hold.
+				%	\begin{enumerate}
+				%		\item For every $j \in \{1,2, \dots ,d\}, C(u) = u_j$ when all the components of $u$ are
+				%		equal to 1 with the exception of the $j-$th one that is equal to $u_j \in [0,1]$.
+				%		\item $C$ is isotonic, i.e. $C(u) \le C(v)$ for all $u,v \in [0,1]^d, u \le v$.
+				%		\item $C$ is $d-$increasing.
+				%	\end{enumerate}
+				%	According to \textit{Theorem 1.3.1} of \citet{jaworski2010copula}, as a consequence, we have that $C(u)=0$ for every $u \in [0,1]$ having at least one of its components equal to 0 i.e. $C(u_1,\dots,u_{i-1},0,u_{i+1},\dots,u_n)=0$.
+				%\end{thm}
+
+
+				\begin{thm}[Sklar's theorem, \citealp{jaworski2010copula}]
+					\label{thm:sklar}
+					Let $F$ be a $d-$dimensional distribution function with univariate margins $F_1, F_2,\dots, F_d$. Let $A_j$ denote the range of $F_j, A_j := F_j(\bar{R}) (j = 1,2, \dots,d)$. Then there exists a copula $C$ such that for all $(x_1,x_2, \dots,x_d \in \bar{R}^d)$,
+						\begin{equation}\label{eqn:sklar}
+							F(x_1,x_2, \dots ,x_d) =C(F_1(x_1),F_2(x_2), . . . ,F_d(x_d))
+						\end{equation}
+					Such a $C$ is uniquely determined on $A_1\times A_2\times \dots A_d$ and, hence, it is unique when $F_1, F_2,\dots, F_d$ are all continuous.
+				\end{thm}
+
+				Therefore, from any $d-$variate distribution function $F$ one can derive a copula $C$ via (\ref{eqn:sklar}). Specifically, when $F_i$ is continuous for every $i \in {1,2, \dots ,d}, C$ can be obtained by means of the formula
+					\begin{equation}\label{eqn:invcopula}
+						C(u_1,u_2, \dots ,u_d) = F\{F^{-1}_1 (u_1),F^{-1}_2 (u_2), \dots,F^{-1}_d (u_d)\},
+					\end{equation}
+				where $F^{-1}_i \left(u_i\right)$ are the inverse functions of the marginals.
+
+				Hence, copulas are essentially a way for transforming the random variables $(X_1,X_2 \dots,X_d)$ into another random variable $(U_1,U_2, ,U_d) = (F_1(X_1),F_2(X_2), \dots,F_d(X_d))$ having the margins uniform on $[0,1]$ and preserving the dependence among the components~\cite{jaworski2010copula}.
+
+				For a continous $F$ with strictly increasing, continous marginals densities $F_1, \cdots, F_n$, we have
+				$$ f\left(x_1, \cdots x_n\right) = c_{1 \cdots n } \{ F_1\left( x_1\right) \cdots F_n\left( x_n \right) \} \cdot f_1\left(x_1\right), \cdots, f_n\left(x_n\right)$$ for some $n$-variate copula desity $c_{1\cdots n}\left(\cdotp\right).$
+
+				\begin{thm}[\citealp{aasPaircopulaConstructionsMultiple2009}] For a $d$-dimensional vector $v$ where $v_j$ is some component of $v$ and $v_{-j}$ is the vector excluding this component, each term in \ref{Eq:joint_pdf} can be decomposed into a product of an appropriate pair-copula and a conditional marginal using the general formula
+					\begin{equation}
+						f\left( x|\boldsymbol{v}\right) = c_{xv_j|v_{-j}} \{ F\left(x|v_{-j}\right), F\left(v_{j}|v_{-j}\right) \}.
+					\end{equation}
+
+				\end{thm}
+
+
+				\subsubsection{Pair Copula Decomposition}
+				Under the appropriate regularity conditions, a multivariate density can be expressed as a product of pair-copulae acting on several different conditional probability distributions.
+				The pair-copula construction requires marginal conditional distributions of the form $F\left(x|\boldsymbol{v}\right)$.
+				\begin{thm}[\citealp{joeFamiliesMVariateDistributions1996}]
+					Given a $d$-dimensional vector $\boldsymbol{v}$, where $v_j$ is some component of $\boldsymbol{v}$ and $\boldsymbol{v}_{-j}$ is the vector excluding this component. Then for every $j$, \begin{equation}
+						F\left(x|\boldsymbol{v}\right) = \frac{\partial C_{x,v_{j} |\boldsymbol{v}_{-j}} \{ F\left( x|\boldsymbol{v}_{-j}\right), F\left(v_j| \boldsymbol{v}_{-j}\right) \}}{\partial F\left(\boldsymbol{v}\right)}.
+					\end{equation}
+				\end{thm}
+
+
+				When $v$ is univariate, we have
+				\begin{equation} \label{Eq:univar_pair_copula}
+					F\left(x|\boldsymbol{v}\right) = \frac{\partial C_{xv} \{ F\left( x\right), F\left(\boldsymbol{v}\right) \}}{\partial F\left(\boldsymbol{v}\right)}.
+				\end{equation}
+
+				When $x$ and $\boldsymbol{v}$ are uniform, i.e $f\left(x\right) = f\left(\boldsymbol{v}\right) = 1$, $F\left(x\right) = x$ and $F\left(\boldsymbol{v} \right) = \boldsymbol{v}$. Then, we can express \ref{Eq:univar_pair_copula} as
+				\begin{equation}
+					h\left(x,\boldsymbol{v},\Theta\right) = F\left(x|\boldsymbol{v}\right) = \frac{\partial C_{x\boldsymbol{v}}\left(x,\boldsymbol{v},\Theta\right)}{\partial \boldsymbol{v}}.
+				\end{equation} where the second parameter, $\boldsymbol{v}$, of $h\left( \cdotp \right)$  always corresponds to the conditioning variable a $\Theta$ denotes the set of parameters for the copula of the joint distribution function of $x$ and $\boldsymbol{v}$. The inverse of the $h$-function with respect to the first variable $u$ in $h^{-1} \left( u,\boldsymbol{v},\Theta \right)$~\cite{aasPaircopulaConstructionsMultiple2009}.
+
+				\subsubsection{Cannonical Vines}
+				For higher dimensional distributon densities, there are a number of possible pair-copula constructions. For example, a 5-dimensional density, there 240 different constructions. A graphical model can be used to construct pair-copulae. These are called \textit{regular vines}~\cite{bedfordVinesaNewGraphical2002}.
+				The model for decomposing the density forms a nested set of tress. Each tree $T_j$ has a unique node that is connected to $n-j$ edges on an $n$-dimensional density.
+
+				A vine on $n$-variables is a nested set of trees $\{T_1, \cdots, T_{n-1}\}$ where the edges of tree $j$ are the nodes of tree $j+1$, and each tree has the maximum number of edges. A \textit{regular vine} on $n$ variables is a vine where 2 edges in tree $j$ are joined by an edge in tree $j+1$ only if these edges share a common node.
+				A \textit{regular vine} is a \textit{cannonical vine (C-Vine)} if each tree $T_j$ has a unique node of degree $n-j$ and so has maximum degree \cite{kurowickaDistributionfreeContinuousBayesian2004}.
+
+				\begin{defn}[\citealp{aasPaircopulaConstructionsMultiple2009}]
+					Given the marginal conditional distribution funcation $F$, the density function corresponding to a \textit{C-Vine} is given by
+					\begin{equation}\label{Eq:c_vine_density}
+						f\left(x_1, \cdots, x_n \right) = \prod_{k=1}^{n} f\left(x_k\right) \prod_{j=1}^{n-1} \prod_{i=1}^{n-j} c_{j,j+1|1,\cdots,j+1} \{ F\left(x_j | x_1, \cdots, x_{j-1}\right), \left(x_{j+i} | x_1, \cdots, x_{j-1}\right) \}.
+					\end{equation}
+
+				\end{defn}
+				The general expression for the the 5-dimensional \textit{C-Vine} structure is
+
+				\begin{equation}\label{Eq:5d_c_vine}
+					\begin{aligned}
+						f\left(x_1, x_2, x_3, x_4\right)
+						&= f_1\left(x_1\right) \cdot f_2\left(x_2\right) \cdot f_3\left(x_3\right) \cdot f_4\left(x_4\right) \cdot f_5\left(x_5\right)\\
+						&\quad \cdot c_{12}\{ F_1\left(x_1\right), F_2\left(x_2\right) \} \cdot  c_{13}\{ F_1\left(x_1\right), F_2\left(x_3\right) \} \\
+						&\quad \cdot  c_{15}\{ F_1\left(x_1\right), F_5\left(x_5\right) \}\\
+						&\quad \cdot c_{23|1}\{ F\left(x_2 | x_1\right), F\left(x_3 | x_1\right) \}	\cdot c_{24|1}\{ F\left(x_2 | x_1\right), F\left(x_4 | x_1\right) \}\\
+						&\quad \cdot c_{25|1}\{ F\left(x_2 | x_1\right), F\left(x_5 | x_1\right)\}\\
+						&\quad \cdot c_{34|12}\{ F\left(x_3 | x_1, x_2\right), F\left(x_4 | x_1, x_2\right)\\
+						&\quad \cdot c_{35|12}\{ F\left(x_3 | x_1, x_2\right), F\left(x_5 | x_1, x_2\right)\\
+						&\quad \cdot c_{45|123}\{ F\left(x_4 | x_1, x_2, x_3\right), F\left(x_5 | x_1, x_2, x_3\right).
+					\end{aligned}
+				\end{equation}
+				Figure~\ref{fig:c_vine_5d} draws the 5-dimensional canonical vine.
+				\begin{figure}[!htbp]
+					\centering
+					\begin{tikzpicture}[
+						node/.style={
+							circle,
+							draw,
+							minimum size=8mm,
+							inner sep=0pt
+						},
+						edge/.style={thick}
+						]
+
+						% =========================
+						% Tree 1
+						% =========================
+						\node at (0,3.2) {\textbf{$T_1$}};
+
+						\node[node] (1) at (0,2.2) {$1$};
+						\node[node] (2) at (-3,0.8) {$2$};
+						\node[node] (3) at (-1.3,-1.0) {$3$};
+						\node[node] (4) at (1.3,-1.0) {$4$};
+						\node[node] (5) at (3,0.8) {$5$};
+
+						\draw[edge] (1)--node[left]  {$c_{12}$} (2);
+						\draw[edge] (1)--node[left]  {$c_{13}$} (3);
+						\draw[edge] (1)--node[right] {$c_{14}$} (4);
+						\draw[edge] (1)--node[right] {$c_{15}$} (5);
+
+
+						% =========================
+						% Tree 2
+						% =========================
+						\node at (6,3.2) {\textbf{$T_2$}};
+
+						\node[node] (21) at (5,1) {$2$};
+						\node[node] (22) at (9,3) {$3$};
+						\node[node] (23) at (9,0.8) {$4$};
+						\node[node] (24) at (9,-1) {$5$};
+
+						\draw[edge] (21)--node[left]  {$c_{23|1}$} (22);
+						\draw[edge] (21)--node[above] {$c_{24|1}$} (23);
+						\draw[edge] (21)--node[right] {$c_{25|1}$} (24);
+
+
+						% =========================
+						% Tree 3
+						% =========================
+						\node at (0,-3) {\textbf{$T_3$}};
+
+						\node[node] (31) at (-3,-4) {$3$};
+						\node[node] (32) at (0.7,-6) {$4$};
+						\node[node] (33) at (2.2,-4) {$5$};
+
+						\draw[edge] (31)--node[above]  {$c_{34|12}$} (32);
+						\draw[edge] (31)--node[above] {$c_{35|12}$} (33);
+
+
+						% =========================
+						% Tree 4
+						% =========================
+						\node at (6,-3) {\textbf{$T_4$}};
+
+						\node[node] (41) at (5,-5) {$4$};
+						\node[node] (42) at (9,-5) {$5$};
+
+						\draw[edge] (41)--node[above] {$c_{45|123}$} (42);
+
+					\end{tikzpicture}
+
+					\caption{A cannonical vine with 5 variables, 4 trees and 10 edges.}
+					\label{fig:c_vine_5d}
+				\end{figure}
+
+
+				\subsection{Akaike Information Criterion (AIC)}
+				The AIC is an estimator of prediction error and relative quality of statistical models for given set of data. Given a collecion of models for the data, AIC estimates the quality of each model relative to each of the other models. And therefore, it can be used for model selection.
+				\begin{thm}[\label{Thm:AIC}\citealp{akaikeNewLookStatistical1974}]
+					Let $M$ be a statistical model with $k$ estimated parameters. Let $\hat{L}$ be the maximised value of the log likelihood function for the model. Then , the AIC value of the model $M$ is
+					\begin{equation} \label{Eq:AIC}
+						AIC = 2k-2 \hat{L}.
+					\end{equation}
+				\end{thm}
+
+				For a set of candidqte models, the preffered model is the one with the minimum AIC value.
+
+				\textbf{Note:} from \ref{Eq:AIC}, AIC not only rewards goodness of fit but also penalises the increasing number of estimated parameters.
+
+				\subsection{Bayesian Information Criterion (BIC)}
+				The BIC is an alternative to the AIC for model selection, derived from a large-sample approximation to the
+				posterior probability of each model.
+				\begin{thm}[\label{Thm:BIC}\citealp{schwarz1978estimating}]
+					Let $M$ be a statistical model with $k$ estimated parameters, fitted to $n$ observations, and let $\hat{L}$
+					be the maximised value of its log likelihood function. Then the BIC value of the model $M$ is
+					\begin{equation} \label{Eq:BIC}
+						BIC = k\log n - 2 \hat{L}.
+					\end{equation}
+				\end{thm}
+
+				As with the AIC, the preferred model is the one with the minimum BIC value. Since $\log n > 2$ when $n \ge 8$,
+				the BIC penalises each additional parameter more than the AIC does, and so favours simpler models, which suits
+				small samples.
+
+
+			\subsection{Basics of Bayesian Inference}
+				\begin{defn}[Gamma function, $\Gamma$]
+					For every positive integer $n$,
+					\begin{equation}\label{eqn:gamma_int}
+						\Gamma (n)=(n-1)!\,.
+					\end{equation}
+					For complex numbers with a positive real part, the gamma function is defined via a convergent improper integral:
+						\begin{equation}\label{eqn:gamma_complex}
+							\Gamma (z)=\int _{0}^{\infty }t^{z-1}e^{-t}{\text{ d}}t,\ \qquad \mathbb{R} (z)>0\,.
+						\end{equation}
+				\end{defn}
+
+				\begin{defn}[Beta function, $\mathrm{B}$]
+					It is defined by the integral
+
+						\begin{equation} \label{eqn:beta}
+							\mathrm {B} (z_{1},z_{2})=\int _{0}^{1}t^{z_{1}-1}(1-t)^{z_{2}-1}\,dt			\end{equation}
+					for complex number inputs $z_{1},z_{2}$ such that $\mathbb{R}	 (z_{1}),\mathbb{R}(z_{2})>0$.
+				\end{defn}
+				A key property of the beta function is its close relationship to the gamma function:
+				\begin{equation}
+					\mathrm {B} (z_{1},z_{2})={\frac {\Gamma (z_{1})\,\Gamma (z_{2})}{\Gamma (z_{1}+z_{2})}}.
+				\end{equation}
+				\subsubsection{Beta distribution}
+					The beta distribution is a family of continuous probability distributions defined on the interval $[0, 1]$ or $(0, 1)$ in terms of two positive parameters, denoted by $\alpha$ and $\beta$, that appear as exponents of the variable and its complement to 1, respectively, and control the shape of the distribution.
+					In Bayesian inference, the beta distribution is the conjugate prior probability distribution for the Bernoulli, binomial, negative binomial, and geometric distributions. Its generalization to multiple variables is the Dirichlet distribution.
+
+					\begin{defn}
+						The probability density function (PDF) of the beta distribution, for $0 \le x \le 1$ or $0 < x < 1,$ and shape parameters $\alpha, \beta > 0,$ is a power function of the variable $x$ and of its reflection $(1 - x)$ as follows:
+						\begin{equation}
+							\begin{aligned}
+								f(x; \alpha,\beta) &= constant \cdot x^{\alpha-1} (1-x)^{\beta - 1}\\
+								&= \frac{x^{\alpha-1} (1-x)^{\beta - 1}}{\int_{0}^{1} u^{\alpha - 1}(1-u)^{\beta - 1} du}\\
+								&= \frac{\Gamma (\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}x^{\alpha - 1}(1 - x)^{\beta - 1}\\
+								&= \frac{1}{\beta(\alpha,\beta)}x^{\alpha - 1}(1 - x)^{\beta - 1}.
+							\end{aligned}
+						\end{equation}
+					\end{defn}
+				\subsubsection{Dirichlet distribution}
+					The Dirichlet distribution often $Dir({\boldsymbol {\alpha }}),$ is a family of continuous multivariate probability distributions parameterized by a vector ${\boldsymbol {\alpha }}$ of positive reals.
+					It is the continuous multivariate generalization of the Beta function and the conjugate prior of categorical and Multinomial distributions.
+					The infinite-dimensional generalization of the Dirichlet distribution is the Dirichlet process.
+
+				\begin{defn}[Dirichlet Distribution, \citealp{Minka2012EstimatingAD}]
+						The Dirichlet distribution of order $K \ge 2$ with parameters $\alpha_1, \dots, \alpha_K > 0$ has a probability density function with respect to Lebesgue measure on the Euclidean space $\mathbb{R}^{K-1}$ given by
+						\begin{equation}
+							f\left(x_{1},\ldots ,x_{K};\alpha _{1},\ldots ,\alpha _{K}\right)={\frac {1}{\mathrm {B} ({\boldsymbol {\alpha }})}}\prod _{i=1}^{K}x_{i}^{\alpha _{i}-1},
+						\end{equation}
+						where $\{x_{k}\}_{k=1}^{k=K}$ belong to the standard $K-1$ simplex, or in other words
+						\begin{equation}
+							\sum _{i=1}^{K}x_{i}=1{\mbox{ and }}x_{i}\in \left[0,1\right]{\mbox{ for all }}i\in \{1,\dots ,K\}.
+						\end{equation}
+						The normalizing constant is the multivariate beta function, which can be expressed in terms of the gamma function
+						\begin{equation}
+							\mathrm {B} ({\boldsymbol {\alpha }}) = {
+								\frac {\prod \limits _{i=1}^{K}\Gamma (\alpha _{i})}
+								{\Gamma \left(\sum \limits _{i=1}^{K}\alpha _{i}\right)}},
+							\qquad {\boldsymbol {\alpha }}=(\alpha _{1},\ldots ,\alpha _{K}).
+						\end{equation}
+					\end{defn}
+				\subsubsection{Multinomial distribution}
+					The Multinomial distribution is a generalization of the binomial distribution. For example, it models the probability of counts for each side of a $k$-sided dice rolled $n$ times.
+					The Bernoulli distribution models the outcome of a single Bernoulli trial. In other words, it models whether flipping a (possibly biased) coin one time will result in either a success (obtaining a head) or failure (obtaining a tail). The binomial distribution generalizes this to the number of heads from performing $n$ independent flips (Bernoulli trials) of the same coin. The Multinomial distribution models the outcome of $n$ experiments, where the outcome of each trial has a categorical distribution, such as rolling a $k-$sided die $n$ times.
+
+					\begin{defn}[Multinomial distribution]
+						Suppose one does an experiment of extracting $n$ balls of $k$ different colors from a bag, replacing the extracted balls after each draw. Balls of the same color are equivalent. Denote the variable which is the number of extracted balls of color $i (i = 1, ..., k)$ as $X_i$, and denote as $p_i$ the probability that a given extraction will be in color $i$. The probability mass function of this Multinomial distribution is
+							\begin{equation}
+									\begin{aligned}
+										f(x_{1},\ldots ,x_{k};n,p_{1},\ldots ,p_{k})
+											&= \Pr(X_{1}=x_{1}{\text{ and }}\dots {\text{ and }}X_{k}=x_{k})\\
+											&={
+												\begin{cases}{
+														{n! \over x_{1}!\cdots x_{k}!} p_{1}^{x_{1}}\times \cdots \times p_{k}^{x_{k}}},\quad &{\text{when }}\sum _{i=1}^{k}x_{i}=n\\\\
+														0	& {\text{otherwise,}}
+												\end{cases}
+											   }
+									\end{aligned}
+							\end{equation}
+							for non-negative integers $x_1, \ldots, x_k$ \cite{berger2001statistical}.
+
+							According to \citet{johnson1997multivariate}, the probability mass function can be expressed using the gamma function as
+								\begin{equation}
+									\begin{aligned}
+										 f(x_{1},\dots ,x_{k};p_{1},\ldots ,p_{k})={\frac {\Gamma (\sum _{i}x_{i}+1)}{\prod _{i}\Gamma (x_{i}+1)}}\prod _{i=1}^{k}p_{i}^{x_{i}}.
+									\end{aligned}
+								\end{equation}
+					\end{defn}
+
+					This form shows its resemblance to the Dirichlet distribution, which is its conjugate prior.
+				\subsubsection{Dirichlet - Multinomial distribution}
+					The Dirichlet-Multinomial distribution is a compound distribution where a probability vector $p$ is drawn from a Dirichlet distribution with parameter vector $\alpha$ and then a sample of discrete outcomes $x$ is drawn from a Multinomial distribution with probability vector $p$ and number of trials $n$ \cite{Minka2012EstimatingAD}.
+					\begin{defn}[Dirichlet - Multinomial Distribution]
+						Given a random count vector $x=(x_1, \ldots, x_k)$ distributed according to a Multinomial distribution with a probability vector $p$ following a Dirichlet distribution with parameter vector $\alpha$. Then, following \citet{Minka2012EstimatingAD}, the resulting distribution over $x$ a vector of outcomes is
+						\begin{equation}
+						 \begin{aligned}
+						 	\Pr({x} \mid n,{\boldsymbol {\alpha }}) &=
+								 	\int _{p }
+									 	\mathrm {Mult} (x \mid n,p )
+									 	\mathrm {Dir} (p \mid {\boldsymbol {\alpha }})dp\\
+									 								&=
+									 \int _{p }
+									 	Pr(x \mid p)Pr(p \mid \boldsymbol{\alpha}) dp\\
+									 								&=
+									 {\frac {\Gamma \left(\alpha _{0}\right)\Gamma \left(n+1\right)}{\Gamma \left(n+\alpha _{0}\right)}}\prod _{k=1}^{K}{\frac {\Gamma (x_{k}+\alpha _{k})}{\Gamma (\alpha _{k})\Gamma \left(x_{k}+1\right)}}.
+						 \end{aligned}
+						\end{equation}
+					\end{defn}
+
+				\subsubsection{Bayes' Theorem}
+				Let Pr(B,A) for the joint probability of events B and A.
+				The relation between joint probabilities $Pr(B,A)$ and conditional probabilities $Pr(B|A)$ is the basis of Bayes’ theorem.
+				\begin{defn}[Baye's Theorem]\label{dfn:bayestheorem}
+					Consider the relation $ Pr(B,A) = Pr(B|A)Pr(A)$. If we switch the role of $A$ and $B$, we get $Pr(A,B) = Pr(A|B)Pr(B)$.
+
+					Since $Pr(B,A)$ is the same as $Pr(A,B)$, we then have,
+					\[
+						Pr(B|A)Pr(A) = Pr(A|B)Pr(B).
+					\]
+					Hence
+					\begin{equation}\label{eqn:baye_1}
+						Pr(B|A) = \frac{Pr(A|B)Pr(B)}{Pr(A)}.
+					\end{equation}
+				\end{defn}
+
+
+				Now suppose that instead of a single event $B$, we have a set $B_j,j = 1,2,. . . ,k$ of mutually exclusive and exhaustive events. The events $B_j$ being mutually exclusive and exhaustive, it follows that
+				\begin{equation}\label{eqn:baye_2}
+					Pr(A) = \sum_j Pr(A,B_j) = \sum_j Pr(A|B_j) Pr(B_j).
+				\end{equation}
+
+				\begin{thm}[Bayes' Theorem, \citealp{link2009bayesian}]\label{thm:bayestheorem}
+					Bayes’ theorem is established by substituting a specific event $B_i$ for $B$ in \eqref{eqn:baye_1}, and then substituting \eqref{eqn:baye_2} in the denominator of the right-hand side of \eqref{eqn:baye_1}. Thus Bayes’ theorem is that
+					\begin{equation}
+						Pr(B_i|A) = \frac{Pr(A|B_i)Pr(B_i)}{\sum_j Pr(A|B_j) Pr(B_j)}.
+					\end{equation}
+				\end{thm}
+
+				The prior distribution $[\theta]$ (for parameter $\theta$) and the data distribution $[X|\theta]$ (for data $X$, given parameter $\theta$) are the core requirements for a Bayesian analysis. Bayes' theorem combines these according to theorem (\ref{thm:bayestheorem}) to produce the posterior distribution $[\theta|X]$ such that
+				\begin{equation}\label{eqn:baye_3_1}
+					[\theta|X] = \frac{[X|\theta][\theta]}{[X]},
+				\end{equation}
+				where
+				\begin{equation}\label{eqn:baye_3_2}
+					[X]=\int [X|\theta][\theta]d\theta.
+				\end{equation}
+				This posterior distribution summarizes all that is known about the parameter, combining prior knowledge and the information provided by the data and all the Bayesian inference is based on the posterior distribution. The data distribution, the prior, and the posterior, are the primary	features of Bayesian analysis. The distribution $[X]$ is the marginal distribution of the data. It is the average value of the data distribution, averaged against the prior. Since it need not be computed in characterizing the posterior distribution of $\theta$, equation \eqref{eqn:baye_3_1} may be written as
+				\begin{equation}\label{eqn:baye_4}
+					[\theta|X] \propto [X|\theta][\theta].
+				\end{equation}
+				Equation \eqref{eqn:baye_4} says that the posterior distribution is proportional to the product of the likelihood and the prior.
+
+				Given data, $X$ and an unknown success rate, $p$, Bayesian analysis of the data $[X]$ requires nothing more than specification of a prior distribution $[p]$. There is great flexibility in the choice of prior: $[p]$ can be any distribution on $[0, 1]$ and  Bayesian inference includes a formal mechanism for updating prior knowledge. If one chooses a prior which expresses dead certainty about the value of the parameter, then the data will be ignored; however, if the prior expresses uncertainty about the parameter, then as sample size increases, the data will prevail in guiding inference.
+
+				\subsection{How to Choose a Good Prior}
+				There are two considerations to note:
+				\begin{enumerate}
+					\item[(i.)] Certain families of prior distributions are very naturally chosen, on the grounds of convenience and expositional clarity. For example a beta distribution as prior for the binomial distribution success parameter. Here, the beta family of distributions is said to be \textit{conjugate} for the binomial success parameter i.e the prior and the posterior distributions are in the same family. The beauty of this is 		that the posterior from one study is ready made to serve as prior in the next.\\
+					There is also a computational efficiency associated with using a conjugate prior: the posterior being of known form, there is no need to compute the integral in equation \eqref{eqn:baye_3_2}.
+
+					\item[(ii.)] Analysts often wish to let the data speak for itself, as much as possible.
+				\end{enumerate}
+
+				When an objective Bayesian analysis is desired for the binomial success rate $p$, a common choice of prior is the uniform distribution on $[0, 1]$. A uniform prior on $p$ says that we have no more reason to believe it falls in any particular sub-interval of $[0, 1]$ than in any other of the same length~\cite{link2009bayesian}.
+
+			\subsubsection{Calculating Posterior Distributions}
+				In equation \eqref{eqn:baye_3_1}, the only role of the denominator $[X]$ in defining the posterior is as a “normalizing constant,” a scaling factor included so that the posterior distribution integrates to 1. Thus, it is simply written as Equation \eqref{eqn:baye_4}. While we do not need $[X]$ to define the posterior, we do need it if we are to calculate features such as its mean, variance, its percentiles; we may want to specific probabilities such as $Pr(\theta >0|X)$.
+
+				$[X]$ is found by averaging the data distribution $[X|\theta]$ against the prior $[\theta]$ as in equation \eqref{eqn:baye_3_2}. However, evaluating this integral is almost always difficult and frequently impossible. Here, we describe a variety of methods for getting around this difficulty, so that we may evaluate posterior distributions.
+
+			\subsubsection{Conjugacy}
+				Identifying posterior distributions is easy when we can identify a family of distributions, which includes both the prior and posterior distributions. Distributions in this "conjugate family" are identified by a hyper-parameter $\Lambda$.
+				What is known before data collection is summarized by a particular value $\Lambda_0$ and what is known afterwards by a new value $\Lambda_1$. The process of updating knowledge by data boils down to updating $\Lambda$, and the transition from $\Lambda_0$ to $\Lambda_1$ involves simple summaries of the data.
+
+				\textbf{Note:} The existence of a conjugate family depends on the form of the likelihood function.
+
+				\subsubsection{Binomial likelihood:}
+					Consider events modeled as Bernoulli trials. If the trials are independent, the data distribution $Y$ is binomial, $Y \sim B(N,p)$ with $p$ denoting the unknown probability.
+
+					Suppose that the prior knowledge about $p$ can be represented by a beta distribution with parameters $a_0$ and $b_0$. Then,
+					\begin{equation*}
+						\begin{aligned}
+							[p|Y] &\propto [Y|p]\times[p]\\
+							&\propto p^{Y}(1-p)^{N-Y} \times p^{a_0}(1-p)^{b_0-1}\\
+							&=p^{a_1-1}(1-p)^{b_1-1}
+						\end{aligned}
+					\end{equation*}
+					where $a_1 = Y+a_0$ and $b_1 = N-Y+b_0$.
+
+					Since the posterior distribution must integrate to 1, it must actually be a beta distribution; thus,
+					\[
+						[p|Y] = \frac{\Gamma(a_0+b_0+N)}{\Gamma(a_0+Y)\Gamma(b_0+N-Y)}p^{a_0+Y-1}(1-p)^{b_0+N-Y-1}.
+					\]
+
+					Given the binomial likelihood, and a beta prior, we obtain a beta posterior: \textit{the beta family of priors is conjugate for the binomial likelihood.} The hyper-parameter $\psi = \{ a,b\}$ is updated by adding the number of successes to $a_0$, and the number of failures to $b_0$.
+					In the absence of specific knowledge, the choice $a_0 = 1$ and $b_0 = 1$ may be reasonable, since it describes a uniform prior on $p$ \cite{link2009bayesian}.
+
+				\subsubsection{Poisson Likelihood:}
+					Let $Y = { y_1,. . . ,y_n}$ denote the observed values in a random sample drawn from a Poisson distribution with parameter $\lambda$, and suppose that the prior for $\lambda$ is a gamma distribution with parameters $\alpha_0$ and $\beta_0$. We find that the posterior distribution $[\lambda|Y ]$ is given by
+					\begin{equation*}
+						\begin{aligned}
+							[\lambda|Y] &\propto \prod_{i=1}^{n}\frac{e^{-\lambda}\lambda^{y_i}}{y_i!} \times \frac{\beta^{\alpha_0}_0}{\Gamma(\alpha_0)}\lambda^{\alpha_0 -1}e^{-\beta_0\lambda}\\
+							&\propto (e^{-n\lambda}\lambda^{n\bar{y}})\times (\lambda^{\alpha_0-1}e^{-\beta_0\lambda})\\
+							&=\lambda^{\alpha_1-1}e^{-\beta_1\lambda},
+						\end{aligned}
+					\end{equation*}
+					where $\alpha_1 = n\bar{y}+\alpha_0$ and $\beta_1=n+\beta_0$.
+					Thus the posterior distribution is in the same family as the prior; both are gamma distributions. \textit{The gamma family of priors is conjugate for the Poisson likelihood.} The hyper-parameter $\psi = \{ \alpha,\beta \}$	is updated by adding the total count to $\alpha_0$, and the sample size to $\beta_0$ \cite{link2009bayesian}.
+
+
+				\subsubsection{ Multivariate Posterior Distribution:}
+					With more than one unknown, inference is based on a multivariate (joint) posterior distribution. This distribution is of the same form as Eq. \eqref{eqn:baye_3_1}, but now the parameter $\theta$ is vector valued, and $[\theta|X]$ is a multivariate distribution. More often, inference focuses on one parameter at a time.
+
+					For a vector-valued parameter $\theta = (\theta_1,\theta_2,\dots,\theta_k)'$, Eq. \eqref{eqn:baye_4} becomes \[[\theta|X] \propto [X|\theta][\theta],\] that is, \[ [\theta_1,\dots,\theta_k|X] \propto [X|\theta_1,\dots,\theta_k][\theta_1,\dots,\theta_k]. \]
+
+					To make inference about a single parameter, we examine the marginal posterior for the parameter of interest. For example, the marginal posterior distribution for parameter $\theta_1$ is found by, \[ [\theta_1|X] = \int\dots\int [\theta_1,\dots,\theta_k|X]d\theta_2,\dots, \theta_k. \]
+
+					So inference for a single parameter in a multi-parameter setting involves two potentially difficult calculations: first, of the joint posterior, second, of the marginal posterior from the joint.
+
+					There are cases where conjugate priors exist for multivariate parameters. This makes the first task, of identifying the joint posterior, feasible. Otherwise, the two tasks are easily accomplished by the simulation techniques \cite{link2009bayesian}.
+
+
+			\subsection{Monte Carlo Methods:}
+				The basic idea of simulations is that we can study features of a probability distribution $F$ 	by examining corresponding features of a sample $X_1, X_2, . . . , X_n$ from $F$.
+
+				\subsubsection{Cumulative Density Function (cdf) df Inversion:}
+					This is the easiest method for scalar (uni-variate) random variables.
+					Suppose that $X$ is a continuous random variable with cumulative distribution function (cdf ) $F(t) = Pr(X \le t)$.
+					$F(t)$ is monotone increasing, hence invertible, that is, there exists a function $F^{-1}$ such that $F^{-1}(F(t)) = F(F-1(t)) = t$.
+					Since $Pr(X \le t) = F(t), Pr(F(X) \le t) = Pr(X \le F^{-1}(t)) = F(F^{-1}(t)) = t$, for all $t\in [0, 1]$. So $F(X)$ has the same distribution as a uniform random variable $U \sim U(0,1)$, from which it follows that $F^{-1}(U)$ has the same distribution as $X$.
+
+				\subsubsection{Rejection Sampling:}
+					Rejection sampling is a simple technique for changing a sample from a distribution $c(x)$ into a (smaller) sample from another distribution $t(x)$. It is useful when it is easy to sample from the candidate distribution, $c(x)$ but difficult to directly sample the target distribution, $t(x)$.
+
+					\textbf{Proceedure:}
+					\begin{enumerate}
+						\item[i.] Choose an easily sampled candidate distribution $c(x)$, ensuring that there is a number $M < \infty$ such that over the entire range of $t(x), t(x) \le Mc(x)$.
+						\item[ii.] Draw a sample $X ~ c(x)$ and calculate $w(X) = t(X)/(Mc(X))$. Note that $0 \le w(X) \le 1$.
+						\item[iii.] We conduct a Bernoulli trial with success probability $w(X)$; if the trial is successful, the value
+						$X$ is accepted as an observation from $t(x)$, otherwise, the value is discarded.
+					\end{enumerate}
+
+			\subsection{Markov Chain Monte Carlo (MCMC):}
+				This is a simulation technique for examining probability distributions.
+
+				\subsubsection{Metropolis-Hastings Algorithm:}
+					\textbf{Proceedure:}
+					Suppose that we wish to draw samples from target distribution $f(x)$.  Let $j(x|y)$ be candidate generating distributions, describing probabilities for candidate values $x$, given current value $y$.
+					Fix a value $X_0$. Then for $t=1,2,\dots$, generate $X_t$ according to the following rules:
+					\begin{enumerate}
+						\item Generate a candidate value, $X_{cand}$ by sampling from $j(x|X_{t-1}).$
+						\item Calculate $$r =\frac{f(X_{cand})j(X_{t-1}|X_{cand})}{f(X_{t-1})j(X_{cand}|X_{t-1})}.$$
+						\item Generate $U \sim U(0,1).$
+						\item If $U<r$, set $X_t = X_{can.d}$, otherwise set $X_t = X_{t-1}.$
+					\end{enumerate}
+
+					Notice that in the algorithm, the target distribution is only involved in calculating $r$, and it occurs in both the numerator and the denominator. Hence if $f$ is a posterior distribution equation \eqref{eqn:baye_3_2} ($[X]$), the normalizing constant cancels out.
+
+				\subsubsection{Gibbs Sampling:}
+					This is designed for multi-variate posterior distributions. Given $\theta=(\theta_1,\theta-2,\dots,\theta_k)'$ represent unknown quantities, and $X$ represent data. the goal then is to draw a sample from $[\theta|X]$
+
+					\textbf{Algorithm:}
+					Suppose that we wish to draw samples from a joint posterior distribution $[\theta|X]$.\\
+					Fix a value $\theta^{(0)} = (\theta^{(0)}_1 ,\theta^{(0)}_2,\dots ,\theta^{(0)}_k)'$. Then for $t= 1,2,\dots$, generate $\theta^{(t)}$ according to the following rules:
+					\begin{enumerate}
+						\item Sample $\theta_1^{(t)}$ from
+						\[
+						[\theta_1 \mid \theta_2^{(t-1)},\ldots,\theta_k^{(t-1)},X].
+						\]
+
+						\item For $j=2,\ldots,k$, sample $\theta_j^{(t)}$ from
+						\[
+						[\theta_j \mid
+						\theta_1^{(t)},\ldots,\theta_{j-1}^{(t)},
+						\theta_{j+1}^{(t-1)},\ldots,\theta_k^{(t-1)},X].
+						\]
+
+						\item Set
+						\[
+						\theta^{(t)}
+						=
+						\left(
+						\theta_1^{(t)},\theta_2^{(t)},\ldots,\theta_k^{(t)}
+						\right)'.
+						\]
+					\end{enumerate}
+
+					%\begin{enumerate}
+					%	\item Sample $\theta_1^{(t)}$ from the full conditional $[\theta_1|\theta^{(t-1)}_{(-1)},X]$.
+					%	\item Sample $\theta_2^{(t)}$ from the full conditional $[\theta_2|\theta^{(t-1)}_{(-2)},X]$.
+					%\end{enumerate}
+					%\dots
+					%\begin{enumerate}
+					%	\item Sample $\theta_k^{(t)}$ from the full conditional $[\theta_k|\theta^{(t-1)}_{(-k)},X]$.
+					%\end{enumerate}
+					%\begin{enumerate}
+					%	\item Set  $\theta^{(t)} = (\theta^{(t)}_1 ,\theta^{(t)}_2,\dots ,\theta^{(t)}_k)'$.
+					%\end{enumerate}
+
+					\textbf{Note:} It is also acceptable to sequentially update $\theta^{(t)}$ after each step in the preceding algorithm, and to use the partially updated $\theta^{(t)}$ in sampling subsequent full conditionals. For instance, $\theta^{(t)}_3$ could be sampled from the full conditional distribution
+					\[
+						[\theta_3|\theta_1^{(t)},\theta_2^{(t)},\theta_4^{(t-1)},\dots,\theta_k^{(t-1)},X],
+					\]rather than
+					\[
+						[\theta_3|\theta_1^{(t-1)},\theta_2^{(t-1)},\theta_4^{(t-1)},\dots,\theta_k^{(t-1)},X].
+					\]
+
+
+				\subsubsection{Hamiltonian Monte Carlo and the No-U-Turn Sampler:}
+					Random-walk proposals, as in the Metropolis-Hastings algorithm, explore a posterior distribution slowly when
+					it has many correlated parameters. Hamiltonian Monte Carlo instead treats the parameters $\theta$ as the
+					position of a particle and $-\log p(\theta \mid X)$ as its potential energy: each iteration draws a random
+					momentum, follows the resulting trajectory for several steps using the gradient of the log posterior, and
+					accepts the end point by a Metropolis step. Long trajectories move far through the parameter space while
+					keeping a high acceptance rate. The No-U-Turn Sampler (NUTS) \cite{hoffman2014nuts} sets the length of each
+					trajectory automatically, extending it until it starts to turn back on itself, and tunes the step size during a
+					warm-up phase, so that no tuning by hand is needed. The Bayesian selection models of this thesis are sampled
+					with NUTS.
+
+			\subsection{Mean-Variance Efficiency}
+				Consider $P$ assets with random returns $\tilde{\xi} = (\tilde{\xi}_1,\dots,\tilde{\xi}_P)$. Let $w=(w_1,\dots,w_P)$ be the proportion variables and these weights are constrained via $w\in \mathbb{W}= \{w:\sum_{i=1}^{P}w_i=1,w\ge 0\}$.
+				Let $\tilde{R}_w = w^T\tilde{\xi}$ be the random return of the manager's portfolio and $R_w$ and $\xi$ be the realizations of $\tilde{R}_w$ and $\tilde{\xi}$ respectively.
+				The manager's goal is to find an allocation $w^*$ which solves
+				\begin{equation}\label{Eq:obj1}
+					w^* = \max_{w\in\mathbb{W}	} Eu(\tilde{R}_w),
+				\end{equation}
+				where $u$ is a real-valued utility function that represents the manager's objectives.
+
+				We assume $Eu(\tilde{R}_w)$ is upper semi-continuous on $\mathbb{W}$ and since $\mathbb{W}$ is compact, it ensures that \eqref{Eq:obj1} has a finite optimal solution, $w^*$, which is achieved on $\mathbb{W}$.
+
+				For maximizing the probability that the benchmark is achieved, consider $u$ to be a utility function that depends on a benchmark return $R_b$ which can be random or deterministic.
+				\begin{equation}\label{Eq:utilfunc}
+					u(R_w) = I(R_w \ge R_b),
+				\end{equation}
+				where $I(\cdot)$ takes 1 if the argument is true and 0 otherwise.
+				\begin{defn}\label{dfn:mean-var}
+					The mean efficient frontier can be defined as
+					\begin{equation*}\label{Eq:mean-eff}
+						\resizebox{\hsize}{!}{
+							$\mathcal{F} = \{
+							(\mu,\sigma^2) :
+							\exists w\in \mathbb{W} \text{ with }  \mu_w=\mu, \sigma_w^2=\sigma^2 \text{ and }
+							\not\exists \hat{w}\in \mathbb{W} \text{ with }  \mu_{\hat{w}} \ge \mu, \sigma_{\hat{w}}^2 < \sigma^2
+							\}
+							$}
+					\end{equation*} where $\mu_w = \sum_{i=1}^{p}E\tilde{\xi}_i w_i$ and $\sigma_w^2 = \sum_{i=1}^{p}\sum_{j=1}^{p} cov(\tilde{\xi}_i \tilde{\xi}_j)w_i w_j$.
+					A feasible allocation decision $w\in\mathbb{W}$ is said to be on efficient frontier if $(\mu_w,\sigma-w^2) \in \mathcal{F}$.
+				\end{defn}
+
+				\begin{lem}[\citealp{morton2003optimizing}]\label{lem:mean-eff}
+					Assume $Eu(R_w)$ can be expressed as $Eu(R_w) = F(\mu_w,\sigma_w^2)$ for some function $F$ and let $w^*$ solve equation \eqref{Eq:obj1}. If $ F(\mu_w,\sigma_w^2)$ is increasing in $\mu_w$ and decreasing $\sigma_w^2$, then $w*$ is on the efficient frontier.
+				\end{lem}
+				Assuming $\xi$ has a multivariate normal distribution, $\Phi$ is the CDF of a standard normal, and let $m_w = R_b-\mu_w$. If the benchmark is random, then $\tilde{\xi}  \leftarrow \tilde{\xi}-R_b$ and use a deterministic benchmark of 0. In this case, $m_w = -\mu_w$.
+
+				Under the multivariate normal hypothesis,
+				\begin{equation}\label{Eq:Phi}
+					P(\tilde{R}_w \ge R_b) = 1 - \Phi(\frac{m_w}{\sigma_w}).
+				\end{equation}
+				Note that in the problem, the benchmark is random and so $R_b = 0$. Hence
+				\begin{equation}
+					P(\tilde{R}_w \ge R_b) = 1 - \Phi(\frac{-\mu_w}{\sigma_w}).
+				\end{equation}
+				Equation \eqref{Eq:Phi} establish the existence of an $F(\mu_w,\sigma_w^2)$ function for the expected utility function which allows us to explore conditions under which the monotonicity hypothesis of $F$ in lemma 1 are satisfied.
+
+				\begin{thm}[\citealp{morton2003optimizing}]\label{thm:argmax_on_eff}
+					Let $\tilde{\xi}$ be multivariate normal. If there exists $\hat{w} \in \mathbb{W}$ with $\mu_{\hat{w}} > R_b$, then $w^* \in  \argmax_{w \in \mathbb{W}} Eu(\tilde{R}_w)$ is on the efficient frontier.
+				\end{thm}
+
+				Theorem \ref{thm:argmax_on_eff} says that when maximizing the probability of achieving the benchmark, mean-variance efficiency is obtained if we also assume there exists $\hat{w} \in \mathbb{W} \text{ with } \mu_{\hat{w}} > R_b$ such that
+
+				\begin{equation}\label{Eq:maxProb2}
+					\max_{w\in\mathbb{W}}Prob(R_w-R_b \ge 0)
+				\end{equation}
+
+
+
+			\subsection{Solution procedures and the solution quality} \label{sec:sol_to_mean_var}
+				\begin{propn}[\citealp{morton2003optimizing}]
+
+					Assume that the returns are normally distributed i.e. $R_w-R_b \sim N(\mu_w,\sigma_w^2)$. Consider that $Eu(\tilde{R}-w)$ is not concave or its concavity has not been established. If we assume that mean-variance efficiency has been established, we know that the solution is in the set
+					\begin{equation}\label{Eq:muge}
+						\{ w(\lambda):w(\lambda) \in \argmax_{w\in \mathbb{W}} \mu_w - \lambda\sigma_w^2, \lambda \ge0 \}.
+					\end{equation}
+
+					If $\mu_w <0$ for all $w\in \mathbb{W}$, then,
+					\begin{equation}\label{Eq:mule}
+						\{ w(\lambda):w(\lambda) \in \argmax_{w\in \mathbb{W}} \mu_w + \lambda\sigma_w^2, \lambda \ge0 \}.
+					\end{equation}
+				\end{propn}
+
+				Equations \eqref{Eq:muge} and \eqref{Eq:mule} can be generated via parametric quadratic binary programming. And according to \citet{morton2003optimizing}, this reduces the $p$-dimensional optimal allocation problem to a line search about $\lambda$. In other wards, we choose the value of $\lambda$ that yields the largest objective in \eqref{Eq:maxProb} or \eqref{Eq:Phi}. According to \citet{sun2006optimization}, we can find the solution to the line search using the Forward-Backward Method.
+
+

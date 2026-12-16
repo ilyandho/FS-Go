@@ -24,8 +24,11 @@ comparison covers all 20 teams of the league.
 \label{sec:design-data}
 
 \paragraph{Player data.} Player-fixture records of the FPL for 2022-23, 2023-24 and 2024-25 (points and their
-components, minutes, prices, ownership and transfers, FPL's expected goals and assists, and the fixtures with the
-clubs' Elo ratings) are taken from the public archive of FPL data~\cite{vaastav}. FPL's pre-deadline status of each player (the
+components, minutes, prices, ownership and transfers, FPL's expected goals and assists, and the fixtures) are taken
+from the public archive~\cite{vaastav} of the data the official FPL game~\cite{fpl} publishes. % CHANGED: sources
+Premier League results and Bet365 match odds come from Football-Data.co.uk~\cite{footballdata}: the odds, normalised to
+sum to one, give each club's win probability, and the results give the clubs' Elo ratings, which we compute ($K=20$,
+home advantage 65, scaled by the goal difference, starting at 1500 five seasons before). FPL's pre-deadline status of each player (the
 published chance of playing and the injured, doubtful, suspended and unavailable flags) and the set-piece duties are
 overwritten during the season, so they are recovered from the version history of the same archive: for each gameweek
 we use the last snapshot committed before the deadline.
@@ -38,7 +41,7 @@ points, rank and prize). Gameweeks 22--25 of the files repeat other rounds' cont
 contests are gameweeks 6--38 without 22--25: 29 contests of 203 to 342 entries (median 261).
 
 % CHANGED: all 20 teams of the league
-\paragraph{Stage 2 (2024-25): the H2H league.} The league is Fantasy Football Scout's H2H League~1, Division~1: 20
+\paragraph{Stage 2 (2024-25): the H2H league.} The league is Fantasy Football Scout's~\cite{ffs} H2H League~1, Division~1: 20
 managers who play each other twice in a round robin. The data hold every manager's weekly squad, line-up, captain,
 vice and chips. For each of the 20 teams, a season is simulated from the team's real squad of gameweek 5 over
 gameweeks 6--38: 33 matches against the team's real opponents, whose real scores are used. This gives 660 team-weeks;
